@@ -101,6 +101,15 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .azar svg{width:34px;height:34px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .azar b{display:block;font-size:20px;font-weight:700;line-height:1.2}.azar span span{font-size:15px}
 .toca+.azar{margin-top:16px}.azar+.bolsas{margin-top:34px}
+.mezcla{display:grid;grid-template-columns:1fr 1fr;gap:12px;border:0;margin:0;padding:4px;min-width:0}
+.mezcla label{position:relative;display:block}
+.mezcla input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.mezcla label>span{display:block;margin:0;padding:12px 14px;min-height:96px;height:100%;border-radius:16px;background:var(--c);color:var(--sobrecolor);font-weight:400;line-height:1.3}
+.mezcla b{display:block;padding-right:28px}.mezcla small{display:block;font-size:14px}
+.mezcla i{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:8px;border:2px solid var(--sobrecolor);display:grid;place-items:center}
+.mezcla i svg{width:15px;height:15px;fill:none;stroke:var(--c);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.mezcla input:checked+span{box-shadow:0 0 0 3px var(--tinta)}.mezcla input:checked+span i{background:var(--sobrecolor)}.mezcla input:checked+span svg{opacity:1}
+.mezcla input:focus-visible+span{outline:3px solid var(--tinta);outline-offset:5px}
 .mover{align-self:center;flex:none;min-height:44px;padding:0 12px;margin:4px 0 4px 8px;border-radius:12px;font-weight:650;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--raya)}
 .toca{background:var(--hoja);border-radius:22px;padding:18px 18px 4px}.toca .lista{margin:4px 0 0}.toca li:last-child{border-bottom:0}
 .remover{display:grid;place-items:center;padding:8px 0 20px}.remover .mochi{width:190px}
@@ -381,7 +390,7 @@ function pintar() {
     if (r && r !== "ajustes") { ir("", true); montar(); return; }
     const aps = apartados(), cuenta = ap => de(ap).filter(d => !estaHecho(d)).length;
     const ult = Object.values(datos).filter(d => !d.borrado && !estaHecho(d) && aps.some(a => a.id === d.apartado)).sort((a, b) => b.creado.localeCompare(a.creado)).slice(0, 3);
-    html = botonAzar(enBolsa().length) + `<div class="secciones">${aps.map(a => `<a href="#/${encodeURIComponent(a.id)}">${dibujo(a.icono, a.color)}<div><h2>${esc(a.nombre)}</h2><span class="suave peq">${plural(cuenta(a.id), a.uno, a.varios)}</span></div>${svg(I.ir)}</a>`).join("")}</div>` +
+    html = botonAzar() + `<div class="secciones">${aps.map(a => `<a href="#/${encodeURIComponent(a.id)}">${dibujo(a.icono, a.color)}<div><h2>${esc(a.nombre)}</h2><span class="suave peq">${plural(cuenta(a.id), a.uno, a.varios)}</span></div>${svg(I.ir)}</a>`).join("")}</div>` +
       (ult.length ? `<section class="ultimo"><h2>Lo último</h2>${ult.map(d => `<a href="#/${encodeURIComponent(d.apartado)}"><strong>${esc(d.titulo)}</strong><span class="suave peq">${esc([d.autor, aps.find(a => a.id === d.apartado).nombre].filter(Boolean).join(", "))}</span></a>`).join("")}</section>` : "");
   }
   if (z.innerHTML !== html) z.innerHTML = html;
@@ -389,14 +398,34 @@ function pintar() {
 }
 const costeDe = d => COSTES.find(c => c.id === d.coste) || SIN;
 const enBolsa = () => de(BANCO).filter(d => !d.hecho && (!filtro || costeDe(d).id === filtro));
-const botonAzar = (n, nombre) => `<button class="azar" data-a="suerte">${svg(I.dado)}<span><b>Plan aleatorio</b><span>${n ? `Saca uno al azar ${nombre ? "de " + nombre : "de todas las bolsas"} (${n})` : "No hay planes en " + (nombre || "las bolsas")}</span></span></button>`;
+/* Plan aleatorio: de qué bolsas puede salir. Se recuerda la última mezcla */
+const TODAS = [...COSTES, SIN].map(c => c.id);
+let mezcla = leer("mezcla", TODAS);
+const enBanco = () => de(BANCO).filter(d => !d.hecho);
+const pozo = () => enBanco().filter(d => mezcla.includes(costeDe(d).id));
+const botonAzar = () => { const n = enBanco().length; return `<button class="azar" data-a="azar">${svg(I.dado)}<span><b>Plan aleatorio</b><span>${n ? "Elige las bolsas y saca uno al azar" : "Primero mete algún plan en las bolsas"}</span></span></button>`; };
+function elegirMezcla() {
+  const por = enBanco(), n = id => por.filter(d => costeDe(d).id === id).length;
+  if (!por.length) return avisar("Primero mete algún plan en el banco");
+  // Si tienes una bolsa abierta en el Banco, empieza con esa marcada
+  const marcadas = filtro ? [filtro] : mezcla, op = [...COSTES, ...(n(SIN.id) ? [SIN] : [])];
+  abrir(`<h2>¿De qué bolsas?</h2><form class="pila" data-form="azar"><fieldset class="mezcla" aria-label="Bolsas">${op.map(c =>
+    `<label style="--c:var(--c-${c.id})"><input type="checkbox" name="bolsa" value="${c.id}" data-n="${n(c.id)}" ${marcadas.includes(c.id) ? "checked" : ""}><span><i>${svg(I.ok)}</i><b>${c.nombre}</b><small>${c.rango}</small><small>${plural(n(c.id), "plan", "planes")}</small></span></label>`).join("")}</fieldset>
+    <button class="boton" id="tirar"></button><button class="boton flojo" type="button" data-a="cerrar">Cancelar</button></form>`);
+  contarMezcla();
+}
+function contarMezcla() {
+  const t = [...dlg.querySelectorAll("[name=bolsa]:checked")], n = t.reduce((a, x) => a + +x.dataset.n, 0), b = $("#tirar");
+  b.disabled = !n; b.textContent = n ? `Sacar uno al azar entre ${n}` : t.length ? "Esas bolsas están vacías" : "Marca alguna bolsa";
+  if (n === 1) b.textContent = "Sacar el único que hay";
+}
 function pintarBanco() {
   const todo = de(BANCO), por = todo.filter(d => !d.hecho), fuera = todo.filter(estaFuera), n = id => por.filter(d => costeDe(d).id === id).length;
   if (filtro === SIN.id && !n(SIN.id)) filtro = "";
   const bolsa = (c, x = "") => `<button class="bolsa ${x}" style="--c:var(--c-${c.id})" data-a="filtrar" data-id="${c.id}" aria-pressed="${filtro === c.id}"><span class="n">${n(c.id)}</span><span><span class="t">${c.nombre}</span><span class="r">${c.rango}</span></span></button>`;
   const ver = enBolsa(), nombre = [...COSTES, SIN].find(c => c.id === filtro)?.nombre;
   return `${fuera.length ? `<section class="toca"><h2>Toca hacer</h2><p class="suave peq">Lo que habéis sacado de las bolsas</p><ul class="lista">${fuera.map(fila).join("")}</ul></section>` : ""}
-    ${botonAzar(ver.length, nombre)}
+    ${botonAzar()}
     <div class="bolsas">${COSTES.map(c => bolsa(c)).join("")}${n(SIN.id) ? bolsa(SIN, "suelta") : ""}</div>
     <h2>${nombre ? "En la bolsa " + nombre : "En las bolsas"}</h2>
     ${ver.length ? `<ul class="lista">${ver.map(fila).join("")}</ul>` : `<div class="vacio">${mochi()}<p>${filtro ? "Esta bolsa está vacía." : fuera.length ? "Las bolsas están vacías. Apuntad más planes." : "Aún no hay planes. Apunta arriba el primero."}</p></div>`}
@@ -446,8 +475,8 @@ let ultima = "", tSuerte;
 const papel = d => { const c = costeDe(d); return `<div class="suerte" style="--c:var(--c-${c.id})">${esc(d.titulo)}<small>${c.nombre}, ${c.rango.toLowerCase()}${d.nota ? "<br>" + esc(d.nota) : ""}</small></div>`; };
 function sacarAlAzar() {
   clearInterval(tSuerte);
-  const l = enBolsa(), otras = l.filter(d => d.id !== ultima), de = otras.length ? otras : l, d = de[Math.floor(Math.random() * de.length)];
-  if (!d) { dlg.close(); return avisar(filtro ? "Esa bolsa está vacía" : "Primero mete algún plan en el banco"); }
+  const l = pozo(), otras = l.filter(d => d.id !== ultima), de = otras.length ? otras : l, d = de[Math.floor(Math.random() * de.length)];
+  if (!d) { dlg.close(); return; }
   ultima = d.id;
   const mostrar = () => {
     abrir(`<h2>Pues toca…</h2><div class="pila"><div role="status">${papel(d)}</div>
@@ -461,6 +490,7 @@ function sacarAlAzar() {
   abrir(`<h2>Removiendo la bolsa…</h2><div class="pila"><div class="remover">${mochi("besa")}</div></div>`);
   tSuerte = setTimeout(() => { if (dlg.open) { mostrar(); sonar("guardar"); } }, 1500);
 }
+dlg.addEventListener("change", e => { if (e.target.name === "bolsa") contarMezcla(); });
 dlg.addEventListener("close", () => clearTimeout(tSuerte));
 
 /* ---------- Acciones ---------- */
@@ -478,6 +508,7 @@ document.addEventListener("click", async e => {
     case "sonido": guardar("sonido", !conSonido()); b.setAttribute("aria-checked", conSonido()); if (conSonido()) sonar("guardar"); break;
     case "menu": menu(!lado.classList.contains("abierto")); break;
     case "cerrar": dlg.close(); break;
+    case "azar": elegirMezcla(); break;
     case "suerte": sacarAlAzar(); break;
     case "sacar": if (d) { if (dlg.open) dlg.close(); cambiar(d, { hecho: "fuera:" + new Date().toISOString() }); sonar("hecho"); if (ruta() !== BANCO) { ir(BANCO); pantalla(); } $(".toca")?.scrollIntoView({ block: "center" });
       avisar("Fuera de la bolsa. ¡A hacerlo!", () => cambiar(datos[d.id] || d, { hecho: "" })); } break;
@@ -508,6 +539,12 @@ document.addEventListener("submit", async e => {
       break;
     }
     case "editar": { const d = datos[f.dataset.id]; if (d && v.titulo) { cambiar(d, v); dlg.close(); if (d.apartado === LISTAS) montar(); } break; }
+    case "azar": {
+      const m = new FormData(f).getAll("bolsa");
+      // "Sin precio" no se ofrece si está vacía: se conserva lo que hubiera
+      mezcla = m.concat(!f.querySelector(`[value=${SIN.id}]`) && mezcla.includes(SIN.id) ? SIN.id : []);
+      guardar("mezcla", mezcla); sacarAlAzar(); break;
+    }
     case "lista": if (v.titulo) { dlg.close(); ir(crear(LISTAS, v.titulo).id); pantalla(); } break;
     case "entrar": case "conf": {
       if (!v.nombre) return falla("Pon tu nombre.");
