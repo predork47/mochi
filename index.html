@@ -97,6 +97,9 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .cuerpo{flex:1;min-width:0;text-align:left;padding:13px 0;overflow-wrap:anywhere}
 .cuerpo strong{display:block;font-weight:600;line-height:1.3}
 .cuerpo span{display:block;font-size:15px;color:var(--suave)}
+.mover{align-self:center;flex:none;min-height:44px;padding:0 12px;margin:4px 0 4px 8px;border-radius:12px;font-weight:650;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--raya)}
+.toca{background:var(--hoja);border-radius:22px;padding:18px 18px 4px}.toca .lista{margin:4px 0 0}.toca li:last-child{border-bottom:0}
+.remover{display:grid;place-items:center;padding:8px 0 20px}.remover .mochi{width:190px}
 .hecha strong{color:var(--suave)}
 details summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center;gap:8px}
 details summary::before{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(-45deg);margin:0 4px}
@@ -227,6 +230,9 @@ function cambiar(item, cambios) {
   pintar(); sincronizar();
   return n;
 }
+/* "hecho" guarda la fecha en que se cumplió, o "fuera:fecha" si se ha sacado de la bolsa y está por hacer */
+const estaFuera = d => String(d.hecho || "").startsWith("fuera:");
+const estaHecho = d => !!d.hecho && !estaFuera(d);
 const crear = (apartado, titulo, mas = {}) =>
   cambiar({ id: uid(), apartado, titulo, autor: conf.nombre || "", creado: new Date().toISOString() }, mas);
 const de = ap => Object.values(datos).filter(d => d.apartado === ap && !d.borrado)
@@ -340,10 +346,12 @@ function montar() {
 }
 
 function fila(d) {
-  const c = d.apartado === BANCO ? `style="--c:var(--c-${d.coste && COSTES.some(x => x.id === d.coste) ? d.coste : "ver"})"` : "";
-  const quien = [d.autor, d.hecho ? "hecho el " + fecha(d.hecho) : fecha(d.creado)].filter(Boolean).join(", ");
-  return `<li class="${d.hecho ? "hecha" : ""}" ${c}><button class="marca" data-a="hecho" data-id="${esc(d.id)}" aria-pressed="${!!d.hecho}" aria-label="Hecho: ${esc(d.titulo)}"><i>${svg(I.ok)}</i></button>
-    <button class="cuerpo" data-a="editar" data-id="${esc(d.id)}"><strong>${esc(d.titulo)}</strong>${d.nota ? `<span>${esc(d.nota)}</span>` : ""}<span>${esc(quien)}</span></button></li>`;
+  const banco = d.apartado === BANCO, h = estaHecho(d), f = estaFuera(d);
+  const c = banco ? `style="--c:var(--c-${costeDe(d).id})"` : "";
+  const quien = [d.autor, h ? "hecho el " + fecha(d.hecho) : fecha(d.creado)].filter(Boolean).join(", ");
+  return `<li class="${h ? "hecha" : ""}" ${c}><button class="marca" data-a="hecho" data-id="${esc(d.id)}" aria-pressed="${h}" aria-label="Hecho: ${esc(d.titulo)}"><i>${svg(I.ok)}</i></button>
+    <button class="cuerpo" data-a="editar" data-id="${esc(d.id)}"><strong>${esc(d.titulo)}</strong>${d.nota ? `<span>${esc(d.nota)}</span>` : ""}<span>${esc(quien)}</span></button>
+    ${banco && !h ? `<button class="mover" data-a="${f ? "meter" : "sacar"}" data-id="${esc(d.id)}" aria-label="${f ? "Devolver a la bolsa" : "Sacar de la bolsa"}: ${esc(d.titulo)}">${f ? "Devolver" : "Sacar"}</button>` : ""}</li>`;
 }
 const hechasHTML = l => l.length ? `<details id="hechas" ${$("#hechas")?.open ? "open" : ""}><summary>Ya hechas (${l.length})</summary><ul class="lista">${l.map(fila).join("")}</ul></details>` : "";
 
@@ -363,12 +371,12 @@ function pintar() {
   if (primera) html = `<div class="cargando" role="status">${mochi("besa")}<p>Trayendo vuestros planes…</p></div>`;
   else if (r === BANCO) html = pintarBanco();
   else if (r && datos[r] && !datos[r].borrado) {
-    const l = de(r), por = l.filter(d => !d.hecho);
-    html = (por.length ? `<ul class="lista">${por.map(fila).join("")}</ul>` : `<p class="vacio">${l.length ? "Todo hecho." : "Todavía no hay nada en este apartado."}</p>`) + hechasHTML(l.filter(d => d.hecho));
+    const l = de(r), por = l.filter(d => !estaHecho(d));
+    html = (por.length ? `<ul class="lista">${por.map(fila).join("")}</ul>` : `<p class="vacio">${l.length ? "Todo hecho." : "Todavía no hay nada en este apartado."}</p>`) + hechasHTML(l.filter(estaHecho));
   } else {
     if (r && r !== "ajustes") { ir("", true); montar(); return; }
-    const aps = apartados(), cuenta = ap => de(ap).filter(d => !d.hecho).length;
-    const ult = Object.values(datos).filter(d => !d.borrado && !d.hecho && aps.some(a => a.id === d.apartado)).sort((a, b) => b.creado.localeCompare(a.creado)).slice(0, 3);
+    const aps = apartados(), cuenta = ap => de(ap).filter(d => !estaHecho(d)).length;
+    const ult = Object.values(datos).filter(d => !d.borrado && !estaHecho(d) && aps.some(a => a.id === d.apartado)).sort((a, b) => b.creado.localeCompare(a.creado)).slice(0, 3);
     html = `<div class="secciones">${aps.map(a => `<a href="#/${encodeURIComponent(a.id)}">${dibujo(a.icono, a.color)}<div><h2>${esc(a.nombre)}</h2><span class="suave peq">${plural(cuenta(a.id), a.uno, a.varios)}</span></div>${svg(I.ir)}</a>`).join("")}</div>` +
       (ult.length ? `<section class="ultimo"><h2>Lo último</h2>${ult.map(d => `<a href="#/${encodeURIComponent(d.apartado)}"><strong>${esc(d.titulo)}</strong><span class="suave peq">${esc([d.autor, aps.find(a => a.id === d.apartado).nombre].filter(Boolean).join(", "))}</span></a>`).join("")}</section>` : "");
   }
@@ -378,15 +386,16 @@ function pintar() {
 const costeDe = d => COSTES.find(c => c.id === d.coste) || SIN;
 const enBolsa = () => de(BANCO).filter(d => !d.hecho && (!filtro || costeDe(d).id === filtro));
 function pintarBanco() {
-  const todo = de(BANCO), por = todo.filter(d => !d.hecho), n = id => por.filter(d => costeDe(d).id === id).length;
+  const todo = de(BANCO), por = todo.filter(d => !d.hecho), fuera = todo.filter(estaFuera), n = id => por.filter(d => costeDe(d).id === id).length;
   if (filtro === SIN.id && !n(SIN.id)) filtro = "";
   const bolsa = (c, x = "") => `<button class="bolsa ${x}" style="--c:var(--c-${c.id})" data-a="filtrar" data-id="${c.id}" aria-pressed="${filtro === c.id}"><span class="n">${n(c.id)}</span><span><span class="t">${c.nombre}</span><span class="r">${c.rango}</span></span></button>`;
   const ver = enBolsa(), nombre = [...COSTES, SIN].find(c => c.id === filtro)?.nombre;
-  return `<div class="bolsas">${COSTES.map(c => bolsa(c)).join("")}${n(SIN.id) ? bolsa(SIN, "suelta") : ""}</div>
-    ${ver.length > 1 ? `<button class="boton flojo ancho" data-a="suerte" style="margin-bottom:28px">Sacar un plan al azar${nombre ? " de " + nombre : ""}</button>` : ""}
-    <h2>${nombre || "Todos los planes"}</h2>
-    ${ver.length ? `<ul class="lista">${ver.map(fila).join("")}</ul>` : `<div class="vacio">${mochi()}<p>${filtro ? "Esta bolsa está vacía." : "Aún no hay planes. Apunta arriba el primero."}</p></div>`}
-    ${hechasHTML(todo.filter(d => d.hecho && (!filtro || costeDe(d).id === filtro)).sort((a, b) => b.hecho.localeCompare(a.hecho)))}`;
+  return `${fuera.length ? `<section class="toca"><h2>Toca hacer</h2><p class="suave peq">Lo que habéis sacado de las bolsas</p><ul class="lista">${fuera.map(fila).join("")}</ul></section>` : ""}
+    <div class="bolsas">${COSTES.map(c => bolsa(c)).join("")}${n(SIN.id) ? bolsa(SIN, "suelta") : ""}</div>
+    ${ver.length ? `<button class="boton ancho" data-a="suerte" style="margin-bottom:28px">Sacar uno al azar${nombre ? " de " + nombre : ""}</button>` : ""}
+    <h2>${nombre ? "En la bolsa " + nombre : "En las bolsas"}</h2>
+    ${ver.length ? `<ul class="lista">${ver.map(fila).join("")}</ul>` : `<div class="vacio">${mochi()}<p>${filtro ? "Esta bolsa está vacía." : fuera.length ? "Las bolsas están vacías. Apuntad más planes." : "Aún no hay planes. Apunta arriba el primero."}</p></div>`}
+    ${hechasHTML(todo.filter(d => estaHecho(d) && (!filtro || costeDe(d).id === filtro)).sort((a, b) => b.hecho.localeCompare(a.hecho)))}`;
 }
 
 function montarEntrada() {
@@ -428,14 +437,26 @@ function dialogoItem(d) {
    ${banco ? `<div><span class="rotulo">Cuánto cuesta</span>${elegirCoste(d.coste)}</div>` : ""}
    <div class="fila"><button class="boton mal" type="button" data-a="borrar" data-id="${esc(d.id)}">Borrar</button><button class="boton flojo" type="button" data-a="cerrar">Cancelar</button><button class="boton">Guardar</button></div></form>`);
 }
-let ultima = "";
-function sacar() {
-  const l = enBolsa(), otras = l.filter(d => d.id !== ultima), d = (otras.length ? otras : l)[Math.floor(Math.random() * (otras.length || l.length))];
+let ultima = "", tSuerte;
+const papel = d => { const c = costeDe(d); return `<div class="suerte" style="--c:var(--c-${c.id})">${esc(d.titulo)}<small>${c.nombre}, ${c.rango.toLowerCase()}${d.nota ? "<br>" + esc(d.nota) : ""}</small></div>`; };
+function sacarAlAzar() {
+  clearInterval(tSuerte);
+  const l = enBolsa(), otras = l.filter(d => d.id !== ultima), de = otras.length ? otras : l, d = de[Math.floor(Math.random() * de.length)];
   if (!d) return dlg.close();
-  ultima = d.id; const c = costeDe(d);
-  abrir(`<h2>Pues toca…</h2><div class="pila"><div class="suerte" style="--c:var(--c-${c.id})" role="status">${esc(d.titulo)}<small>${c.nombre}, ${c.rango.toLowerCase()}${d.nota ? "<br>" + esc(d.nota) : ""}</small></div>
-   <div class="fila"><button class="boton flojo" data-a="suerte">Sacar otro</button><button class="boton" data-a="cerrar">Nos vale</button></div></div>`);
+  ultima = d.id;
+  const mostrar = () => {
+    abrir(`<h2>Pues toca…</h2><div class="pila"><div role="status">${papel(d)}</div>
+     <button class="boton" data-a="sacar" data-id="${esc(d.id)}">¡Este hacemos!</button>
+     <div class="fila">${l.length > 1 ? `<button class="boton flojo" data-a="suerte">Sacar otro</button>` : ""}<button class="boton flojo" data-a="cerrar">Dejarlo dentro</button></div></div>`);
+    $(".boton", dlg).focus();
+  };
+  sonar("azar");
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return mostrar();
+  // Remueve la bolsa un momento antes de enseñar el papelito
+  abrir(`<h2>Removiendo la bolsa…</h2><div class="pila"><div class="remover">${mochi("besa")}</div></div>`);
+  tSuerte = setTimeout(() => { if (dlg.open) { mostrar(); sonar("guardar"); } }, 1500);
 }
+dlg.addEventListener("close", () => clearTimeout(tSuerte));
 
 /* ---------- Acciones ---------- */
 document.addEventListener("click", async e => {
@@ -443,9 +464,8 @@ document.addEventListener("click", async e => {
   const d = datos[b.dataset.id];
   switch (b.dataset.a) {
     case "filtrar": filtro = filtro === b.dataset.id ? "" : b.dataset.id; pintar(); break;
-    case "hecho": if (d) { const era = d.hecho; cambiar(d, { hecho: era ? "" : new Date().toISOString() });
-      if (!era) sonar("hecho");
-      if (!era) avisar(d.apartado === BANCO ? "¡Plan cumplido!" : "Hecho", () => cambiar(datos[d.id] || d, { hecho: "" })); } break;
+    case "hecho": if (d) { const antes = d.hecho, era = estaHecho(d); cambiar(d, { hecho: era ? "" : new Date().toISOString() });
+      if (!era) { sonar("hecho"); avisar(d.apartado === BANCO ? "¡Plan cumplido!" : "Hecho", () => cambiar(datos[d.id] || d, { hecho: antes })); } } break;
     case "editar": case "editar-lista": if (d) dialogoItem(d); break;
     case "borrar": if (d) { dlg.close(); cambiar(d, { borrado: "1" }); if (d.apartado === LISTAS) { ir(""); pantalla(); }
       avisar(`«${d.titulo.slice(0, 30)}» borrado`, () => cambiar(datos[d.id] || d, { borrado: "" })); } break;
@@ -453,7 +473,10 @@ document.addEventListener("click", async e => {
     case "sonido": guardar("sonido", !conSonido()); b.setAttribute("aria-checked", conSonido()); if (conSonido()) sonar("guardar"); break;
     case "menu": menu(!lado.classList.contains("abierto")); break;
     case "cerrar": dlg.close(); break;
-    case "suerte": sonar("azar"); sacar(); break;
+    case "suerte": sacarAlAzar(); break;
+    case "sacar": if (d) { if (dlg.open) dlg.close(); cambiar(d, { hecho: "fuera:" + new Date().toISOString() }); sonar("hecho"); $(".toca")?.scrollIntoView({ block: "center" });
+      avisar("Fuera de la bolsa. ¡A hacerlo!", () => cambiar(datos[d.id] || d, { hecho: "" })); } break;
+    case "meter": if (d) { cambiar(d, { hecho: "" }); avisar("De vuelta a " + costeDe(d).nombre); } break;
     case "nueva-lista": menu(false); abrir(`<h2>Nuevo apartado</h2><form class="pila" data-form="lista"><label><span>Nombre</span><input class="campo" name="titulo" required maxlength="60" autocomplete="off" placeholder="Pelis pendientes"></label>
       <div class="fila"><button class="boton flojo" type="button" data-a="cerrar">Cancelar</button><button class="boton">Crear</button></div></form>`); break;
     case "invitar": {
