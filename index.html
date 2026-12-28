@@ -97,6 +97,10 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .cuerpo{flex:1;min-width:0;text-align:left;padding:13px 0;overflow-wrap:anywhere}
 .cuerpo strong{display:block;font-weight:600;line-height:1.3}
 .cuerpo span{display:block;font-size:15px;color:var(--suave)}
+.azar{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 18px;margin:0 0 14px;border-radius:20px;background:var(--boton);color:var(--sobre);text-align:left}
+.azar svg{width:34px;height:34px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.azar b{display:block;font-size:20px;font-weight:700;line-height:1.2}.azar span span{font-size:15px}
+.toca+.azar{margin-top:16px}.azar+.bolsas{margin-top:34px}
 .mover{align-self:center;flex:none;min-height:44px;padding:0 12px;margin:4px 0 4px 8px;border-radius:12px;font-weight:650;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--raya)}
 .toca{background:var(--hoja);border-radius:22px;padding:18px 18px 4px}.toca .lista{margin:4px 0 0}.toca li:last-child{border-bottom:0}
 .remover{display:grid;place-items:center;padding:8px 0 20px}.remover .mochi{width:190px}
@@ -292,7 +296,7 @@ function leerInvitacion(t) {
 
 /* ---------- Pantallas ---------- */
 const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
-const I = { menu: "M4 7h16M4 12h16M4 17h16", casa: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", bolsa: "M5 9h14l1 11H4zM9 9V7a3 3 0 0 1 6 0v2", lista: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", mas: "M12 5v14M5 12h14", ir: "M9 5l7 7-7 7", ok: "M5 12.5l4.5 4.5L19 7.5", ajustes: "M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5" };
+const I = { menu: "M4 7h16M4 12h16M4 17h16", casa: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", bolsa: "M5 9h14l1 11H4zM9 9V7a3 3 0 0 1 6 0v2", dado: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01", lista: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", mas: "M12 5v14M5 12h14", ir: "M9 5l7 7-7 7", ok: "M5 12.5l4.5 4.5L19 7.5", ajustes: "M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5" };
 const elegirCoste = v => `<fieldset class="costes" aria-label="Cuánto cuesta">${COSTES.map(c =>
   `<label style="--c:var(--c-${c.id})"><input type="radio" name="coste" value="${c.id}" ${v === c.id ? "checked" : ""}><b>${c.nombre}</b></label>`).join("")}</fieldset>`;
 const formIdea = () => `<form class="apuntar" data-form="idea"><label><span>Algún día tenemos que…</span>
@@ -377,7 +381,7 @@ function pintar() {
     if (r && r !== "ajustes") { ir("", true); montar(); return; }
     const aps = apartados(), cuenta = ap => de(ap).filter(d => !estaHecho(d)).length;
     const ult = Object.values(datos).filter(d => !d.borrado && !estaHecho(d) && aps.some(a => a.id === d.apartado)).sort((a, b) => b.creado.localeCompare(a.creado)).slice(0, 3);
-    html = `<div class="secciones">${aps.map(a => `<a href="#/${encodeURIComponent(a.id)}">${dibujo(a.icono, a.color)}<div><h2>${esc(a.nombre)}</h2><span class="suave peq">${plural(cuenta(a.id), a.uno, a.varios)}</span></div>${svg(I.ir)}</a>`).join("")}</div>` +
+    html = botonAzar(enBolsa().length) + `<div class="secciones">${aps.map(a => `<a href="#/${encodeURIComponent(a.id)}">${dibujo(a.icono, a.color)}<div><h2>${esc(a.nombre)}</h2><span class="suave peq">${plural(cuenta(a.id), a.uno, a.varios)}</span></div>${svg(I.ir)}</a>`).join("")}</div>` +
       (ult.length ? `<section class="ultimo"><h2>Lo último</h2>${ult.map(d => `<a href="#/${encodeURIComponent(d.apartado)}"><strong>${esc(d.titulo)}</strong><span class="suave peq">${esc([d.autor, aps.find(a => a.id === d.apartado).nombre].filter(Boolean).join(", "))}</span></a>`).join("")}</section>` : "");
   }
   if (z.innerHTML !== html) z.innerHTML = html;
@@ -385,14 +389,15 @@ function pintar() {
 }
 const costeDe = d => COSTES.find(c => c.id === d.coste) || SIN;
 const enBolsa = () => de(BANCO).filter(d => !d.hecho && (!filtro || costeDe(d).id === filtro));
+const botonAzar = (n, nombre) => `<button class="azar" data-a="suerte">${svg(I.dado)}<span><b>Plan aleatorio</b><span>${n ? `Saca uno al azar ${nombre ? "de " + nombre : "de todas las bolsas"} (${n})` : "No hay planes en " + (nombre || "las bolsas")}</span></span></button>`;
 function pintarBanco() {
   const todo = de(BANCO), por = todo.filter(d => !d.hecho), fuera = todo.filter(estaFuera), n = id => por.filter(d => costeDe(d).id === id).length;
   if (filtro === SIN.id && !n(SIN.id)) filtro = "";
   const bolsa = (c, x = "") => `<button class="bolsa ${x}" style="--c:var(--c-${c.id})" data-a="filtrar" data-id="${c.id}" aria-pressed="${filtro === c.id}"><span class="n">${n(c.id)}</span><span><span class="t">${c.nombre}</span><span class="r">${c.rango}</span></span></button>`;
   const ver = enBolsa(), nombre = [...COSTES, SIN].find(c => c.id === filtro)?.nombre;
   return `${fuera.length ? `<section class="toca"><h2>Toca hacer</h2><p class="suave peq">Lo que habéis sacado de las bolsas</p><ul class="lista">${fuera.map(fila).join("")}</ul></section>` : ""}
+    ${botonAzar(ver.length, nombre)}
     <div class="bolsas">${COSTES.map(c => bolsa(c)).join("")}${n(SIN.id) ? bolsa(SIN, "suelta") : ""}</div>
-    ${ver.length ? `<button class="boton ancho" data-a="suerte" style="margin-bottom:28px">Sacar uno al azar${nombre ? " de " + nombre : ""}</button>` : ""}
     <h2>${nombre ? "En la bolsa " + nombre : "En las bolsas"}</h2>
     ${ver.length ? `<ul class="lista">${ver.map(fila).join("")}</ul>` : `<div class="vacio">${mochi()}<p>${filtro ? "Esta bolsa está vacía." : fuera.length ? "Las bolsas están vacías. Apuntad más planes." : "Aún no hay planes. Apunta arriba el primero."}</p></div>`}
     ${hechasHTML(todo.filter(d => estaHecho(d) && (!filtro || costeDe(d).id === filtro)).sort((a, b) => b.hecho.localeCompare(a.hecho)))}`;
@@ -442,7 +447,7 @@ const papel = d => { const c = costeDe(d); return `<div class="suerte" style="--
 function sacarAlAzar() {
   clearInterval(tSuerte);
   const l = enBolsa(), otras = l.filter(d => d.id !== ultima), de = otras.length ? otras : l, d = de[Math.floor(Math.random() * de.length)];
-  if (!d) return dlg.close();
+  if (!d) { dlg.close(); return avisar(filtro ? "Esa bolsa está vacía" : "Primero mete algún plan en el banco"); }
   ultima = d.id;
   const mostrar = () => {
     abrir(`<h2>Pues toca…</h2><div class="pila"><div role="status">${papel(d)}</div>
@@ -474,7 +479,7 @@ document.addEventListener("click", async e => {
     case "menu": menu(!lado.classList.contains("abierto")); break;
     case "cerrar": dlg.close(); break;
     case "suerte": sacarAlAzar(); break;
-    case "sacar": if (d) { if (dlg.open) dlg.close(); cambiar(d, { hecho: "fuera:" + new Date().toISOString() }); sonar("hecho"); $(".toca")?.scrollIntoView({ block: "center" });
+    case "sacar": if (d) { if (dlg.open) dlg.close(); cambiar(d, { hecho: "fuera:" + new Date().toISOString() }); sonar("hecho"); if (ruta() !== BANCO) { ir(BANCO); pantalla(); } $(".toca")?.scrollIntoView({ block: "center" });
       avisar("Fuera de la bolsa. ¡A hacerlo!", () => cambiar(datos[d.id] || d, { hecho: "" })); } break;
     case "meter": if (d) { cambiar(d, { hecho: "" }); avisar("De vuelta a " + costeDe(d).nombre); } break;
     case "nueva-lista": menu(false); abrir(`<h2>Nuevo apartado</h2><form class="pila" data-form="lista"><label><span>Nombre</span><input class="campo" name="titulo" required maxlength="60" autocomplete="off" placeholder="Pelis pendientes"></label>
