@@ -156,6 +156,12 @@ dialog .pila{display:grid;gap:16px}
 .vacio{text-align:center}
 .entrada>.mochi{width:200px;margin:0 auto}
 @media(prefers-reduced-motion:reduce){.mochi *{animation:none!important}.mochi.besa .m-cora{opacity:1}#beso{transition:none}}
+#nueva{position:fixed;z-index:4;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;display:flex;align-items:center;gap:14px;background:var(--hoja);border-radius:24px;padding:16px;box-shadow:0 0 0 1.5px var(--raya),0 10px 34px #2b101640;animation:asoma .35s ease-out}
+#nueva img{width:112px;height:auto;flex:none}
+#nueva>div{flex:1;min-width:0}#nueva .fila{margin-top:12px}#nueva .boton{padding-inline:12px}
+.hay-nueva #aviso{bottom:calc(200px + env(safe-area-inset-bottom))}.hay-nueva main{padding-bottom:230px}
+@keyframes asoma{from{transform:translateY(120%)}}
+@media(prefers-reduced-motion:reduce){#nueva{animation:none}}
 @media(max-width:350px){.costes{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -163,10 +169,13 @@ dialog .pila{display:grid;gap:16px}
 <div id="beso" aria-hidden="true"><span class="mochi una besa"><span class="cuerpos"><img class="m-feliz" src="mochi-feliz.webp" alt=""><img class="m-beso" src="mochi-beso.webp" alt=""></span><img class="m-cora" src="mochi-corazon.webp" alt=""></span></div>
 <nav id="lado" aria-label="Apartados"></nav><div id="velo"></div>
 <main id="app"></main>
+<section id="nueva" role="status" hidden><img src="" alt="" width="632" height="536"><div><h2>¡Tengo cosas nuevas!</h2><p>¿Me actualizas, porfis?</p><div class="fila"><button class="boton" id="actualizar">Actualizar</button><button class="boton flojo" id="luego">Luego</button></div></div></section>
 <div id="aviso" role="status" hidden></div>
 <dialog id="dlg"></dialog>
 <script>
 "use strict";
+/* Se sube en cada cambio: así los móviles saben que hay algo nuevo */
+const VERSION = 2026122901;
 /* ---------- Apartados y costes: aquí se añaden cosas nuevas ---------- */
 const COSTES = [
   { id: "gratis", nombre: "Gratis", rango: "0 €" },
@@ -291,6 +300,26 @@ async function sincronizar(callado = false) {
 addEventListener("online", () => sincronizar());
 document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizar(); });
 setInterval(() => { if (!document.hidden) sincronizar(true); }, 30000);
+
+/* ---------- ¿Hay versión nueva? ---------- */
+let miradaVersion = 0, descartada = 0;
+async function buscarVersion() {
+  if (document.hidden || Date.now() - miradaVersion < 60000) return;
+  miradaVersion = Date.now();
+  try {
+    // Pedir la portada también la deja guardada, así que al recargar sale ya la nueva
+    const v = +(/const VERSION = (\d+)/.exec(await (await fetch("./", { cache: "no-cache" })).text()) || [])[1];
+    if (v > VERSION && v !== descartada) mostrarNueva(v);
+  } catch { /* sin conexión: ya se mirará */ }
+}
+function mostrarNueva(v) {
+  const n = $("#nueva"), ver = si => { n.hidden = !si; document.body.classList.toggle("hay-nueva", si); };
+  if (n.hidden) { $("img", n).src = "mochi-porfis.webp"; ver(true); }
+  $("#actualizar").onclick = () => { $("#actualizar").disabled = true; location.reload(); };
+  $("#luego").onclick = () => { descartada = v; ver(false); };
+}
+setInterval(buscarVersion, 5 * 60000);
+document.addEventListener("visibilitychange", buscarVersion);
 
 /* ---------- Invitación ---------- */
 const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -590,6 +619,7 @@ montar(); sincronizar();
 // Desde el atajo "Apuntar una idea" se va directo a escribir, sin beso
 if (new URLSearchParams(location.search).has("apuntar")) { $("#beso").hidden = true; $("#idea")?.focus(); }
 else Promise.race([Promise.all([...document.querySelectorAll("#beso img")].map(i => i.decode().catch(() => {}))), new Promise(ok => setTimeout(ok, 1500))]).then(darBeso);
+setTimeout(buscarVersion, 4000);
 navigator.storage?.persist?.()?.catch?.(() => {});
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
