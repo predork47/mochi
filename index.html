@@ -72,6 +72,13 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .s-sacar i,.s-reabrir i{background:var(--c-poquito)}.s-cumplir i{background:var(--c-gratis)}.s-apuntar i{background:var(--c-capricho)}.s-tachar i{background:var(--c-ahorrar)}
 .sucesos a,.sucesos div{display:flex;gap:12px;align-items:baseline;min-height:44px;padding:10px 0;color:inherit;text-decoration:none;line-height:1.35}
 .sucesos span{flex:1;min-width:0;overflow-wrap:anywhere}.sucesos b{font-weight:650}.sucesos strong{font-weight:650}
+.sucesos .elige{padding-left:0;border-bottom:1.5px solid var(--raya)}.sucesos .elige::before{display:none}
+.elige button{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;padding:8px 0;text-align:left;line-height:1.35}
+.elige em{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--borde);display:grid;place-items:center}
+.elige em svg{width:16px;height:16px;fill:none;stroke:var(--sobre);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.elige.si em{background:var(--boton);border-color:var(--boton)}.elige.si svg{opacity:1}
+.eligiendo{background:var(--hoja);border-radius:18px;padding:14px 16px 4px}
+.barra-abajo{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;background:var(--hoja);border-radius:20px;padding:12px;margin-top:20px;box-shadow:0 0 0 1.5px var(--raya),0 8px 26px #2b101633}.barra-abajo .boton{flex:1}
 .sucesos time{flex:none;font-size:15px;color:var(--suave)}
 #lado{position:fixed;z-index:2;inset:0 auto 0 0;width:min(300px,84vw);background:var(--hoja);padding:calc(88px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));overflow:auto;display:flex;flex-direction:column;gap:4px;transform:translateX(-101%);visibility:hidden;transition:transform .22s ease-out,visibility .22s}
 #lado.abierto{transform:none;visibility:visible}
@@ -230,9 +237,10 @@ dialog .pila{display:grid;gap:16px}
 <script>
 "use strict";
 /* Se sube en cada cambio: así los móviles saben que hay algo nuevo */
-const VERSION = 2026122907;
+const VERSION = 2026122908;
 /* Lo que se cuenta la primera vez que se abre cada versión. Si alguien se salta varias, las ve todas juntas */
 const NOVEDADES = [
+  { v: 2026122908, cosas: ["¡No se me escapa nada… salvo lo que me pidáis que olvide! Ahora podéis elegir qué borrar del historial con la papelera."] },
   { v: 2026122907, cosas: [
     "En camino: sacad un plan del banco y os vais en coche. Cada paso que tachéis os acerca a la bandera.",
     "¿Quién conduce? Lo decide el azar. Si no os convence, tocad el coche y os cambiáis de sitio.",
@@ -310,6 +318,12 @@ let conf = leer("conf", {}), datos = leer("datos", {}), pendientes = leer("pendi
 let filtro = "", errorSync = "", sincronizando = false, otraVez = false;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
+/* Varios cambios seguidos, guardando y repintando una sola vez */
+let enLote = false;
+function lote(f) {
+  enLote = true; try { f(); } finally { enLote = false; }
+  guardar("datos", datos); guardar("pendientes", pendientes); pintar(); sincronizar();
+}
 function cambiar(item, cambios) {
   const antes = item.actualizado ? Date.parse(item.actualizado) : 0;
   const n = { nota: "", coste: "", hecho: "", borrado: "", ...item, ...cambios,
@@ -317,8 +331,7 @@ function cambiar(item, cambios) {
   const previo = datos[n.id];
   datos[n.id] = n; pendientes[n.id] = n;
   if (previo) anotar(previo, n);
-  guardar("datos", datos); guardar("pendientes", pendientes);
-  pintar(); sincronizar();
+  if (!enLote) { guardar("datos", datos); guardar("pendientes", pendientes); pintar(); sincronizar(); }
   return n;
 }
 /* "hecho" guarda la fecha en que se cumplió, o "fuera:fecha" si se ha sacado de la bolsa y está por hacer */
@@ -441,7 +454,7 @@ function leerInvitacion(t) {
 
 /* ---------- Pantallas ---------- */
 const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
-const I = { menu: "M4 7h16M4 12h16M4 17h16", casa: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", bolsa: "M5 9h14l1 11H4zM9 9V7a3 3 0 0 1 6 0v2", camino: "M6 21V4M6 5h11l-2.5 3.5L17 12H6", corazon: "M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z", dado: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01", lista: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", mas: "M12 5v14M5 12h14", ir: "M9 5l7 7-7 7", ok: "M5 12.5l4.5 4.5L19 7.5", ajustes: "M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5" };
+const I = { papelera: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5", menu: "M4 7h16M4 12h16M4 17h16", casa: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", bolsa: "M5 9h14l1 11H4zM9 9V7a3 3 0 0 1 6 0v2", camino: "M6 21V4M6 5h11l-2.5 3.5L17 12H6", corazon: "M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z", dado: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01", lista: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", mas: "M12 5v14M5 12h14", ir: "M9 5l7 7-7 7", ok: "M5 12.5l4.5 4.5L19 7.5", ajustes: "M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5" };
 const elegirCoste = v => `<fieldset class="costes" aria-label="Cuánto cuesta">${COSTES.map(c =>
   `<label style="--c:var(--c-${c.id})"><input type="radio" name="coste" value="${c.id}" ${v === c.id ? "checked" : ""}><b>${c.nombre}</b></label>`).join("")}</fieldset>`;
 const formIdea = () => `<form class="apuntar" data-form="idea"><label><span>Algún día tenemos que…</span>
@@ -485,7 +498,7 @@ function ir(id, sustituir) {
   const u = location.pathname + (id ? "#/" + encodeURIComponent(id) : "");
   try { history[sustituir ? "replaceState" : "pushState"](null, "", u); } catch { /* incrustada: basta con la memoria */ }
 }
-function pantalla() { if (dlg.open) dlg.close(); menu(false); filtro = ""; montar(); scrollTo(0, 0); }
+function pantalla() { elegidas = null; if (dlg.open) dlg.close(); menu(false); filtro = ""; montar(); scrollTo(0, 0); }
 let invitacion = leerInvitacion(location.hash);
 
 function montar() {
@@ -496,7 +509,7 @@ function montar() {
   if (r === BANCO) {
     app.innerHTML = cabecera("Banco de los algún día") + `<span class="estado" id="estado"></span>${formIdea()}<div id="zona"></div>`;
   } else if (r === CAMINO || r === FUE || r === HIST) {
-    app.innerHTML = cabecera({ [CAMINO]: "En camino", [FUE]: "Ya fue el día", [HIST]: "Historial" }[r]) + `<span class="estado" id="estado"></span><div id="zona"></div>`;
+    app.innerHTML = cabecera({ [CAMINO]: "En camino", [FUE]: "Ya fue el día", [HIST]: "Historial" }[r], r === HIST ? `<button class="icono" data-a="limpiar" aria-label="Elegir qué borrar del historial">${svg(I.papelera)}</button>` : "") + `<span class="estado" id="estado"></span><div id="zona"></div>`;
   } else if (r && datos[r] && !datos[r].borrado) {
     app.innerHTML = cabecera(datos[r].titulo, `<button class="icono" data-a="editar-lista" data-id="${esc(r)}" aria-label="Editar apartado">${svg(I.ajustes)}</button>`) +
       `<span class="estado" id="estado"></span><form class="apuntar" data-form="cosa"><label><span>Añadir</span><input class="campo" name="titulo" maxlength="200" autocomplete="off" enterkeyhint="done"></label><button class="boton ancho" style="margin-top:12px">Añadir a la lista</button></form><div id="zona"></div>`;
@@ -626,35 +639,48 @@ function pintarFue() {
 /* Historial */
 const FRASES = {
   apuntar: ["apuntó", "Se apuntó"], sacar: ["sacó del banco", "Salió del banco"], meter: ["devolvió al banco", "Volvió al banco"], cumplir: ["dio por cumplido", "Se cumplió"],
-  reabrir: ["puso otra vez en camino", "Volvió a estar en camino"], borrar: ["borró", "Se borró"], tachar: ["tachó", "Se tachó"]
+  reabrir: ["puso otra vez en camino", "Volvió a estar en camino"], borrar: ["borró", "Se borró"], tachar: ["tachó", "Se tachó"], limpiar: ["borró el historial", "Se borró el historial"]
 };
 function sucesos() {
-  const log = de(HIST), tiene = new Set(log.map(h => h.coste + h.nota)), l = log.map(h => ({ f: h.creado, quien: h.autor, que: h.nota, t: h.titulo, d: datos[h.coste] }));
+  const log = de(HIST), tiene = new Set(log.map(h => h.coste + h.nota)), l = log.map(h => ({ k: h.id, f: h.creado, quien: h.autor, que: h.nota, t: h.titulo, d: datos[h.coste] }));
   for (const d of Object.values(datos)) {
     const enLista = datos[d.apartado]?.apartado === LISTAS;
     if (d.apartado !== BANCO && !enLista) continue;
     if (d.borrado && !tiene.has(d.id + "borrar")) continue; // se apuntó y se deshizo
-    l.push({ f: d.creado, quien: d.autor, que: "apuntar", t: d.titulo, d });
+    l.push({ k: "apuntar-" + d.id, f: d.creado, quien: d.autor, que: "apuntar", t: d.titulo, d });
     // De antes de que hubiera historial: se sabe cuándo, pero no quién
-    if (d.apartado === BANCO && d.hecho && !["sacar", "cumplir", "reabrir"].some(q => tiene.has(d.id + q))) l.push({ f: d.hecho.replace("fuera:", ""), quien: "", que: estaHecho(d) ? "cumplir" : "sacar", t: d.titulo, d });
+    if (d.apartado === BANCO && d.hecho && !["sacar", "cumplir", "reabrir"].some(q => tiene.has(d.id + q))) l.push({ k: "estado-" + d.id, f: d.hecho.replace("fuera:", ""), quien: "", que: estaHecho(d) ? "cumplir" : "sacar", t: d.titulo, d });
   }
-  return l.sort((a, b) => b.f.localeCompare(a.f));
+  // Lo anterior a la última limpieza no se enseña (a ninguno de los dos)
+  const desde = valor("historial-desde");
+  return l.filter(x => x.f > desde && !valor("oculto-" + x.k)).sort((a, b) => b.f.localeCompare(a.f));
+}
+let elegidas = null; // líneas marcadas para borrar; null si no se está eligiendo
+function borrarLineas(ks) {
+  const logs = ks.filter(k => datos[k]), otras = ks.filter(k => !datos[k]);
+  const poner = si => lote(() => { for (const k of logs) cambiar(datos[k], { borrado: si ? "1" : "" }); for (const k of otras) ponerValor("oculto-" + k, "marcas", si ? "1" : ""); });
+  elegidas = null; poner(true);
+  avisar(ks.length === 1 ? "Línea borrada" : `${ks.length} líneas borradas`, () => poner(false));
 }
 function pintarHistorial() {
   const todo = sucesos(), l = todo.slice(0, 150);
   const local = f => { const x = new Date(f); return new Date(x - x.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   const dia = k => { const n = dias(k); return n === 0 ? "Hoy" : n === -1 ? "Ayer" : new Date(k + "T12:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: k.slice(0, 4) === hoy().slice(0, 4) ? undefined : "numeric" }).replace(/^./, c => c.toUpperCase()); };
   let html = `<div class="portada"><img src="historial.webp" alt="" width="480" height="411" style="filter:none"><p class="hola">Señoras y señores…</p></div>`, antes = "";
-  if (!l.length) return html + `<p class="vacio">Todavía no ha pasado nada. Apuntad vuestro primer plan.</p>`;
+  if (elegidas) { const hay = new Set(todo.map(x => x.k)); for (const k of elegidas) if (!hay.has(k)) elegidas.delete(k); }
+  if (!l.length) return html + `<p class="vacio">${valor("historial-desde") || Object.keys(datos).some(k => k.startsWith("oculto-") && valor(k)) ? "Aquí no hay nada que contar." : "Todavía no ha pasado nada. Apuntad vuestro primer plan."}</p>`;
+  if (elegidas) html = `<div class="eligiendo"><p><b>¿Qué borramos?</b> Desaparece para los dos. Vuestros planes no se tocan.</p><button class="enlace" data-a="todas">${elegidas.size === todo.length ? "Quitar todas" : `Seleccionar todo (${todo.length})`}</button></div>`;
   for (const x of l) {
     const k = local(x.f), [con, sin] = FRASES[x.que] || FRASES.apuntar;
     if (k !== antes) { html += `${antes ? "</ul>" : ""}<h2 class="mes">${dia(k)}</h2><ul class="sucesos">`; antes = k; }
     const paso = x.d?.apartado.startsWith("pasos:"), plan = paso ? datos[x.d.apartado.slice(6)] : null, lista = datos[x.d?.apartado];
     const texto = `${x.quien ? `<b>${esc(x.quien)}</b> ${con}` : sin} <strong>${esc(x.t)}</strong>${plan ? ` de ${esc(plan.titulo)}` : lista?.apartado === LISTAS ? ` en ${esc(lista.titulo)}` : ""}`;
     const va = plan ? sitio(plan) : x.d && !x.d.borrado ? sitio(x.d) : "", hora = x.quien || x.que !== "cumplir" ? new Date(x.f).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) : "";
+    if (elegidas) { const si = elegidas.has(x.k); html += `<li class="elige ${si ? "si" : ""}"><button role="checkbox" aria-checked="${si}" data-a="elegir" data-id="${esc(x.k)}"><em>${svg(I.ok)}</em><span>${texto}</span>${hora ? `<time>${hora}</time>` : ""}</button></li>`; continue; }
     html += `<li class="s-${x.que}"><i></i>${va ? `<a href="#/${encodeURIComponent(va)}">` : "<div>"}<span>${texto}</span>${hora ? `<time>${hora}</time>` : ""}${va ? "</a>" : "</div>"}</li>`;
   }
-  return html + "</ul>" + (todo.length > l.length ? `<p class="suave peq">Se ven los últimos ${l.length}.</p>` : "");
+  return html + "</ul>" + (todo.length > l.length ? `<p class="suave peq">Se ven los últimos ${l.length}.</p>` : "") +
+    (elegidas ? `<div class="barra-abajo"><button class="boton flojo" data-a="no-elegir">Cancelar</button><button class="boton" data-a="borrar-elegidas" ${elegidas.size ? "" : "disabled"}>Borrar${elegidas.size ? ` (${elegidas.size})` : ""}</button></div>` : "");
 }
 function dialogoRecuerdo(d) {
   const h = estaHecho(d), f = cita(d), dia = h ? new Date(d.hecho) : null;
@@ -816,6 +842,22 @@ document.addEventListener("click", async e => {
     case "sacar": if (d) { const azar = dlg.open; if (azar) dlg.close(); cambiar(d, { hecho: "fuera:" + new Date().toISOString() }); sonar("hecho");
       if (azar) { ir(CAMINO); pantalla(); }
       avisar("¡Plan en camino!", () => cambiar(datos[d.id] || d, { hecho: "" })); } break;
+    case "limpiar": if (elegidas) elegidas = null; else if (sucesos().length) { elegidas = new Set(); $("#aviso").hidden = true; } else avisar("El historial ya está vacío"); pintar(); break;
+    case "no-elegir": elegidas = null; pintar(); break;
+    case "elegir": { const k = b.dataset.id; if (!elegidas) break; elegidas.has(k) ? elegidas.delete(k) : elegidas.add(k); pintar(); break; }
+    case "todas": { const t = sucesos().map(x => x.k); if (!elegidas) break; elegidas = new Set(elegidas.size === t.length ? [] : t); pintar(); break; }
+    case "borrar-elegidas":
+      if (!elegidas?.size) break;
+      if (elegidas.size < sucesos().length) { borrarLineas([...elegidas]); break; }
+      abrir(`<h2>¿Borrar todo el historial?</h2><div class="pila"><p>Se vacía para los dos. Vuestros planes, pasos y recuerdos no se tocan.</p><div class="fila"><button class="boton flojo" data-a="cerrar">Cancelar</button><button class="boton" data-a="limpiar-si">Borrar</button></div></div>`); break;
+    case "limpiar-si": {
+      dlg.close(); elegidas = null;
+      const antes = valor("historial-desde"), ahora = Date.now();
+      ponerValor("historial-desde", "marcas", new Date(ahora).toISOString());
+      const h = crear(HIST, "", { nota: "limpiar", creado: new Date(ahora + 1).toISOString() });
+      avisar("Historial borrado", () => { ponerValor("historial-desde", "marcas", antes); cambiar(datos[h.id] || h, { borrado: "1" }); });
+      break;
+    }
     case "conductor": if (d) { const n = conductor(d) === "rosa" ? "crema" : "rosa"; ponerValor("conduce-" + d.id, "conductores", n); sonar("guardar"); avisar("¡Cambio de conductor!"); } break;
     case "cumplir": if (d) dialogoRecuerdo(d); break;
     case "reabrir": if (d) { dlg.close(); cambiar(d, { hecho: "fuera:" + new Date().toISOString() }); avisar("De vuelta a En camino"); } break;
