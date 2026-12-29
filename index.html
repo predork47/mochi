@@ -120,6 +120,7 @@ details[open] summary::before{transform:rotate(45deg)}
 .vacio{padding:8px 0 28px;color:var(--suave)}
 dialog{border:0;border-radius:24px;background:var(--hoja);color:var(--tinta);width:min(500px,calc(100vw - 24px));padding:22px;max-height:88dvh;overflow:auto}
 dialog::backdrop{background:#2b1016a6}
+dialog h2:focus{outline:0}
 dialog h2{font-size:23px;margin-bottom:16px;overflow-wrap:anywhere}
 dialog .pila{display:grid;gap:16px}
 .fila{display:flex;gap:10px;flex-wrap:wrap}.fila .boton{flex:1}
@@ -175,7 +176,7 @@ dialog .pila{display:grid;gap:16px}
 <script>
 "use strict";
 /* Se sube en cada cambio: así los móviles saben que hay algo nuevo */
-const VERSION = 2026122901;
+const VERSION = 2026122902;
 /* ---------- Apartados y costes: aquí se añaden cosas nuevas ---------- */
 const COSTES = [
   { id: "gratis", nombre: "Gratis", rango: "0 €" },
@@ -490,7 +491,12 @@ function avisar(txt, deshacer) {
   tAviso = setTimeout(() => a.hidden = true, deshacer ? 6000 : 3000);
 }
 const dlg = $("#dlg");
-const abrir = h => { dlg.innerHTML = h; if (!dlg.open) dlg.showModal(); };
+const abrir = h => {
+  dlg.innerHTML = h;
+  // El foco va al título, no al primer campo: así no salta el teclado del móvil al abrir
+  if (!$("[autofocus]", dlg)) { const t = $("h2", dlg); t.tabIndex = -1; t.autofocus = true; }
+  if (!dlg.open) dlg.showModal();
+};
 dlg.addEventListener("click", e => { if (e.target === dlg) { const b = dlg.getBoundingClientRect(); if (e.clientY < b.top || e.clientY > b.bottom || e.clientX < b.left || e.clientX > b.right) dlg.close(); } });
 function dialogoItem(d) {
   const banco = d.apartado === BANCO, lista = d.apartado === LISTAS;
@@ -542,7 +548,7 @@ document.addEventListener("click", async e => {
     case "sacar": if (d) { if (dlg.open) dlg.close(); cambiar(d, { hecho: "fuera:" + new Date().toISOString() }); sonar("hecho"); if (ruta() !== BANCO) { ir(BANCO); pantalla(); } $(".toca")?.scrollIntoView({ block: "center" });
       avisar("Fuera de la bolsa. ¡A hacerlo!", () => cambiar(datos[d.id] || d, { hecho: "" })); } break;
     case "meter": if (d) { cambiar(d, { hecho: "" }); avisar("De vuelta a " + costeDe(d).nombre); } break;
-    case "nueva-lista": menu(false); abrir(`<h2>Nuevo apartado</h2><form class="pila" data-form="lista"><label><span>Nombre</span><input class="campo" name="titulo" required maxlength="60" autocomplete="off" placeholder="Pelis pendientes"></label>
+    case "nueva-lista": menu(false); abrir(`<h2>Nuevo apartado</h2><form class="pila" data-form="lista"><label><span>Nombre</span><input class="campo" name="titulo" required maxlength="60" autocomplete="off" autofocus placeholder="Pelis pendientes"></label>
       <div class="fila"><button class="boton flojo" type="button" data-a="cerrar">Cancelar</button><button class="boton">Crear</button></div></form>`); break;
     case "invitar": {
       const u = enlace();
