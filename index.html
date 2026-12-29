@@ -65,8 +65,14 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .interruptor i::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:var(--hoja);transition:transform .15s}
 .interruptor [aria-checked=true] i{background:var(--boton)}.interruptor [aria-checked=true] i::after{transform:translateX(26px)}
 .hola{font-size:32px;font-weight:750;line-height:1.1;letter-spacing:-.02em;margin:4px 0 18px;overflow-wrap:anywhere}
-.ultimo{margin-top:32px}.ultimo a{display:block;padding:12px 0;border-bottom:1.5px solid var(--raya);color:inherit;text-decoration:none;overflow-wrap:anywhere}
-.ultimo strong{display:block;font-weight:600;line-height:1.3}
+.sucesos li{position:relative;padding-left:26px}
+.sucesos li::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--raya)}
+.sucesos li:first-child::before{top:20px}.sucesos li:last-child::before{bottom:calc(100% - 20px)}.sucesos li:only-child::before{display:none}
+.sucesos i{position:absolute;left:1px;top:15px;width:14px;height:14px;border-radius:50%;background:var(--c-ver);box-shadow:0 0 0 2px var(--tinta)}
+.s-sacar i,.s-reabrir i{background:var(--c-poquito)}.s-cumplir i{background:var(--c-gratis)}.s-apuntar i{background:var(--c-capricho)}.s-tachar i{background:var(--c-ahorrar)}
+.sucesos a,.sucesos div{display:flex;gap:12px;align-items:baseline;min-height:44px;padding:10px 0;color:inherit;text-decoration:none;line-height:1.35}
+.sucesos span{flex:1;min-width:0;overflow-wrap:anywhere}.sucesos b{font-weight:650}.sucesos strong{font-weight:650}
+.sucesos time{flex:none;font-size:15px;color:var(--suave)}
 #lado{position:fixed;z-index:2;inset:0 auto 0 0;width:min(300px,84vw);background:var(--hoja);padding:calc(88px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));overflow:auto;display:flex;flex-direction:column;gap:4px;transform:translateX(-101%);visibility:hidden;transition:transform .22s ease-out,visibility .22s}
 #lado.abierto{transform:none;visibility:visible}
 #lado a,#lado button{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 10px;border-radius:16px;color:inherit;text-decoration:none;text-align:left;font-weight:600;line-height:1.2;width:100%}
@@ -97,10 +103,10 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .cuerpo{flex:1;min-width:0;text-align:left;padding:13px 0;overflow-wrap:anywhere}
 .cuerpo strong{display:block;font-weight:600;line-height:1.3}
 .cuerpo span{display:block;font-size:15px;color:var(--suave)}
-.azar{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 18px;margin:0 0 14px;border-radius:20px;background:var(--boton);color:var(--sobre);text-align:left}
-.azar svg{width:34px;height:34px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.azar b{display:block;font-size:20px;font-weight:700;line-height:1.2}.azar span span{font-size:15px}
-.toca+.azar{margin-top:16px}.azar+.bolsas{margin-top:34px}
+.azar{display:flex;align-items:center;gap:14px;width:100%;padding:14px 18px 14px 12px;margin:0 0 14px;border-radius:22px;background:var(--c-poquito);color:var(--sobrecolor);text-align:left}
+.azar img{width:46%;max-width:190px;height:auto;flex:none}
+.azar>span{min-width:0;flex:1}.azar b{display:block;font-size:22px;font-weight:730;line-height:1.12;margin-bottom:4px}.azar span span{display:block;font-size:15px;line-height:1.3}
+.azar+.bolsas{margin-top:34px}
 .mezcla{display:grid;grid-template-columns:1fr 1fr;gap:12px;border:0;margin:0;padding:4px;min-width:0}
 .mezcla label{position:relative;display:block}
 .mezcla input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
@@ -111,7 +117,45 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .mezcla input:checked+span{box-shadow:0 0 0 3px var(--tinta)}.mezcla input:checked+span i{background:var(--sobrecolor)}.mezcla input:checked+span svg{opacity:1}
 .mezcla input:focus-visible+span{outline:3px solid var(--tinta);outline-offset:5px}
 .mover{align-self:center;flex:none;min-height:44px;padding:0 12px;margin:4px 0 4px 8px;border-radius:12px;font-weight:650;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--raya)}
-.toca{background:var(--hoja);border-radius:22px;padding:18px 18px 4px}.toca .lista{margin:4px 0 0}.toca li:last-child{border-bottom:0}
+.planes{display:grid;gap:18px}
+.plan{background:var(--hoja);border-radius:22px;overflow:hidden;padding:0 18px 10px}
+.plan-t{display:block;width:calc(100% + 36px);margin:0 -18px;padding:16px 18px;text-align:left;background:var(--c);color:var(--sobrecolor);overflow-wrap:anywhere}
+.plan-t strong{display:block;font-size:22px;font-weight:720;line-height:1.2}.plan-t span{display:block;font-size:15px}
+.cuando{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:16px 0}
+.cuando b{font-size:20px;line-height:1.2;flex:1;min-width:130px;align-self:center}.cuando label>span{font-size:15px;font-weight:500;color:var(--suave);margin-bottom:2px}
+.cuando input{width:auto;min-width:150px;min-height:48px;padding:8px 12px}
+.pasos{padding-bottom:18px}.pasos h3{margin:0 0 8px;font-size:17px;font-weight:700}.pasos h3 span{font-weight:400;color:var(--suave)}
+.carretera{position:relative;height:88px;margin:0 0 14px;border-bottom:4px solid var(--borde)}
+.carretera::after{content:"";position:absolute;left:0;right:0;bottom:-13px;height:3px;background:repeating-linear-gradient(90deg,var(--raya) 0 16px,transparent 16px 28px)}
+.meta{position:absolute;right:-4px;bottom:-1px;width:44px;height:44px;fill:var(--c);stroke:var(--tinta);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.coche{position:absolute;bottom:-6px;width:126px;left:calc((100% - 150px)*var(--p))}
+.coche img{display:block;width:100%;height:auto;animation:traqueteo .5s ease-in-out infinite alternate}
+@keyframes traqueteo{from{transform:none}to{transform:translateY(-1.5px) rotate(-.5deg)}}
+.humo,.humo::before{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--raya);animation:humo 1.4s ease-out infinite}
+.humo{left:-4px;bottom:14px}.humo::before{content:"";inset:0;animation-delay:-.7s}
+@keyframes humo{from{transform:scale(.4);opacity:.9}to{transform:translate(-13px,-9px) scale(1.3);opacity:0}}
+.estampa{display:block;height:auto;width:210px;max-width:70%;margin:0 auto 14px}
+.estampa.chica{width:165px;margin-bottom:6px}@media(max-height:480px){.estampa.chica{display:none}}
+.portada{display:flex;align-items:center;gap:18px;margin-bottom:6px}.portada img{width:132px;height:auto;flex:none;filter:drop-shadow(0 5px 9px #2b101633)}.portada .hola{margin:0;font-size:27px;min-width:0;flex:1}
+.saludo{margin:0 0 18px}.saludo img{width:148px;filter:none}
+.escena{position:relative;aspect-ratio:892/650;margin:0 -8px;cursor:pointer;user-select:none}
+.escena>div,.e-rueda>img{position:absolute;inset:0}.escena img{display:block;width:100%;height:100%}
+.e-rueda{transform-origin:50% 43%}
+.escena .e-disco{position:absolute;left:24.46%;top:8%;width:51.1%;aspect-ratio:1}
+.e-sorpresa{transform-origin:50% 92%}
+.escena>.e-bolsa{inset:auto;left:34.9%;top:49.2%;width:29.8%;transform-origin:50% 96%}.escena .e-bolsa img{height:auto}
+.e-boca,.e-abierta{transform-origin:50% 92%}
+.escena>.e-luz{inset:auto;left:18%;top:14%;width:64%;height:80%;background:radial-gradient(closest-side,#ffe89ad9,#ffe89a66 40%,transparent);transform-origin:50% 50%}
+.escena>.e-carta{inset:0 6% auto;transform-origin:50% 50%}.e-carta .suerte{box-shadow:0 6px 18px #2b101633}
+.secciones .dibujo.foto,#lado .dibujo.foto{background:none;border-radius:0;overflow:visible}
+.secciones .foto img{width:64px;margin:0 -6px;max-width:none}#lado .foto img{width:48px;margin:0 -4px;max-width:none}
+.pasos ul{margin:4px 0 6px}.pasos li{display:flex}.pasos .marca{height:48px}.pasos .cuerpo{padding:11px 0}.pasos form{display:flex;gap:8px;margin-top:8px}.pasos .campo{flex:1;min-width:0}.pasos .boton{padding-inline:14px}
+.plan .enlace{display:block;margin:4px auto 0;padding:0 14px}
+.mes{margin:26px 0 10px}.recuerdos{display:grid;gap:12px}
+.recuerdos button{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;background:var(--hoja);border-radius:18px;padding:14px;overflow-wrap:anywhere}
+.recuerdos .dia{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--c);color:var(--sobrecolor);font-size:24px;font-weight:750}
+.recuerdos strong{display:block;font-size:18px;font-weight:650;line-height:1.3}.recuerdos .dia+span{min-width:0;flex:1}.texto{display:block;white-space:pre-line;margin-top:2px}
+input[type=date]{appearance:none;-webkit-appearance:none}input[type=date]::-webkit-date-and-time-value{text-align:left}
 .novedades{text-align:center}.novedades h2{margin:4px 0 4px;font-size:27px}
 .novedades .heroe{position:relative;width:min(250px,76%);aspect-ratio:840/590;margin:10px auto 6px;transform-origin:52% 92%;animation:mecerse 1.5s ease-in-out infinite alternate}
 .heroe img{position:absolute;inset:0;width:100%;height:100%}
@@ -169,9 +213,10 @@ dialog .pila{display:grid;gap:16px}
 #nueva{position:fixed;z-index:4;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;display:flex;align-items:center;gap:14px;background:var(--hoja);border-radius:24px;padding:16px;box-shadow:0 0 0 1.5px var(--raya),0 10px 34px #2b101640;animation:asoma .35s ease-out}
 #nueva img{width:112px;height:auto;flex:none}
 #nueva>div{flex:1;min-width:0}#nueva .fila{margin-top:12px}#nueva .boton{padding-inline:12px}
+#lado.abierto~#nueva{display:none}
 .hay-nueva #aviso{bottom:calc(200px + env(safe-area-inset-bottom))}.hay-nueva main{padding-bottom:230px}
 @keyframes asoma{from{transform:translateY(120%)}}
-@media(prefers-reduced-motion:reduce){#nueva,.novedades .heroe,.heroe .capa{animation:none}}
+@media(prefers-reduced-motion:reduce){#nueva,.novedades .heroe,.heroe .capa,.coche img,.humo,.humo::before{animation:none}}
 @media(max-width:350px){.costes{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -185,10 +230,18 @@ dialog .pila{display:grid;gap:16px}
 <script>
 "use strict";
 /* Se sube en cada cambio: así los móviles saben que hay algo nuevo */
-const VERSION = 2026122903;
+const VERSION = 2026122907;
 /* Lo que se cuenta la primera vez que se abre cada versión. Si alguien se salta varias, las ve todas juntas */
 const NOVEDADES = [
-  { v: 2026122903, cosas: ["Cuando haya algo nuevo, el mochi os avisa para actualizar.", "Y después os cuenta aquí lo que ha cambiado.", "Al tocar un plan ya no salta el teclado."] }
+  { v: 2026122907, cosas: [
+    "En camino: sacad un plan del banco y os vais en coche. Cada paso que tachéis os acerca a la bandera.",
+    "¿Quién conduce? Lo decide el azar. Si no os convence, tocad el coche y os cambiáis de sitio.",
+    "Ya fue el día: vuestros planes cumplidos, guardados como fotos en un álbum. Contadme cómo fue.",
+    "¿No sabéis qué hacer? Girad la ruleta en Inicio.",
+    "¡No se me escapa nada! Ahora hay un historial que muestra quién hizo qué.",
+    "Y estrenamos dibujos. Salimos guapísimos."
+  ] },
+  { v: 2026122903, cosas: ["Cuando tenga algo nuevo, os aviso con carita de pena.", "Al tocar un plan ya no salta el teclado."] }
 ];
 /* ---------- Apartados y costes: aquí se añaden cosas nuevas ---------- */
 const COSTES = [
@@ -198,11 +251,11 @@ const COSTES = [
   { id: "ahorrar", nombre: "A ahorrar", rango: "Más de 200 €" }
 ];
 const SIN = { id: "ver", nombre: "Sin precio", rango: "Por decidir" };
-const BANCO = "banco", LISTAS = "_apartados";
+const BANCO = "banco", LISTAS = "_apartados", CAMINO = "en-camino", FUE = "ya-fue", HIST = "historial";
 
 /* ---------- El mochi ---------- */
 const mochi = (clase = "") => `<span class="mochi ${clase}" aria-hidden="true"><span class="cuerpos"><img class="m-feliz" src="mochi-feliz.webp" alt=""><img class="m-beso" src="mochi-beso.webp" alt=""></span><img class="m-cora" src="mochi-corazon.webp" alt=""></span>`;
-const avatar = () => `<button class="avatar" data-a="beso" aria-label="Que el mochi te dé un beso">${mochi(cargando ? "besa" : "")}</button>`;
+const avatar = () => `<button class="avatar" data-a="beso" aria-label="${ruta() ? "Ir a Inicio" : "Que el mochi te dé un beso"}">${mochi(cargando ? "besa" : "")}</button>`;
 let tBeso;
 function darBeso() {
   const b = document.querySelector("#beso"), m = b.firstElementChild;
@@ -236,14 +289,14 @@ function sonarBeso() {
 }
 let besoSonando;
 /* Campanitas suaves: [nota en Hz, cuándo empieza] */
-const NOTAS = { guardar: [[988, 0], [1319, .08]], hecho: [[784, 0], [988, .09], [1175, .18], [1568, .27]], azar: [[660, 0], [740, .07], [660, .14], [1109, .26]] };
+const NOTAS = { guardar: [[988, 0], [1319, .08]], hecho: [[784, 0], [988, .09], [1175, .18], [1568, .27]], tic: [[1250, 0]], pop: [[330, 0], [880, .03]], azar: [[660, 0], [740, .07], [660, .14], [1109, .26]] };
 function sonar(cual) {
   const a = altavoz(); if (!a) return;
   for (const [hz, t] of NOTAS[cual]) {
-    const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + .02 + t;
+    const o = a.createOscillator(), g = a.createGain(), corto = cual === "tic", t0 = a.currentTime + (corto ? 0 : .02) + t, dura = corto ? .05 : .32;
     o.type = "triangle"; o.frequency.value = hz;
-    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.12, t0 + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + .32);
-    o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + .35);
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(corto ? .05 : .12, t0 + (corto ? .004 : .012)); g.gain.exponentialRampToValueAtTime(.0001, t0 + dura);
+    o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + dura + .03);
   }
 }
 
@@ -261,7 +314,9 @@ function cambiar(item, cambios) {
   const antes = item.actualizado ? Date.parse(item.actualizado) : 0;
   const n = { nota: "", coste: "", hecho: "", borrado: "", ...item, ...cambios,
     actualizado: new Date(Math.max(Date.now(), antes + 1)).toISOString() };
+  const previo = datos[n.id];
   datos[n.id] = n; pendientes[n.id] = n;
+  if (previo) anotar(previo, n);
   guardar("datos", datos); guardar("pendientes", pendientes);
   pintar(); sincronizar();
   return n;
@@ -269,10 +324,36 @@ function cambiar(item, cambios) {
 /* "hecho" guarda la fecha en que se cumplió, o "fuera:fecha" si se ha sacado de la bolsa y está por hacer */
 const estaFuera = d => String(d.hecho || "").startsWith("fuera:");
 const estaHecho = d => !!d.hecho && !estaFuera(d);
+/* Historial: cada fila guarda quién (autor), qué (nota), sobre qué (coste = id) y cómo se llamaba (titulo).
+   Lo de apuntar no hace falta guardarlo: ya se sabe por el autor y la fecha del propio plan */
+let deshaciendo = false;
+function anotar(a, n) {
+  const paso = n.apartado.startsWith("pasos:");
+  if (n.apartado !== BANCO && !paso && !datos[n.apartado]) return;
+  let que = "";
+  if (!!a.borrado !== !!n.borrado) que = n.borrado && !paso ? "borrar" : "";
+  else if (n.apartado !== BANCO) que = !a.hecho && n.hecho ? "tachar" : "";
+  else if (a.hecho !== n.hecho) que = estaHecho(n) ? (estaHecho(a) ? "" : "cumplir") : estaFuera(n) ? (estaHecho(a) ? "reabrir" : "sacar") : "meter";
+  if (deshaciendo) { // Deshacer borra la anotación en vez de añadir otra
+    const u = de(HIST).find(h => h.coste === n.id); if (u) cambiar(u, { borrado: "1" });
+  } else if (que) crear(HIST, n.titulo, { nota: que, coste: n.id });
+}
 const crear = (apartado, titulo, mas = {}) =>
   cambiar({ id: uid(), apartado, titulo, autor: conf.nombre || "", creado: new Date().toISOString() }, mas);
 const de = ap => Object.values(datos).filter(d => d.apartado === ap && !d.borrado)
   .sort((a, b) => String(b.creado).localeCompare(String(a.creado)));
+
+/* Datos que cuelgan de un plan (fecha prevista, recuerdo, pasos). Van en filas aparte para no tocar la hoja de Google */
+const valor = id => datos[id] && !datos[id].borrado ? datos[id].titulo : "";
+function ponerValor(id, apartado, titulo) {
+  if (valor(id) === titulo) return;
+  cambiar(datos[id] || { id, apartado, autor: conf.nombre || "", creado: new Date().toISOString() }, { titulo, borrado: "" });
+}
+/* Quién conduce: sale al azar según el plan (igual en los dos móviles) hasta que alguien toca el coche */
+const alAzar = id => [...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % 2 ? "rosa" : "crema";
+const conductor = d => valor("conduce-" + d.id) || alAzar(d.id);
+const cita = d => valor("cita-" + d.id), recuerdo = d => valor("recuerdo-" + d.id);
+const pasos = d => de("pasos:" + d.id).reverse();
 
 const FALLOS = {
   clave: "La clave no coincide con la del script. Revísala en Ajustes.",
@@ -323,7 +404,7 @@ function contarNovedades() {
   guardar("vista", VERSION);
   const cosas = NOVEDADES.filter(n => n.v > vista).flatMap(n => n.cosas);
   if (!cosas.length) return;
-  abrir(`<div class="novedades"><div class="heroe" aria-hidden="true"><img src="mochi-heroe.webp" alt=""><img class="capa" src="mochi-capa.webp" alt=""></div><h2>¡Mochi mejorado!</h2><p>Esto es lo nuevo:</p><ul>${cosas.map(c => `<li>${svg(I.ok)}<span>${esc(c)}</span></li>`).join("")}</ul><button class="boton ancho" data-a="cerrar">¡Genial!</button></div>`);
+  abrir(`<div class="novedades"><div class="heroe" aria-hidden="true"><img src="mochi-heroe.webp" alt=""><img class="capa" src="mochi-capa.webp" alt=""></div><h2>¡SuperMochi al rescate!</h2><p>He estado trabajando por vosotros. Os traigo esto:</p><ul>${cosas.map(c => `<li>${svg(I.ok)}<span>${esc(c)}</span></li>`).join("")}</ul><button class="boton ancho" data-a="cerrar">¡Gracias, SuperMochi!</button></div>`);
   dlg.scrollTop = 0;
 }
 
@@ -360,7 +441,7 @@ function leerInvitacion(t) {
 
 /* ---------- Pantallas ---------- */
 const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
-const I = { menu: "M4 7h16M4 12h16M4 17h16", casa: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", bolsa: "M5 9h14l1 11H4zM9 9V7a3 3 0 0 1 6 0v2", dado: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01", lista: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", mas: "M12 5v14M5 12h14", ir: "M9 5l7 7-7 7", ok: "M5 12.5l4.5 4.5L19 7.5", ajustes: "M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5" };
+const I = { menu: "M4 7h16M4 12h16M4 17h16", casa: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", bolsa: "M5 9h14l1 11H4zM9 9V7a3 3 0 0 1 6 0v2", camino: "M6 21V4M6 5h11l-2.5 3.5L17 12H6", corazon: "M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z", dado: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01", lista: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", mas: "M12 5v14M5 12h14", ir: "M9 5l7 7-7 7", ok: "M5 12.5l4.5 4.5L19 7.5", ajustes: "M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5" };
 const elegirCoste = v => `<fieldset class="costes" aria-label="Cuánto cuesta">${COSTES.map(c =>
   `<label style="--c:var(--c-${c.id})"><input type="radio" name="coste" value="${c.id}" ${v === c.id ? "checked" : ""}><b>${c.nombre}</b></label>`).join("")}</fieldset>`;
 const formIdea = () => `<form class="apuntar" data-form="idea"><label><span>Algún día tenemos que…</span>
@@ -373,9 +454,19 @@ function menu(si) { if (si) $("#aviso").hidden = true; lado.classList.toggle("ab
 $("#velo").onclick = () => menu(false);
 addEventListener("keydown", e => { if (e.key === "Escape" && lado.classList.contains("abierto")) { menu(false); $(".menu")?.focus(); } });
 /* Todos los apartados: los fijos y las listas creadas desde la app */
-const apartados = () => [{ id: BANCO, nombre: "Banco de los algún día", icono: "bolsa", color: "capricho", uno: "plan guardado", varios: "planes guardados" },
-  ...de(LISTAS).reverse().map((l, i) => ({ id: l.id, nombre: l.titulo, icono: "lista", color: ["ahorrar", "gratis", "poquito"][i % 3], uno: "cosa pendiente", varios: "cosas pendientes" }))];
-const dibujo = (icono, color) => `<span class="dibujo" style="--c:var(--c-${color})">${svg(I[icono])}</span>`;
+const enCamino = () => de(BANCO).filter(estaFuera).sort((a, b) => (cita(a) || "9").localeCompare(cita(b) || "9") || b.hecho.localeCompare(a.hecho));
+const yaFue = () => de(BANCO).filter(estaHecho).sort((a, b) => b.hecho.localeCompare(a.hecho));
+const apartados = () => [
+  { id: BANCO, nombre: "Banco de los algún día", icono: "bolsa", color: "capricho", n: enBanco().length, uno: "plan guardado", varios: "planes guardados" },
+  { id: CAMINO, nombre: "En camino", icono: "camino", color: "poquito", n: enCamino().length, uno: "plan en marcha", varios: "planes en marcha" },
+  { id: FUE, nombre: "Ya fue el día", icono: "corazon", color: "ahorrar", n: yaFue().length, uno: "recuerdo", varios: "recuerdos" },
+  ...de(LISTAS).reverse().map((l, i) => ({ id: l.id, nombre: l.titulo, icono: "lista", color: ["gratis", "ver", "capricho"][i % 3], n: de(l.id).filter(d => !d.hecho).length, uno: "cosa pendiente", varios: "cosas pendientes" })),
+  { id: HIST, nombre: "Historial", icono: "pregon", sub: "Quién hizo qué, y cuándo" }];
+const sitio = d => d.apartado !== BANCO ? d.apartado : estaHecho(d) ? FUE : estaFuera(d) ? CAMINO : BANCO;
+// El dibujo del apartado es siempre el mismo, con el mochi rosa a la izquierda como en los demás
+const cocheInicio = "crema";
+const FOTOS = { casa: "inicio.webp", bolsa: "banco.webp", camino: `coche-${cocheInicio}.webp`, corazon: "polaroid.webp", pregon: "historial.webp", ajustes: "ajustes.webp", mas: "taller.webp" };
+const dibujo = (icono, color) => FOTOS[icono] ? `<span class="dibujo foto"><img src="${FOTOS[icono]}" alt=""></span>` : `<span class="dibujo" style="--c:var(--c-${color})">${svg(I[icono])}</span>`;
 function pintarLado() {
   const r = ruta(), en = (id, icono, color, t, c = "") => `<a href="#${id && "/" + encodeURIComponent(id)}" data-id="${esc(id)}" class="${c} ${r === id ? "aqui" : ""}" ${r === id ? 'aria-current="page"' : ""}>${dibujo(icono, color)}<span>${esc(t)}</span></a>`;
   const html = en("", "casa", "ver", "Inicio") + apartados().map(a => en(a.id, a.icono, a.color, a.nombre)).join("") +
@@ -404,22 +495,24 @@ function montar() {
   if (r === "ajustes") return montarAjustes();
   if (r === BANCO) {
     app.innerHTML = cabecera("Banco de los algún día") + `<span class="estado" id="estado"></span>${formIdea()}<div id="zona"></div>`;
+  } else if (r === CAMINO || r === FUE || r === HIST) {
+    app.innerHTML = cabecera({ [CAMINO]: "En camino", [FUE]: "Ya fue el día", [HIST]: "Historial" }[r]) + `<span class="estado" id="estado"></span><div id="zona"></div>`;
   } else if (r && datos[r] && !datos[r].borrado) {
     app.innerHTML = cabecera(datos[r].titulo, `<button class="icono" data-a="editar-lista" data-id="${esc(r)}" aria-label="Editar apartado">${svg(I.ajustes)}</button>`) +
       `<span class="estado" id="estado"></span><form class="apuntar" data-form="cosa"><label><span>Añadir</span><input class="campo" name="titulo" maxlength="200" autocomplete="off" enterkeyhint="done"></label><button class="boton ancho" style="margin-top:12px">Añadir a la lista</button></form><div id="zona"></div>`;
   } else {
-    app.innerHTML = cabecera("Mochi") + `<span class="estado" id="estado"></span><p class="hola">Hola, ${esc(conf.nombre)}</p><div id="zona"></div>`;
+    app.innerHTML = cabecera("Mochi") + `<span class="estado" id="estado"></span><div class="portada saludo"><img src="inicio.webp" alt="" width="560" height="384"><p class="hola">Hola, ${esc(conf.nombre)}</p></div><div id="zona"></div>`;
   }
   pintar();
 }
 
 function fila(d) {
-  const banco = d.apartado === BANCO, h = estaHecho(d), f = estaFuera(d);
+  const banco = d.apartado === BANCO, h = estaHecho(d);
   const c = banco ? `style="--c:var(--c-${costeDe(d).id})"` : "";
   const quien = [d.autor, h ? "hecho el " + fecha(d.hecho) : fecha(d.creado)].filter(Boolean).join(", ");
   return `<li class="${h ? "hecha" : ""}" ${c}><button class="marca" data-a="hecho" data-id="${esc(d.id)}" aria-pressed="${h}" aria-label="Hecho: ${esc(d.titulo)}"><i>${svg(I.ok)}</i></button>
     <button class="cuerpo" data-a="editar" data-id="${esc(d.id)}"><strong>${esc(d.titulo)}</strong>${d.nota ? `<span>${esc(d.nota)}</span>` : ""}<span>${esc(quien)}</span></button>
-    ${banco && !h ? `<button class="mover" data-a="${f ? "meter" : "sacar"}" data-id="${esc(d.id)}" aria-label="${f ? "Devolver a la bolsa" : "Sacar de la bolsa"}: ${esc(d.titulo)}">${f ? "Devolver" : "Sacar"}</button>` : ""}</li>`;
+    ${banco ? `<button class="mover" data-a="sacar" data-id="${esc(d.id)}" aria-label="Sacar de la bolsa: ${esc(d.titulo)}">Sacar</button>` : ""}</li>`;
 }
 const hechasHTML = l => l.length ? `<details id="hechas" ${$("#hechas")?.open ? "open" : ""}><summary>Ya hechas (${l.length})</summary><ul class="lista">${l.map(fila).join("")}</ul></details>` : "";
 
@@ -438,17 +531,26 @@ function pintar() {
   let html;
   if (primera) html = `<div class="cargando" role="status">${mochi("besa")}<p>Trayendo vuestros planes…</p></div>`;
   else if (r === BANCO) html = pintarBanco();
+  else if (r === CAMINO) html = pintarCamino();
+  else if (r === FUE) html = pintarFue();
+  else if (r === HIST) html = pintarHistorial();
   else if (r && datos[r] && !datos[r].borrado) {
     const l = de(r), por = l.filter(d => !estaHecho(d));
     html = (por.length ? `<ul class="lista">${por.map(fila).join("")}</ul>` : `<p class="vacio">${l.length ? "Todo hecho." : "Todavía no hay nada en este apartado."}</p>`) + hechasHTML(l.filter(estaHecho));
   } else {
     if (r && r !== "ajustes") { ir("", true); montar(); return; }
-    const aps = apartados(), cuenta = ap => de(ap).filter(d => !estaHecho(d)).length;
-    const ult = Object.values(datos).filter(d => !d.borrado && !estaHecho(d) && aps.some(a => a.id === d.apartado)).sort((a, b) => b.creado.localeCompare(a.creado)).slice(0, 3);
-    html = botonAzar() + `<div class="secciones">${aps.map(a => `<a href="#/${encodeURIComponent(a.id)}">${dibujo(a.icono, a.color)}<div><h2>${esc(a.nombre)}</h2><span class="suave peq">${plural(cuenta(a.id), a.uno, a.varios)}</span></div>${svg(I.ir)}</a>`).join("")}</div>` +
-      (ult.length ? `<section class="ultimo"><h2>Lo último</h2>${ult.map(d => `<a href="#/${encodeURIComponent(d.apartado)}"><strong>${esc(d.titulo)}</strong><span class="suave peq">${esc([d.autor, aps.find(a => a.id === d.apartado).nombre].filter(Boolean).join(", "))}</span></a>`).join("")}</section>` : "");
+    const aps = apartados();
+    html = botonAzar() + `<div class="secciones">${aps.map(a => `<a href="#/${encodeURIComponent(a.id)}">${dibujo(a.icono, a.color)}<div><h2>${esc(a.nombre)}</h2><span class="suave peq">${a.sub || plural(a.n, a.uno, a.varios)}</span></div>${svg(I.ir)}</a>`).join("")}</div>`;
   }
-  if (z.innerHTML !== html) z.innerHTML = html;
+  if (z.dibujado !== html) {
+    // Si llega algo nuevo mientras escribes un paso, no se pierde el texto
+    const escritos = [...z.querySelectorAll("[data-borrador]")].map(e => [e.dataset.borrador, e.value, e === document.activeElement]);
+    const antes = Object.fromEntries([...z.querySelectorAll("[data-coche]")].map(e => [e.dataset.coche, getComputedStyle(e).left]));
+    z.innerHTML = html; z.dibujado = html;
+    // El coche va rodando desde donde estaba
+    for (const e of z.querySelectorAll("[data-coche]")) { const a = antes[e.dataset.coche], b = getComputedStyle(e).left; if (a && a !== b && !matchMedia("(prefers-reduced-motion:reduce)").matches) e.animate([{ left: a }, { left: b }], { duration: 1100, easing: "cubic-bezier(.5,0,.3,1)" }); }
+    for (const [k, v, f] of escritos) { const e = [...z.querySelectorAll("[data-borrador]")].find(x => x.dataset.borrador === k); if (e) { e.value = v; if (f) e.focus({ preventScroll: true }); } }
+  }
   if (marca) [...z.querySelectorAll("[data-a]")].find(e => e.dataset.a === marca[0] && e.dataset.id === marca[1])?.focus({ preventScroll: true });
 }
 const costeDe = d => COSTES.find(c => c.id === d.coste) || SIN;
@@ -458,34 +560,113 @@ const TODAS = [...COSTES, SIN].map(c => c.id);
 let mezcla = leer("mezcla", TODAS);
 const enBanco = () => de(BANCO).filter(d => !d.hecho);
 const pozo = () => enBanco().filter(d => mezcla.includes(costeDe(d).id));
-const botonAzar = () => { const n = enBanco().length; return `<button class="azar" data-a="azar">${svg(I.dado)}<span><b>Plan aleatorio</b><span>${n ? "Elige las bolsas y saca uno al azar" : "Primero mete algún plan en las bolsas"}</span></span></button>`; };
+const botonAzar = () => { const n = enBanco().length; return `<button class="azar" data-a="azar"><img src="ruleta.webp" alt="" width="600" height="441"><span><b>¿Qué hacemos hoy?</b><span>${n ? "Gira la ruleta y que decida la suerte" : "Primero mete algún plan en el banco"}</span></span></button>`; };
 function elegirMezcla() {
   const por = enBanco(), n = id => por.filter(d => costeDe(d).id === id).length;
   if (!por.length) return avisar("Primero mete algún plan en el banco");
-  // Si tienes una bolsa abierta en el Banco, empieza con esa marcada
-  const marcadas = filtro ? [filtro] : mezcla, op = [...COSTES, ...(n(SIN.id) ? [SIN] : [])];
+  const op = [...COSTES, ...(n(SIN.id) ? [SIN] : [])];
   abrir(`<h2>¿De qué bolsas?</h2><form class="pila" data-form="azar"><fieldset class="mezcla" aria-label="Bolsas">${op.map(c =>
-    `<label style="--c:var(--c-${c.id})"><input type="checkbox" name="bolsa" value="${c.id}" data-n="${n(c.id)}" ${marcadas.includes(c.id) ? "checked" : ""}><span><i>${svg(I.ok)}</i><b>${c.nombre}</b><small>${c.rango}</small><small>${plural(n(c.id), "plan", "planes")}</small></span></label>`).join("")}</fieldset>
+    `<label style="--c:var(--c-${c.id})"><input type="checkbox" name="bolsa" value="${c.id}" data-n="${n(c.id)}" ${mezcla.includes(c.id) ? "checked" : ""}><span><i>${svg(I.ok)}</i><b>${c.nombre}</b><small>${c.rango}</small><small>${plural(n(c.id), "plan", "planes")}</small></span></label>`).join("")}</fieldset>
     <button class="boton" id="tirar"></button><button class="boton flojo" type="button" data-a="cerrar">Cancelar</button></form>`);
-  contarMezcla();
+  contarMezcla(); cargarEscena();
 }
 function contarMezcla() {
   const t = [...dlg.querySelectorAll("[name=bolsa]:checked")], n = t.reduce((a, x) => a + +x.dataset.n, 0), b = $("#tirar");
-  b.disabled = !n; b.textContent = n ? `Sacar uno al azar entre ${n}` : t.length ? "Esas bolsas están vacías" : "Marca alguna bolsa";
+  b.disabled = !n; b.textContent = n ? `Girar la ruleta (${n} planes)` : t.length ? "Esas bolsas están vacías" : "Marca alguna bolsa";
   if (n === 1) b.textContent = "Sacar el único que hay";
 }
 function pintarBanco() {
-  const todo = de(BANCO), por = todo.filter(d => !d.hecho), fuera = todo.filter(estaFuera), n = id => por.filter(d => costeDe(d).id === id).length;
+  const todo = de(BANCO), por = todo.filter(d => !d.hecho), n = id => por.filter(d => costeDe(d).id === id).length;
   if (filtro === SIN.id && !n(SIN.id)) filtro = "";
   const bolsa = (c, x = "") => `<button class="bolsa ${x}" style="--c:var(--c-${c.id})" data-a="filtrar" data-id="${c.id}" aria-pressed="${filtro === c.id}"><span class="n">${n(c.id)}</span><span><span class="t">${c.nombre}</span><span class="r">${c.rango}</span></span></button>`;
   const ver = enBolsa(), nombre = [...COSTES, SIN].find(c => c.id === filtro)?.nombre;
-  return `${fuera.length ? `<section class="toca"><h2>Toca hacer</h2><p class="suave peq">Lo que habéis sacado de las bolsas</p><ul class="lista">${fuera.map(fila).join("")}</ul></section>` : ""}
-    ${botonAzar()}
-    <div class="bolsas">${COSTES.map(c => bolsa(c)).join("")}${n(SIN.id) ? bolsa(SIN, "suelta") : ""}</div>
+  return `<div class="bolsas">${COSTES.map(c => bolsa(c)).join("")}${n(SIN.id) ? bolsa(SIN, "suelta") : ""}</div>
     <h2>${nombre ? "En la bolsa " + nombre : "En las bolsas"}</h2>
-    ${ver.length ? `<ul class="lista">${ver.map(fila).join("")}</ul>` : `<div class="vacio">${mochi()}<p>${filtro ? "Esta bolsa está vacía." : fuera.length ? "Las bolsas están vacías. Apuntad más planes." : "Aún no hay planes. Apunta arriba el primero."}</p></div>`}
-    ${hechasHTML(todo.filter(d => estaHecho(d) && (!filtro || costeDe(d).id === filtro)).sort((a, b) => b.hecho.localeCompare(a.hecho)))}`;
+    ${ver.length ? `<ul class="lista">${ver.map(fila).join("")}</ul>` : `<div class="vacio"><img class="estampa" src="banco.webp" alt="" width="560" height="377"><p>${filtro ? "Esta bolsa está vacía." : todo.length ? "Las bolsas están vacías. Apuntad más planes." : "Aún no hay planes. Apunta arriba el primero."}</p></div>`}`;
 }
+
+/* En camino */
+const hoy = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const dias = f => Math.round((Date.parse(f) - Date.parse(hoy())) / 864e5);
+function cuentaAtras(f) {
+  if (!f) return "Sin fecha todavía";
+  const n = dias(f);
+  return n > 1 ? `Faltan ${n} días` : n === 1 ? "¡Es mañana!" : n === 0 ? "¡Es hoy!" : n === -1 ? "Era ayer. ¿Lo hicisteis?" : `Era hace ${-n} días. ¿Lo hicisteis?`;
+}
+function pintarCamino() {
+  const l = enCamino();
+  if (!l.length) return `<div class="vacio"><img class="estampa" src="coche-${cocheInicio}.webp" alt="" width="456" height="285"><p>No hay ningún plan en marcha. Sacad uno del banco, o girad la ruleta en Inicio.</p></div>`;
+  return `<ul class="planes">${l.map(d => {
+    const c = costeDe(d), f = cita(d), ps = pasos(d), ok = ps.filter(p => p.hecho).length;
+    return `<li class="plan" data-plan="${esc(d.id)}" style="--c:var(--c-${c.id})">
+      <button class="plan-t" data-a="editar" data-id="${esc(d.id)}"><strong>${esc(d.titulo)}</strong><span>${esc([c.nombre, d.autor].filter(Boolean).join(", "))}</span>${d.nota ? `<span>${esc(d.nota)}</span>` : ""}</button>
+      <div class="cuando"><b>${cuentaAtras(f)}</b><label><span>${f ? "Cambiar día" : "Poner día"}</span><input class="campo" type="date" data-cita="${esc(d.id)}" value="${esc(f)}"></label></div>
+      <div class="carretera"><svg class="meta" viewBox="0 0 24 24" aria-hidden="true"><path d="${I.camino}"/></svg>
+        <button class="coche" data-a="conductor" data-id="${esc(d.id)}" data-coche="${esc(d.id)}" style="--p:${ps.length ? (ok / ps.length).toFixed(3) : 0}" aria-label="Cambiar quién conduce"><i class="humo"></i><img src="coche-${conductor(d)}.webp" alt="" width="456" height="285"></button></div>
+      <div class="pasos"><h3>Pasos${ps.length ? ` <span>${ok} de ${ps.length}</span>` : ""}</h3>
+        ${ps.length ? `<ul>${ps.map(p => `<li class="${p.hecho ? "hecha" : ""}"><button class="marca" data-a="paso" data-id="${esc(p.id)}" aria-pressed="${!!p.hecho}" aria-label="Hecho: ${esc(p.titulo)}"><i>${svg(I.ok)}</i></button><button class="cuerpo" data-a="editar" data-id="${esc(p.id)}"><strong>${esc(p.titulo)}</strong></button></li>`).join("")}</ul>` : ""}
+        <form data-form="paso" data-id="${esc(d.id)}"><input class="campo" name="titulo" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Paso nuevo para ${esc(d.titulo)}" placeholder="${ps.length ? "Otro paso" : "Mirar vuelos, reservar mesa…"}" data-borrador="${esc(d.id)}"><button class="boton flojo">Añadir</button></form></div>
+      <button class="boton ancho" data-a="cumplir" data-id="${esc(d.id)}">¡Ya lo hicimos!</button>
+      <button class="enlace" data-a="meter" data-id="${esc(d.id)}">Devolver al banco</button></li>`;
+  }).join("")}</ul>`;
+}
+/* Ya fue el día */
+function pintarFue() {
+  const l = yaFue();
+  if (!l.length) return `<div class="vacio"><img class="estampa" src="polaroid.webp" alt="" width="480" height="458"><p>Aquí se guardarán los planes que vayáis cumpliendo, con lo que queráis recordar de ese día.</p></div>`;
+  const mes = d => { const t = new Date(d.hecho).toLocaleDateString("es-ES", { month: "long", year: "numeric" }); return t[0].toUpperCase() + t.slice(1); };
+  let antes = "", html = `<div class="portada"><img src="polaroid.webp" alt="" width="480" height="458"><p class="hola">${plural(l.length, "plan cumplido", "planes cumplidos")}</p></div>`;
+  for (const d of l) {
+    const m = mes(d);
+    if (m !== antes) { html += `${antes ? "</ul>" : ""}<h2 class="mes">${m}</h2><ul class="recuerdos">`; antes = m; }
+    html += `<li style="--c:var(--c-${costeDe(d).id})"><button data-a="cumplir" data-id="${esc(d.id)}"><span class="dia">${new Date(d.hecho).getDate()}</span><span><strong>${esc(d.titulo)}</strong>${recuerdo(d) ? `<span class="texto">${esc(recuerdo(d))}</span>` : `<span class="suave peq">Toca para escribir cómo fue</span>`}</span></button></li>`;
+  }
+  return html + "</ul>";
+}
+/* Historial */
+const FRASES = {
+  apuntar: ["apuntó", "Se apuntó"], sacar: ["sacó del banco", "Salió del banco"], meter: ["devolvió al banco", "Volvió al banco"], cumplir: ["dio por cumplido", "Se cumplió"],
+  reabrir: ["puso otra vez en camino", "Volvió a estar en camino"], borrar: ["borró", "Se borró"], tachar: ["tachó", "Se tachó"]
+};
+function sucesos() {
+  const log = de(HIST), tiene = new Set(log.map(h => h.coste + h.nota)), l = log.map(h => ({ f: h.creado, quien: h.autor, que: h.nota, t: h.titulo, d: datos[h.coste] }));
+  for (const d of Object.values(datos)) {
+    const enLista = datos[d.apartado]?.apartado === LISTAS;
+    if (d.apartado !== BANCO && !enLista) continue;
+    if (d.borrado && !tiene.has(d.id + "borrar")) continue; // se apuntó y se deshizo
+    l.push({ f: d.creado, quien: d.autor, que: "apuntar", t: d.titulo, d });
+    // De antes de que hubiera historial: se sabe cuándo, pero no quién
+    if (d.apartado === BANCO && d.hecho && !["sacar", "cumplir", "reabrir"].some(q => tiene.has(d.id + q))) l.push({ f: d.hecho.replace("fuera:", ""), quien: "", que: estaHecho(d) ? "cumplir" : "sacar", t: d.titulo, d });
+  }
+  return l.sort((a, b) => b.f.localeCompare(a.f));
+}
+function pintarHistorial() {
+  const todo = sucesos(), l = todo.slice(0, 150);
+  const local = f => { const x = new Date(f); return new Date(x - x.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  const dia = k => { const n = dias(k); return n === 0 ? "Hoy" : n === -1 ? "Ayer" : new Date(k + "T12:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: k.slice(0, 4) === hoy().slice(0, 4) ? undefined : "numeric" }).replace(/^./, c => c.toUpperCase()); };
+  let html = `<div class="portada"><img src="historial.webp" alt="" width="480" height="411" style="filter:none"><p class="hola">Señoras y señores…</p></div>`, antes = "";
+  if (!l.length) return html + `<p class="vacio">Todavía no ha pasado nada. Apuntad vuestro primer plan.</p>`;
+  for (const x of l) {
+    const k = local(x.f), [con, sin] = FRASES[x.que] || FRASES.apuntar;
+    if (k !== antes) { html += `${antes ? "</ul>" : ""}<h2 class="mes">${dia(k)}</h2><ul class="sucesos">`; antes = k; }
+    const paso = x.d?.apartado.startsWith("pasos:"), plan = paso ? datos[x.d.apartado.slice(6)] : null, lista = datos[x.d?.apartado];
+    const texto = `${x.quien ? `<b>${esc(x.quien)}</b> ${con}` : sin} <strong>${esc(x.t)}</strong>${plan ? ` de ${esc(plan.titulo)}` : lista?.apartado === LISTAS ? ` en ${esc(lista.titulo)}` : ""}`;
+    const va = plan ? sitio(plan) : x.d && !x.d.borrado ? sitio(x.d) : "", hora = x.quien || x.que !== "cumplir" ? new Date(x.f).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) : "";
+    html += `<li class="s-${x.que}"><i></i>${va ? `<a href="#/${encodeURIComponent(va)}">` : "<div>"}<span>${texto}</span>${hora ? `<time>${hora}</time>` : ""}${va ? "</a>" : "</div>"}</li>`;
+  }
+  return html + "</ul>" + (todo.length > l.length ? `<p class="suave peq">Se ven los últimos ${l.length}.</p>` : "");
+}
+function dialogoRecuerdo(d) {
+  const h = estaHecho(d), f = cita(d), dia = h ? new Date(d.hecho) : null;
+  const v = dia ? new Date(dia - dia.getTimezoneOffset() * 60000).toISOString().slice(0, 10) : f && f <= hoy() ? f : hoy();
+  abrir(`${h ? "" : `<img class="estampa" src="polaroid.webp" alt="" width="480" height="458" style="width:170px">`}<h2>${h ? "Vuestro recuerdo" : "¡Plan cumplido!"}</h2><form class="pila" data-form="recuerdo" data-id="${esc(d.id)}">
+    ${h ? `<label><span>Plan</span><input class="campo" name="titulo" required maxlength="200" autocomplete="off" value="${esc(d.titulo)}"></label>` : `<p>${esc(d.titulo)}</p>`}
+    <label><span>¿Qué día fue?</span><input class="campo" type="date" name="dia" required max="${hoy()}" value="${v}"></label>
+    <label><span>¿Cómo fue?</span><textarea class="campo" name="texto" rows="4" maxlength="4000" placeholder="Lo que queráis recordar">${esc(recuerdo(d))}</textarea></label>
+    <button class="boton">Guardar recuerdo</button>
+    <div class="fila">${h ? `<button class="boton mal" type="button" data-a="borrar" data-id="${esc(d.id)}">Borrar</button><button class="boton flojo" type="button" data-a="reabrir" data-id="${esc(d.id)}">Volver a En camino</button>` : `<button class="boton flojo" type="button" data-a="cerrar">Todavía no</button>`}</div></form>`);
+}
+document.addEventListener("change", e => { const id = e.target.dataset?.cita; if (id && datos[id]) ponerValor("cita-" + id, "citas", e.target.value); });
 
 function montarEntrada() {
   const inv = invitacion;
@@ -497,6 +678,7 @@ function montarEntrada() {
 }
 function montarAjustes() {
   $("#app").innerHTML = cabecera("Ajustes") + `<span class="estado" id="estado"></span>
+  <img class="estampa" src="ajustes.webp" alt="" width="480" height="478" style="width:180px;margin-bottom:22px">
   ${conf.url ? `<section class="apuntar"><h2>Invitar a tu pareja</h2><p class="suave peq" style="margin:6px 0 14px">Quien tenga este enlace ve y cambia todo, así que mándaselo solo a tu pareja.</p><button class="boton ancho" data-a="invitar">Compartir enlace</button></section>` : ""}
   <form class="apuntar" data-form="conf" style="display:grid;gap:16px"><h2>${conf.url ? "Conexión" : "Conectar con la hoja de Google"}</h2>
   <label><span>Tu nombre</span><input class="campo" name="nombre" required maxlength="30" value="${esc(conf.nombre)}"></label>
@@ -512,7 +694,7 @@ let tAviso;
 function avisar(txt, deshacer) {
   const a = $("#aviso"); clearTimeout(tAviso);
   a.innerHTML = `<span>${esc(txt)}</span>${deshacer ? "<button>Deshacer</button>" : "<span></span>"}`; a.hidden = false;
-  if (deshacer) $("button", a).onclick = () => { deshacer(); a.hidden = true; };
+  if (deshacer) $("button", a).onclick = () => { a.hidden = true; deshaciendo = true; try { deshacer(); } finally { deshaciendo = false; } };
   tAviso = setTimeout(() => a.hidden = true, deshacer ? 6000 : 3000);
 }
 const dlg = $("#dlg");
@@ -527,7 +709,7 @@ function dialogoItem(d) {
   const banco = d.apartado === BANCO, lista = d.apartado === LISTAS;
   abrir(`<h2>${lista ? "Editar apartado" : banco ? "Editar plan" : "Editar"}</h2><form class="pila" data-form="editar" data-id="${esc(d.id)}">
    <label><span>Nombre</span><input class="campo" name="titulo" required maxlength="200" autocomplete="off" value="${esc(d.titulo)}"></label>
-   ${lista ? "" : `<label><span>Nota</span><textarea class="campo" name="nota" maxlength="2000" placeholder="Enlaces, fechas, con quién…">${esc(d.nota)}</textarea></label>`}
+   ${lista || d.apartado.startsWith("pasos:") ? "" : `<label><span>Nota</span><textarea class="campo" name="nota" maxlength="2000" placeholder="Enlaces, fechas, con quién…">${esc(d.nota)}</textarea></label>`}
    ${banco ? `<div><span class="rotulo">Cuánto cuesta</span>${elegirCoste(d.coste)}</div>` : ""}
    <div class="fila"><button class="boton mal" type="button" data-a="borrar" data-id="${esc(d.id)}">Borrar</button><button class="boton flojo" type="button" data-a="cerrar">Cancelar</button><button class="boton">Guardar</button></div></form>`);
 }
@@ -544,13 +726,72 @@ function sacarAlAzar() {
      <div class="fila">${l.length > 1 ? `<button class="boton flojo" data-a="suerte">Sacar otro</button>` : ""}<button class="boton flojo" data-a="cerrar">Dejarlo dentro</button></div></div>`);
     $(".boton", dlg).focus();
   };
-  sonar("azar");
-  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return mostrar();
-  // Remueve la bolsa un momento antes de enseñar el papelito
-  abrir(`<h2>Removiendo la bolsa…</h2><div class="pila"><div class="remover">${mochi("besa")}</div></div>`);
-  tSuerte = setTimeout(() => { if (dlg.open) { mostrar(); sonar("guardar"); } }, 1500);
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) { sonar("azar"); return mostrar(); }
+  girar(d, mostrar);
 }
+/* La escena: gira la ruleta, sorpresa, bolsa que se sacude, pop y sale la tarjeta. Unos 3,5 s; tocando se salta */
+const ESCENA = ["rul-disco.webp", "rul-soporte.webp", "rul-mochis.webp", "rul-sorpresa.webp", "bolsa-cerrada.webp", "bolsa-abierta.webp", "bolsa-boca.webp"];
+let cargada;
+const cargarEscena = () => cargada ??= Promise.all(ESCENA.map(u => { const i = new Image(); i.src = u; return i.decode().catch(() => { cargada = null; }); }));
+let saltar = null;
+async function girar(d, fin) {
+  const [disco, soporte, mochis, sorpresa, cerrada, abierta, boca] = ESCENA.map(u => `<img src="${u}" alt="">`);
+  abrir(`<h2>¿Qué saldrá?</h2><div class="escena" aria-hidden="true"><div class="e-rueda"><div class="e-disco">${disco}</div>${soporte}</div>
+    <div class="e-mochis">${mochis}</div><div class="e-sorpresa" hidden>${sorpresa}</div><div class="e-bolsa" hidden>${cerrada}</div>
+    <div class="e-luz" hidden></div><div class="e-boca" hidden>${boca}</div><div class="e-carta" hidden>${papel(d)}</div><div class="e-abierta" hidden>${abierta}</div></div><p class="suave peq" style="text-align:center;margin-top:8px">Toca para saltar</p>`);
+  const esc1 = $(".escena", dlg), q = c => $(".e-" + c, esc1), viva = () => esc1.isConnected && dlg.open;
+  const ver = (c, si = true) => { q(c).hidden = !si; }, anima = (c, k, ms, o = {}) => q(c).animate(k, { duration: ms, fill: "both", ...o }).finished;
+  let hecho = false;
+  const acabar = () => { if (hecho) return; hecho = true; saltar = null; if (viva()) { sonar("hecho"); fin(); } };
+  await Promise.race([cargarEscena(), new Promise(ok => setTimeout(ok, 1200))]);
+  if (!viva()) return;
+  saltar = acabar;
+  const sigue = () => !hecho && viva();
+  // 1. El disco gira y va frenando
+  const total = 360 * 4 + Math.random() * 360, dura = 1400;
+  await new Promise(ok => {
+    const t0 = performance.now(); let antes = 0, tic = 0;
+    const paso = t => {
+      if (!sigue()) return ok();
+      const k = Math.min(1, Math.max(0, t - t0) / dura), g = total * (1 - (1 - k) ** 3);
+      q("disco").style.transform = `rotate(${g}deg)`;
+      const c = Math.floor((g + 18) / 36); if (c !== antes) { antes = c; if (t - tic > 60) { sonar("tic"); tic = t; } }
+      k < 1 ? requestAnimationFrame(paso) : ok();
+    };
+    requestAnimationFrame(paso);
+  });
+  if (!sigue()) return;
+  // 2. Sorpresa
+  ver("mochis", false); ver("sorpresa"); sonar("azar");
+  await anima("sorpresa", [{ transform: "none" }, { transform: "translateY(-5%) scale(1,1.03)", offset: .4 }, { transform: "scale(1.02,.96)", offset: .8 }, { transform: "none" }], 300);
+  if (!sigue()) return;
+  // 3. Bolsa con rebote, y se sacude cada vez más fuerte
+  anima("rueda", [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.85)" }], 220);
+  ver("bolsa");
+  await anima("bolsa", [{ transform: "scale(0)" }, { transform: "scale(1.16)", offset: .55 }, { transform: "scale(.94)", offset: .8 }, { transform: "none" }], 350, { easing: "ease-out" });
+  if (!sigue()) return;
+  await anima("bolsa", [0, -4, 4, -8, 8, -14, 14, 0].map(g => ({ transform: `rotate(${g}deg)` })), 620);
+  if (!sigue()) return;
+  // 4. Pop: la abren
+  sonar("pop");
+  await anima("bolsa", [{ transform: "none" }, { transform: "scale(1.14,1.08)" }], 80);
+  if (!sigue()) return;
+  for (const c of ["sorpresa", "bolsa"]) ver(c, false);
+  for (const c of ["boca", "abierta", "luz", "carta"]) ver(c);
+  const pop = [{ transform: "scale(1.05)" }, { transform: "none" }];
+  anima("boca", pop, 160); anima("abierta", pop, 160); anima("luz", [{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: "none" }], 260);
+  // 5. La tarjeta sube por detrás del borde de delante y, ya fuera, crece hasta el centro
+  const H = esc1.clientHeight, alto = q("carta").offsetHeight, y = f => H * f - alto / 2, chica = Math.min(.19, 50 / q("carta").offsetWidth);
+  await anima("carta", [{ transform: `translateY(${y(.66)}px) scale(${chica})` }, { transform: `translateY(${y(.4)}px) scale(${chica})` }], 260, { easing: "ease-out" });
+  if (!sigue()) return;
+  q("carta").style.zIndex = 9;
+  await anima("carta", [{ transform: `translateY(${y(.4)}px) scale(${chica})` }, { transform: `translateY(${y(.46)}px) scale(1.05)`, offset: .8 }, { transform: `translateY(${y(.46)}px) scale(1)` }], 420, { easing: "ease-out" });
+  if (!sigue()) return;
+  tSuerte = setTimeout(acabar, 120);
+}
+dlg.addEventListener("click", e => { if (saltar && !e.target.closest("[data-a]")) saltar(); });
 dlg.addEventListener("change", e => { if (e.target.name === "bolsa") contarMezcla(); });
+dlg.addEventListener("close", () => { saltar = null; });
 dlg.addEventListener("close", () => clearTimeout(tSuerte));
 
 /* ---------- Acciones ---------- */
@@ -559,21 +800,28 @@ document.addEventListener("click", async e => {
   const d = datos[b.dataset.id];
   switch (b.dataset.a) {
     case "filtrar": filtro = filtro === b.dataset.id ? "" : b.dataset.id; pintar(); break;
-    case "hecho": if (d) { const antes = d.hecho, era = estaHecho(d); cambiar(d, { hecho: era ? "" : new Date().toISOString() });
-      if (!era) { sonar("hecho"); avisar(d.apartado === BANCO ? "¡Plan cumplido!" : "Hecho", () => cambiar(datos[d.id] || d, { hecho: antes })); } } break;
+    case "hecho": if (d?.apartado === BANCO) dialogoRecuerdo(d); else if (d) { const antes = d.hecho, era = estaHecho(d); cambiar(d, { hecho: era ? "" : new Date().toISOString() });
+      if (!era) { sonar("hecho"); avisar("Hecho", () => cambiar(datos[d.id] || d, { hecho: antes })); } } break;
     case "editar": case "editar-lista": if (d) dialogoItem(d); break;
     case "borrar": if (d) { dlg.close(); cambiar(d, { borrado: "1" }); if (d.apartado === LISTAS) { ir(""); pantalla(); }
       avisar(`«${d.titulo.slice(0, 30)}» borrado`, () => cambiar(datos[d.id] || d, { borrado: "" })); } break;
-    case "beso": sonarBeso(); darBeso(); break;
+    case "beso": // en Inicio da un beso; desde cualquier otro sitio, lleva a Inicio
+      if (lado.classList.contains("abierto")) menu(false);
+      if (ruta()) { ir(""); pantalla(); } else { sonarBeso(); darBeso(); } break;
     case "sonido": guardar("sonido", !conSonido()); b.setAttribute("aria-checked", conSonido()); if (conSonido()) sonar("guardar"); break;
     case "menu": menu(!lado.classList.contains("abierto")); break;
     case "cerrar": dlg.close(); break;
     case "azar": elegirMezcla(); break;
     case "suerte": sacarAlAzar(); break;
-    case "sacar": if (d) { if (dlg.open) dlg.close(); cambiar(d, { hecho: "fuera:" + new Date().toISOString() }); sonar("hecho"); if (ruta() !== BANCO) { ir(BANCO); pantalla(); } $(".toca")?.scrollIntoView({ block: "center" });
-      avisar("Fuera de la bolsa. ¡A hacerlo!", () => cambiar(datos[d.id] || d, { hecho: "" })); } break;
-    case "meter": if (d) { cambiar(d, { hecho: "" }); avisar("De vuelta a " + costeDe(d).nombre); } break;
-    case "nueva-lista": menu(false); abrir(`<h2>Nuevo apartado</h2><form class="pila" data-form="lista"><label><span>Nombre</span><input class="campo" name="titulo" required maxlength="60" autocomplete="off" autofocus placeholder="Pelis pendientes"></label>
+    case "sacar": if (d) { const azar = dlg.open; if (azar) dlg.close(); cambiar(d, { hecho: "fuera:" + new Date().toISOString() }); sonar("hecho");
+      if (azar) { ir(CAMINO); pantalla(); }
+      avisar("¡Plan en camino!", () => cambiar(datos[d.id] || d, { hecho: "" })); } break;
+    case "conductor": if (d) { const n = conductor(d) === "rosa" ? "crema" : "rosa"; ponerValor("conduce-" + d.id, "conductores", n); sonar("guardar"); avisar("¡Cambio de conductor!"); } break;
+    case "cumplir": if (d) dialogoRecuerdo(d); break;
+    case "reabrir": if (d) { dlg.close(); cambiar(d, { hecho: "fuera:" + new Date().toISOString() }); avisar("De vuelta a En camino"); } break;
+    case "paso": if (d) { const era = !!d.hecho; cambiar(d, { hecho: era ? "" : new Date().toISOString() }); if (!era) sonar("guardar"); } break;
+    case "meter": if (d) { cambiar(d, { hecho: "" }); avisar("De vuelta al banco, en " + costeDe(d).nombre, () => cambiar(datos[d.id] || d, { hecho: d.hecho })); } break;
+    case "nueva-lista": menu(false); abrir(`<img class="estampa chica" src="taller.webp" alt="" width="600" height="429"><h2>Nuevo apartado</h2><form class="pila" data-form="lista"><label><span>Nombre</span><input class="campo" name="titulo" required maxlength="60" autocomplete="off" autofocus placeholder="Pelis pendientes"></label>
       <div class="fila"><button class="boton flojo" type="button" data-a="cerrar">Cancelar</button><button class="boton">Crear</button></div></form>`); break;
     case "invitar": {
       const u = enlace();
@@ -604,6 +852,14 @@ document.addEventListener("submit", async e => {
       // "Sin precio" no se ofrece si está vacía: se conserva lo que hubiera
       mezcla = m.concat(!f.querySelector(`[value=${SIN.id}]`) && mezcla.includes(SIN.id) ? SIN.id : []);
       guardar("mezcla", mezcla); sacarAlAzar(); break;
+    }
+    case "paso": { const c = f.titulo; if (!v.titulo) { c.focus(); break; } c.value = ""; crear("pasos:" + f.dataset.id, v.titulo); sonar("guardar"); break; }
+    case "recuerdo": {
+      const d = datos[f.dataset.id], era = d.hecho, nuevo = !estaHecho(d); dlg.close();
+      cambiar(d, { titulo: v.titulo || d.titulo, hecho: new Date(v.dia + "T12:00").toISOString() });
+      ponerValor("recuerdo-" + d.id, "recuerdos", v.texto);
+      if (nuevo) { sonar("hecho"); ir(FUE); pantalla(); avisar("Guardado en Ya fue el día", () => cambiar(datos[d.id] || d, { hecho: era })); }
+      break;
     }
     case "lista": if (v.titulo) { dlg.close(); ir(crear(LISTAS, v.titulo).id); pantalla(); } break;
     case "entrar": case "conf": {
