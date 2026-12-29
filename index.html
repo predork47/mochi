@@ -112,6 +112,15 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .mezcla input:focus-visible+span{outline:3px solid var(--tinta);outline-offset:5px}
 .mover{align-self:center;flex:none;min-height:44px;padding:0 12px;margin:4px 0 4px 8px;border-radius:12px;font-weight:650;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--raya)}
 .toca{background:var(--hoja);border-radius:22px;padding:18px 18px 4px}.toca .lista{margin:4px 0 0}.toca li:last-child{border-bottom:0}
+.novedades{text-align:center}.novedades h2{margin:4px 0 4px;font-size:27px}
+.novedades .heroe{position:relative;width:min(250px,76%);aspect-ratio:840/590;margin:10px auto 6px;transform-origin:52% 92%;animation:mecerse 1.5s ease-in-out infinite alternate}
+.heroe img{position:absolute;inset:0;width:100%;height:100%}
+.heroe .capa{transform-origin:22% 48%;animation:ondear .55s ease-in-out infinite alternate}
+@keyframes mecerse{from{transform:rotate(-3.5deg)}50%{transform:translateY(-5px)}to{transform:rotate(3.5deg)}}
+@keyframes ondear{from{transform:skewY(-7deg) scaleX(1.05)}to{transform:skewY(7deg) scaleX(.93)}}
+.novedades ul{display:grid;gap:12px;margin:18px 0 22px;text-align:left}
+.novedades li{display:flex;gap:12px}
+.novedades li svg{width:26px;height:26px;flex:none;padding:5px;border-radius:50%;background:var(--c-gratis);fill:none;stroke:var(--sobrecolor);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
 .remover{display:grid;place-items:center;padding:8px 0 20px}.remover .mochi{width:190px}
 .hecha strong{color:var(--suave)}
 details summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center;gap:8px}
@@ -162,7 +171,7 @@ dialog .pila{display:grid;gap:16px}
 #nueva>div{flex:1;min-width:0}#nueva .fila{margin-top:12px}#nueva .boton{padding-inline:12px}
 .hay-nueva #aviso{bottom:calc(200px + env(safe-area-inset-bottom))}.hay-nueva main{padding-bottom:230px}
 @keyframes asoma{from{transform:translateY(120%)}}
-@media(prefers-reduced-motion:reduce){#nueva{animation:none}}
+@media(prefers-reduced-motion:reduce){#nueva,.novedades .heroe,.heroe .capa{animation:none}}
 @media(max-width:350px){.costes{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -176,7 +185,11 @@ dialog .pila{display:grid;gap:16px}
 <script>
 "use strict";
 /* Se sube en cada cambio: así los móviles saben que hay algo nuevo */
-const VERSION = 2026122902;
+const VERSION = 2026122903;
+/* Lo que se cuenta la primera vez que se abre cada versión. Si alguien se salta varias, las ve todas juntas */
+const NOVEDADES = [
+  { v: 2026122903, cosas: ["Cuando haya algo nuevo, el mochi os avisa para actualizar.", "Y después os cuenta aquí lo que ha cambiado.", "Al tocar un plan ya no salta el teclado."] }
+];
 /* ---------- Apartados y costes: aquí se añaden cosas nuevas ---------- */
 const COSTES = [
   { id: "gratis", nombre: "Gratis", rango: "0 €" },
@@ -197,7 +210,7 @@ function darBeso() {
   m.classList.remove("besa"); void m.offsetWidth; m.classList.add("besa");
   tBeso = setTimeout(quitarBeso, matchMedia("(prefers-reduced-motion:reduce)").matches ? 900 : 2200);
 }
-function quitarBeso() { try { besoSonando?.stop(); } catch { /* aún no sonaba */ } besoSonando = null; clearTimeout(tBeso); const b = document.querySelector("#beso"); b.classList.add("fuera"); tBeso = setTimeout(() => b.hidden = true, 320); }
+function quitarBeso() { try { besoSonando?.stop(); } catch { /* aún no sonaba */ } besoSonando = null; clearTimeout(tBeso); const b = document.querySelector("#beso"); b.classList.add("fuera"); tBeso = setTimeout(() => { b.hidden = true; contarNovedades(); }, 320); }
 document.querySelector("#beso").onclick = quitarBeso;
 
 /* ---------- Sonidos ---------- */
@@ -301,6 +314,18 @@ async function sincronizar(callado = false) {
 addEventListener("online", () => sincronizar());
 document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizar(); });
 setInterval(() => { if (!document.hidden) sincronizar(true); }, 30000);
+
+/* ---------- Novedades ---------- */
+function contarNovedades() {
+  if (!conf.lista || invitacion || dlg.open) return;
+  const vista = leer("vista", 2026122902);
+  if (vista >= VERSION) return;
+  guardar("vista", VERSION);
+  const cosas = NOVEDADES.filter(n => n.v > vista).flatMap(n => n.cosas);
+  if (!cosas.length) return;
+  abrir(`<div class="novedades"><div class="heroe" aria-hidden="true"><img src="mochi-heroe.webp" alt=""><img class="capa" src="mochi-capa.webp" alt=""></div><h2>¡Mochi mejorado!</h2><p>Esto es lo nuevo:</p><ul>${cosas.map(c => `<li>${svg(I.ok)}<span>${esc(c)}</span></li>`).join("")}</ul><button class="boton ancho" data-a="cerrar">¡Genial!</button></div>`);
+  dlg.scrollTop = 0;
+}
 
 /* ---------- ¿Hay versión nueva? ---------- */
 let miradaVersion = 0, descartada = 0;
@@ -620,6 +645,8 @@ document.addEventListener("click", e => {
 });
 
 if (invitacion && conf.url === invitacion.url && conf.clave === invitacion.clave) { invitacion = null; ir("", true); }
+// Quien entra por primera vez no necesita que le cuenten qué ha cambiado
+if (!conf.lista) guardar("vista", VERSION);
 if (new URLSearchParams(location.search).has("apuntar") && !location.hash) ir(BANCO, true);
 montar(); sincronizar();
 // Desde el atajo "Apuntar una idea" se va directo a escribir, sin beso
