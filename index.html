@@ -15,11 +15,11 @@ const TEMPORADAS = {
   "navidad": { nombre: "Navidad", desde: "12-01", hasta: "01-06", nieve: true, imagenes: [
     "inicio", "banco", "coche-rosa", "coche-crema", "polaroid", "historial", "ajustes", "taller", "ruleta",
     "mochi-feliz", "mochi-beso", "rul-mochis", "rul-sorpresa", "bolsa-cerrada", "bolsa-abierta", "bolsa-boca",
-    "mochi-sorpresa", "inicio-sorpresa", "inicio-deslumbre", "mochi-porfis"] },
+    "mochi-sorpresa", "inicio-sorpresa", "inicio-deslumbre", "mochi-porfis", "pelis"] },
   "san-valentin": { nombre: "San Valentín", desde: "02-10", hasta: "02-14", imagenes: [
     "inicio", "banco", "coche-rosa", "coche-crema", "polaroid", "historial", "ajustes", "taller", "ruleta",
     "mochi-feliz", "mochi-beso", "rul-mochis", "rul-sorpresa", "bolsa-cerrada", "bolsa-abierta", "bolsa-boca",
-    "mochi-sorpresa", "inicio-sorpresa", "inicio-deslumbre", "mochi-porfis"] },
+    "mochi-sorpresa", "inicio-sorpresa", "inicio-deslumbre", "mochi-porfis", "pelis"] },
   "halloween": { nombre: "Halloween", desde: "10-25", hasta: "10-31", imagenes: [] }
 };
 /* ============================================================================ */
@@ -78,7 +78,7 @@ main{max-width:560px;margin:0 auto;padding:0 20px calc(110px + env(safe-area-ins
 h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
 h1{font-size:32px;font-weight:750;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
 h2{font-size:19px;font-weight:700;line-height:1.2}
-button,input,textarea{font:inherit;color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
 [hidden]{display:none!important}
@@ -122,7 +122,7 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .sucesos li::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--raya)}
 .sucesos li:first-child::before{top:20px}.sucesos li:last-child::before{bottom:calc(100% - 20px)}.sucesos li:only-child::before{display:none}
 .sucesos i{position:absolute;left:1px;top:15px;width:14px;height:14px;border-radius:50%;background:var(--c-ver);box-shadow:0 0 0 2px var(--tinta)}
-.s-sacar i,.s-reabrir i{background:var(--c-poquito)}.s-cumplir i{background:var(--c-gratis)}.s-apuntar i{background:var(--c-capricho)}.s-tachar i{background:var(--c-ahorrar)}
+.s-sacar i,.s-reabrir i{background:var(--c-poquito)}.s-cumplir i{background:var(--c-gratis)}.s-apuntar i{background:var(--c-capricho)}.s-ver i{background:var(--c-gratis)}.s-desver i{background:var(--c-poquito)}.s-votar i,.s-tachar i{background:var(--c-ahorrar)}
 .sucesos a,.sucesos div{display:flex;gap:12px;align-items:baseline;min-height:44px;padding:10px 0;color:inherit;text-decoration:none;line-height:1.35}
 .sucesos span{flex:1;min-width:0;overflow-wrap:anywhere}.sucesos b{font-weight:650}.sucesos strong{font-weight:650}
 .sucesos .elige{padding-left:0;border-bottom:1.5px solid var(--raya)}.sucesos .elige::before{display:none}
@@ -229,9 +229,64 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .escena>.e-luz{inset:auto;left:18%;top:14%;width:64%;height:80%;background:radial-gradient(closest-side,#ffe89ad9,#ffe89a66 40%,transparent);transform-origin:50% 50%}
 .escena>.e-carta{inset:0 6% auto;transform-origin:50% 50%}.e-carta .suerte{box-shadow:0 6px 18px #2b101633}
 .secciones .dibujo.foto,#lado .dibujo.foto{background:none;border-radius:0;overflow:visible}
+.secciones .foto [data-foto=pelis]{width:56px;margin:-10px -2px 0}#lado .foto [data-foto=pelis]{width:42px;margin:-7px -1px 0}
 .secciones .foto img{width:64px;margin:0 -6px;max-width:none}#lado .foto img{width:48px;margin:0 -4px;max-width:none}
 .pasos ul{margin:4px 0 6px}.pasos li{display:flex}.pasos .marca{height:48px}.pasos .cuerpo{padding:11px 0}.pasos form{display:flex;gap:8px;margin-top:8px}.pasos .campo{flex:1;min-width:0}.pasos .boton{padding-inline:14px}
 .plan .enlace{display:block;margin:4px auto 0;padding:0 14px}
+.volver{display:inline-flex;align-items:center;gap:4px;min-height:48px;margin:-10px 0 8px -8px;padding:0 14px 0 4px;border-radius:14px;font-weight:650}
+.volver svg,.elegid svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.elegid{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 20px}.nada{text-align:center;margin-top:-6px}
+.estampa.cine{width:236px;margin:-34px auto 14px}
+.tipos,.catalogo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 20px}
+.tipo,.genero{display:block;background:var(--hoja);border-radius:22px;padding:0 0 14px;overflow:hidden;color:inherit;text-decoration:none}
+.tipo b,.genero b{display:block;padding:12px 14px 0;font-weight:700;line-height:1.2;overflow-wrap:anywhere}.tipo b{font-size:21px}
+.tipo>span:last-child,.genero>span:last-child{display:block;padding:2px 14px 0;font-size:15px;color:var(--suave)}
+.cuadro{position:relative;display:grid;place-items:center;aspect-ratio:4/3;background:var(--c);color:var(--sobrecolor);overflow:hidden}
+.cuadro svg{width:46%;height:auto;fill:#ffffff8c;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.cuadro img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--c)}
+.genero.vacia .cuadro{opacity:.5;filter:saturate(.55)}.genero.vacia b{font-weight:600}
+.vacio .cuadro{width:170px;margin:12px auto 14px;border-radius:22px}
+@media(min-width:520px){.catalogo{grid-template-columns:repeat(3,1fr)}}
+.cartelera{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 12px;margin:18px 0 24px}
+.cartelera button{display:block;width:100%;text-align:left}.cartelera b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:8px;font-size:15px;font-weight:650;line-height:1.2;overflow-wrap:anywhere}.cartelera button>span:last-child{display:block;font-size:14px;color:var(--suave)}
+@media(max-width:340px){.cartelera{grid-template-columns:1fr 1fr}}@media(min-width:520px){.cartelera{grid-template-columns:repeat(4,1fr)}}
+.cartel{position:relative;display:grid;place-items:center;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:var(--c);color:var(--sobrecolor)}
+.cartel svg{width:52%;height:auto;fill:#ffffff8c;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.cartel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ficha-t{display:flex;gap:16px;align-items:flex-start}.ficha-t .cartel{width:118px;flex:none}.ficha-t>div{flex:1;min-width:0;overflow-wrap:anywhere}.ficha-t h2{margin:0 0 6px}
+.ficha .pila{margin-top:18px}.ficha .fuente{text-align:center}
+.van{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#elegida:empty{display:none}#elegida .cartel{width:92px}#elegida b{font-size:18px;line-height:1.2}.resumen{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:4px}
+#hallazgos p{margin-top:8px}#hallazgos ul{margin-top:8px;border:1.5px solid var(--raya);border-radius:16px;overflow:hidden}#hallazgos li+li{border-top:1.5px solid var(--raya)}
+#hallazgos button{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 12px;text-align:left}#hallazgos .cartel{width:44px;flex:none;border-radius:8px}#hallazgos button>span:last-child{min-width:0;overflow-wrap:anywhere}#hallazgos b{display:block;font-weight:650;line-height:1.2}#hallazgos small{font-size:15px;color:var(--suave)}
+.toca .cartel{width:150px;margin:0 auto 14px}
+.creditos{display:grid;gap:12px}.creditos img{display:block;width:180px;height:auto}.creditos a{color:inherit;text-underline-offset:3px}
+.tipo.larga{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 14px 0 0}.larga .cuadro{width:112px;flex:none}.larga b{padding:0}.larga div>span{display:block;font-size:15px;color:var(--suave)}.larga strong{color:var(--tinta)}
+.tira{position:relative;display:inline-block;vertical-align:middle;line-height:0}.tira>span{display:flex}.tira svg{width:36px;height:36px;flex:none;fill:none;stroke:var(--borde);stroke-width:1.6;stroke-linejoin:round}
+.tira .oro{position:absolute;inset:0}.tira .oro svg,.media svg{fill:#F6B93B;stroke:#A86A00}:root[data-tema=oscuro] .tira .oro svg,:root[data-tema=oscuro] .media svg{stroke:#FFD98A}
+.tira.chicas svg{width:19px;height:19px}
+.votar{position:relative;text-align:center}.votar .tira{cursor:pointer;touch-action:pan-y;user-select:none}.votar .tira svg{width:min(56px,14.5vw);height:min(56px,14.5vw)}.votar output{display:block;font-size:22px;font-weight:720;margin-top:4px}.votar input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;left:50%}.votar:has(input:focus-visible) .tira{outline:3px solid var(--tinta);outline-offset:4px;border-radius:12px}
+.nota,.resena{display:grid;gap:12px;border-radius:20px;background:var(--fondo);padding:16px}.nota h3,.resena h3{margin:0;font-size:18px;font-weight:700}.nota .enlace,.resena .enlace{justify-self:start;text-align:left}
+.oficial{text-align:center}.oficial>strong{display:block;font-size:40px;font-weight:770;line-height:1.1;font-variant-numeric:tabular-nums}.oficial .veredicto{font-size:20px;font-weight:700}
+.las-dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}.de{min-width:0;text-align:center;background:var(--hoja);border-radius:14px;padding:10px 6px;font-size:15px;overflow-wrap:anywhere}.de b{display:block;font-weight:650}.de>span:last-child{margin-left:5px;font-variant-numeric:tabular-nums}
+.frases{display:grid;gap:6px}.frase{overflow-wrap:anywhere}.exacta{font-weight:700}
+.visto{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.visto>span{margin:0}.visto .campo{width:auto;min-width:150px;min-height:48px;padding:8px 12px}
+.version{border-radius:16px;background:var(--fondo);padding:12px 14px;overflow-wrap:anywhere}
+.pasar{text-align:center}.pasar img{width:190px;height:auto;margin:0 auto 8px}.pasar h2{margin-bottom:6px}.pasar .pila{margin-top:18px;text-align:left}
+.llevamos{font-size:24px;margin:0 0 14px}.filtros{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 20px}.filtros .campo{min-width:0;min-height:48px;padding:8px 12px;font-size:16px}
+.cartelera em{font-style:normal;font-weight:700;color:var(--boton)}.media{display:flex;align-items:center;gap:4px;font-size:17px;font-weight:720;color:var(--tinta)}.media svg{width:19px;height:19px;stroke-width:1.6;stroke-linejoin:round}
+.cartelera li{content-visibility:auto;contain-intrinsic-size:none auto 220px;min-width:0}#mas{height:1px}
+#repetida:not(:empty){margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--fondo)}#repetida .enlace{min-height:44px}
+@media(prefers-reduced-motion:no-preference){
+.destapando .de{animation:voltear .55s .25s ease-out both}.destapando .oficial>*{animation:brotar .45s .85s cubic-bezier(.3,1.5,.6,1) both}.destapando .veredicto{animation-delay:1.1s!important}
+.frases.destapando .frase{animation:voltear .55s .25s ease-out both}}
+@keyframes voltear{from{transform:perspective(500px) rotateY(180deg);opacity:0}50%{opacity:0}51%{opacity:1}to{transform:perspective(500px)}}
+@keyframes brotar{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.fichas{border:0;margin:0;padding:0;min-width:0}.fichas legend{padding:0;margin-bottom:8px}
+.fichas input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.fichas label{position:relative;display:inline-block;margin:0 8px 8px 0}.fichas b{display:flex;align-items:center;min-height:44px;padding:4px 14px;border-radius:22px;font-size:15px;font-weight:600;background:var(--c);color:var(--sobrecolor)}
+.fichas input:checked+b{box-shadow:0 0 0 2px var(--hoja),0 0 0 4.5px var(--tinta)}.fichas input:focus-visible+b{outline:3px solid var(--tinta);outline-offset:5px}
+.mitades label{flex:1;min-width:0}
 .mes{margin:26px 0 10px}.recuerdos{display:grid;gap:12px}
 .recuerdos button{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;background:var(--hoja);border-radius:18px;padding:14px;overflow-wrap:anywhere}
 .recuerdos .dia{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--c);color:var(--sobrecolor);font-size:24px;font-weight:750}
@@ -312,9 +367,16 @@ dialog .pila{display:grid;gap:16px}
 <script>
 "use strict";
 /* Se sube en cada cambio: así los móviles saben que hay algo nuevo */
-const VERSION = 2026123106;
+const VERSION = 2026123107;
 /* Lo que se cuenta la primera vez que se abre cada versión. Si alguien se salta varias, las ve todas juntas */
 const NOVEDADES = [
+  { v: 2026123107, cosas: [
+    "¡Palomitas listas! Estrenamos «¿Qué vemos hoy?», con vuestras pelis y series ordenadas por género.",
+    "Escribid el título y yo pongo la portada, de qué va, cuánto dura y dónde verla.",
+    "¿No os ponéis de acuerdo? Pulsad «Elegid por nosotros» y que decida la ruleta.",
+    "Al acabarla, votáis en secreto y destapo las dos notas a la vez. Si no os ponéis de acuerdo… ¡a negociar!",
+    "Todo queda en Reseñas, con vuestra nota y una reseña escrita entre los dos."
+  ] },
   { v: 2026123104, titulo: "¡Llega la Navidad gracias a SuperMochi!", cosas: [
     "Nos hemos puesto los gorros, cae nieve con los besitos y el coche ahora es un trineo. Así hasta Reyes.",
     "Los dibujos cambiarán solos en las fechas especiales. En Ajustes podéis probarlos antes.",
@@ -343,6 +405,33 @@ const COSTES = [
 const SIN = { id: "ver", nombre: "Sin precio", rango: "Por decidir" };
 const BANCO = "banco", LISTAS = "_apartados", CAMINO = "en-camino", FUE = "ya-fue", HIST = "historial";
 
+/* ---------- ¿Qué vemos hoy?: los géneros, los mismos para películas y series ----------
+   Se pueden quitar, añadir o cambiar de orden aquí. Lo que se quede sin género sale en el último de la lista.
+   id: como se guarda y como se llama su imagen (generos/accion.webp). Si no existe, sale el dibujo de aquí sobre su color.
+   tmdb: qué géneros de TMDB van a cada uno (Anime no lleva: es animación con idioma original japonés).
+   soloPelis: TMDB no lo da en las series, así que ahí hay que marcarlo a mano */
+const GENEROS = [
+  { id: "accion", nombre: "Acción", tmdb: [28, 10759], color: "#FFC2A8", trazo: "M13 3L5 14h6l-1 7 8-11h-6z" },
+  { id: "aventura", nombre: "Aventura", tmdb: [12, 37, 10759], color: "#F7D48A", trazo: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.8 8.2l-2.3 5.3-5.3 2.3 2.3-5.3z" },
+  { id: "comedia", nombre: "Comedia", tmdb: [35], color: "#FFF0A3", trazo: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.5 9.5h.01M15.5 9.5h.01M7.5 13h9a4.5 4.5 0 0 1-9 0z" },
+  { id: "romance", nombre: "Romance", tmdb: [10749], soloPelis: true, color: "#FFC6D6", trazo: "M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" },
+  { id: "drama", nombre: "Drama", tmdb: [18, 36, 10752, 10766, 10768], color: "#C6D2F7", trazo: "M5 5c4.5 1.6 9.5 1.6 14 0v7c0 5-3.5 8-7 9-3.5-1-7-4-7-9zM8.5 10.5h1.5M14 10.5h1.5M9 16.5c1.8-1.8 4.2-1.8 6 0" },
+  { id: "terror", nombre: "Terror", tmdb: [27], soloPelis: true, color: "#D3BFEE", trazo: "M6 20V10a6 6 0 0 1 12 0v10l-2-1.8-2 1.8-2-1.8-2 1.8-2-1.8zM10 10.5h.01M14 10.5h.01" },
+  { id: "suspense", nombre: "Suspense", tmdb: [53, 80, 9648], color: "#C2D3DC", trazo: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3l5.2 5.2M10.5 7.5v3.5M10.5 13.5h.01" },
+  { id: "ciencia-ficcion", nombre: "Ciencia ficción", tmdb: [878, 10765], color: "#AFE0F0", trazo: "M12 3c3.2 2.2 4.5 5.5 4.5 9v4h-9v-4c0-3.5 1.3-6.8 4.5-9zM7.5 12L4.5 15.5V19l3-2.5M16.5 12l3 3.5V19l-3-2.5M12 9.5h.01M10 19v1.5M14 19v1.5" },
+  { id: "fantasia", nombre: "Fantasía", tmdb: [14, 10765], color: "#EFC4F1", trazo: "M4 20L13.5 10.5M16 3l1.2 2.8L20 7l-2.8 1.2L16 11l-1.2-2.8L12 7l2.8-1.2zM19 14v3M17.5 15.5h3M7 4v3M5.5 5.5h3" },
+  { id: "animacion", nombre: "Animación", tmdb: [16], color: "#C1EABD", trazo: "M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.6-2.2-.5-1.5.4-2.8 2-2.8H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10zM7.5 11.5h.01M10 7.5h.01M14.5 7.5h.01M17 11h.01" },
+  { id: "anime", nombre: "Anime", color: "#FBB1B1", trazo: "M3 13c2.5-4.2 5.5-6 9-6s6.5 1.8 9 6c-2.5 3.8-5.5 5.5-9 5.5S5.5 16.8 3 13zM12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM13.3 11.700h.01M4.8 8L3.2 6M8.8 5.8L8 3.5M15.2 5.8L16 3.5M19.2 8l1.6-2" },
+  { id: "documental", nombre: "Documental", tmdb: [99, 10763], color: "#DAE3A2", trazo: "M4 8h10a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 14 18H4a1.5 1.5 0 0 1-1.5-1.5v-7A1.5 1.5 0 0 1 4 8zM15.5 11.5l6-3v9l-6-3" },
+  { id: "otros", nombre: "Otros", tmdb: [10402, 10764, 10767], color: "#E8D8CC", trazo: "M6 10l1.5 10h9L18 10zM10 10l.6 10M14 10l-.6 10M6 10a2.5 2.5 0 0 1 1.2-4.3A3 3 0 0 1 12 4.5a3 3 0 0 1 4.8 1.2A2.5 2.5 0 0 1 18 10" }
+];
+const RESENAS = { id: "resenas", nombre: "Reseñas", color: "#BCE5D5", trazo: "M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z" };
+const CINE = "que-vemos";
+const CINES = {
+  pelis: { nombre: "Películas", una: "película", unas: "películas", color: "#FFC6D6", trazo: "M4 10h16v10H4zM4 10l-.8-3.2L18.700 3l.8 3.2zM8.5 5.5l2 3M13.5 4.3l2 3" },
+  series: { nombre: "Series", una: "serie", unas: "series", color: "#C6D2F7", trazo: "M4 7h16v11H4zM8 21h8M8.5 3L12 7l3.5-4" }
+};
+
 /* ---------- El mochi ---------- */
 const mochi = (clase = "") => `<span class="mochi ${clase}" aria-hidden="true"><span class="cuerpos"><img decoding="sync" class="m-feliz" data-foto="mochi-feliz" src="${foto("mochi-feliz")}" alt=""><img decoding="sync" class="m-beso" data-foto="mochi-beso" src="${foto("mochi-beso")}" alt=""></span><img decoding="sync" class="m-cora" data-foto="mochi-corazon" src="${foto("mochi-corazon")}" alt=""></span>`;
 const avatar = () => `<button class="avatar" data-a="beso" aria-label="${ruta() ? "Ir a Inicio" : "Que el mochi te dé un beso"}">${mochi(cargando ? "besa" : "")}</button>`;
@@ -353,7 +442,7 @@ let arrancando = true;
 const hayGuardados = () => Object.keys(datos).length > 0;
 function todoListo() {
   if (!conf.lista || invitacion || performance.now() > (hayGuardados() ? 6000 : 20000)) return true;
-  return (!conf.url || yaCargo) && [...document.images].every(i => !i.getAttribute("src") || i.complete);
+  return (!conf.url || yaCargo) && [...document.images].every(i => !i.getAttribute("src") || i.complete || i.matches(".tmdb"));
 }
 /* Una docena de copitos que caen alrededor del mochi y se desvanecen en 2 segundos */
 function nevar() {
@@ -417,7 +506,7 @@ async function cambiarTema(eleccion) {
   let telon;
   try {
     // Con todo descodificado de antemano, el tema nuevo sale ya con sus dibujos y no en blanco
-    const listas = () => Promise.race([Promise.all([...document.images].filter(i => i.getAttribute("src") && i.offsetParent).map(i => i.decode().catch(() => {}))), espera(400)]);
+    const listas = () => Promise.race([Promise.all([...document.images].filter(i => i.getAttribute("src") && i.offsetParent && !i.matches(".tmdb")).map(i => i.decode().catch(() => {}))), espera(400)]);
     await Promise.all([Promise.race([cargarCaras(), espera(400)]), listas()]);
     const H = innerHeight, W = innerWidth, onda = Math.min(26, W * .05), DURA = 1000, baja = nuevo === "oscuro";
     // Quién se asusta, y a qué altura está
@@ -503,7 +592,7 @@ function cambiar(item, cambios) {
   const n = { nota: "", coste: "", hecho: "", borrado: "", ...item, ...cambios,
     actualizado: new Date(Math.max(Date.now(), antes + 1)).toISOString() };
   const previo = datos[n.id];
-  datos[n.id] = n; pendientes[n.id] = n;
+  datos[n.id] = n; pendientes[n.id] = n; grupos = null;
   if (previo) anotar(previo, n);
   if (!enLote) { guardar("datos", datos); guardar("pendientes", pendientes); pintar(); sincronizar(); }
   return n;
@@ -515,20 +604,29 @@ const estaHecho = d => !!d.hecho && !estaFuera(d);
    Lo de apuntar no hace falta guardarlo: ya se sabe por el autor y la fecha del propio plan */
 let deshaciendo = false;
 function anotar(a, n) {
-  const paso = n.apartado.startsWith("pasos:");
-  if (n.apartado !== BANCO && !paso && !datos[n.apartado]) return;
+  const paso = n.apartado.startsWith("pasos:"), cine = !!CINES[n.apartado];
+  if (n.apartado !== BANCO && !paso && !cine && !datos[n.apartado]) return;
   let que = "";
   if (!!a.borrado !== !!n.borrado) que = n.borrado && !paso ? "borrar" : "";
+  else if (cine) que = !a.hecho === !n.hecho ? "" : n.hecho ? "ver" : "desver";
   else if (n.apartado !== BANCO) que = !a.hecho && n.hecho ? "tachar" : "";
   else if (a.hecho !== n.hecho) que = estaHecho(n) ? (estaHecho(a) ? "" : "cumplir") : estaFuera(n) ? (estaHecho(a) ? "reabrir" : "sacar") : "meter";
   if (deshaciendo) { // Deshacer borra la anotación en vez de añadir otra
-    const u = de(HIST).find(h => h.coste === n.id); if (u) cambiar(u, { borrado: "1" });
+    const u = de(HIST).find(h => h.coste === n.id && h.nota !== "votar"); if (u) cambiar(u, { borrado: "1" });
   } else if (que) crear(HIST, n.titulo, { nota: que, coste: n.id });
 }
 const crear = (apartado, titulo, mas = {}) =>
   cambiar({ id: uid(), apartado, titulo, autor: conf.nombre || "", creado: new Date().toISOString() }, mas);
-const de = ap => Object.values(datos).filter(d => d.apartado === ap && !d.borrado)
-  .sort((a, b) => String(b.creado).localeCompare(String(a.creado)));
+/* Las filas se agrupan por apartado una sola vez y se guardan hasta el siguiente cambio */
+let grupos = null;
+function de(ap) {
+  if (!grupos) {
+    grupos = new Map();
+    for (const d of Object.values(datos)) if (!d.borrado) grupos.has(d.apartado) ? grupos.get(d.apartado).push(d) : grupos.set(d.apartado, [d]);
+    for (const l of grupos.values()) l.sort((a, b) => String(b.creado).localeCompare(String(a.creado)));
+  }
+  return [...(grupos.get(ap) || [])];
+}
 
 /* Datos que cuelgan de un plan (fecha prevista, recuerdo, pasos). Van en filas aparte para no tocar la hoja de Google */
 const valor = id => datos[id] && !datos[id].borrado ? datos[id].titulo : "";
@@ -547,17 +645,17 @@ const FALLOS = {
   ocupado: "La hoja está ocupada. Lo vuelvo a intentar en un momento.",
   red: "Sin conexión con la hoja. Lo que apuntes se queda guardado aquí y sube después."
 };
-async function pedir(url, clave, cambios) {
+async function pedir(url, clave, cambios, marca) {
   const corte = new AbortController(), t = setTimeout(() => corte.abort(), 30000);
   try {
-    const r = await fetch(url, { method: "POST", body: JSON.stringify({ clave, cambios }), signal: corte.signal });
+    const r = await fetch(url, { method: "POST", body: JSON.stringify({ clave, cambios, marca }), signal: corte.signal });
     const j = JSON.parse(await r.text());
     if (!j.ok) throw { codigo: j.error };
-    return j.datos;
+    return j;
   } catch (e) { throw FALLOS[e.codigo] ? e : { codigo: "red" }; }
   finally { clearTimeout(t); }
 }
-let cargando = false;
+let cargando = false, marca = "";
 function animar(si) { cargando = si; for (const m of document.querySelectorAll(".avatar .mochi")) m.classList.toggle("besa", si); }
 async function sincronizar(callado = false) {
   if (!conf.url) return;
@@ -566,9 +664,14 @@ async function sincronizar(callado = false) {
   sincronizando = true;
   const enviados = Object.values(pendientes);
   try {
-    const filas = await pedir(conf.url, conf.clave, enviados);
+    const j = await pedir(conf.url, conf.clave, enviados, enviados.length ? "" : marca), filas = j.igual ? null : j.datos;
+    marca = j.marca || (j.igual ? marca : "");
     for (const e of enviados) if (pendientes[e.id]?.actualizado === e.actualizado) delete pendientes[e.id];
-    datos = { ...Object.fromEntries(filas.map(f => [f.id, f])), ...pendientes };
+    if (filas) {
+      const nuevas = Object.fromEntries(filas.map(f => [f.id, f]));
+      for (const e of enviados) if (e.apartado === "resenas" && nuevas[e.id] && nuevas[e.id].actualizado !== e.actualizado && nuevas[e.id].titulo !== e.titulo) apuntarChoque(e);
+      datos = { ...nuevas, ...pendientes }; grupos = null;
+    }
     errorSync = "";
     guardar("datos", datos); guardar("pendientes", pendientes);
   } catch (e) { errorSync = FALLOS[e.codigo]; otraVez = false; }
@@ -630,7 +733,7 @@ function leerInvitacion(t) {
 
 /* ---------- Pantallas ---------- */
 const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
-const I = { papelera: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5", menu: "M4 7h16M4 12h16M4 17h16", casa: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", bolsa: "M5 9h14l1 11H4zM9 9V7a3 3 0 0 1 6 0v2", camino: "M6 21V4M6 5h11l-2.5 3.5L17 12H6", corazon: "M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z", dado: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01", lista: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", mas: "M12 5v14M5 12h14", ir: "M9 5l7 7-7 7", ok: "M5 12.5l4.5 4.5L19 7.5", ajustes: "M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5" };
+const I = { papelera: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5", menu: "M4 7h16M4 12h16M4 17h16", casa: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", bolsa: "M5 9h14l1 11H4zM9 9V7a3 3 0 0 1 6 0v2", camino: "M6 21V4M6 5h11l-2.5 3.5L17 12H6", corazon: "M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z", dado: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01", lista: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", mas: "M12 5v14M5 12h14", ir: "M9 5l7 7-7 7", atras: "M15 5l-7 7 7 7", estrella: "M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.500 9.7l5.9-.9z", ok: "M5 12.5l4.5 4.5L19 7.5", ajustes: "M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5" };
 const elegirCoste = v => `<fieldset class="costes" aria-label="Cuánto cuesta">${COSTES.map(c =>
   `<label style="--c:var(--c-${c.id})"><input type="radio" name="coste" value="${c.id}" ${v === c.id ? "checked" : ""}><b>${c.nombre}</b></label>`).join("")}</fieldset>`;
 const formIdea = () => `<form class="apuntar" data-form="idea"><label><span>Algún día tenemos que…</span>
@@ -649,15 +752,16 @@ const apartados = () => [
   { id: BANCO, nombre: "Banco de los algún día", icono: "bolsa", color: "capricho", n: enBanco().length, uno: "plan guardado", varios: "planes guardados" },
   { id: CAMINO, nombre: "En camino", icono: "camino", color: "poquito", n: enCamino().length, uno: "plan en marcha", varios: "planes en marcha" },
   { id: FUE, nombre: "Ya fue el día", icono: "corazon", color: "ahorrar", n: yaFue().length, uno: "recuerdo", varios: "recuerdos" },
+  { id: CINE, nombre: "¿Qué vemos hoy?", icono: "claqueta", color: "capricho", n: porVer().length, uno: "título pendiente", varios: "títulos pendientes" },
   ...de(LISTAS).reverse().map((l, i) => ({ id: l.id, nombre: l.titulo, icono: "lista", color: ["gratis", "ver", "capricho"][i % 3], n: de(l.id).filter(d => !d.hecho).length, uno: "cosa pendiente", varios: "cosas pendientes" })),
   { id: HIST, nombre: "Historial", icono: "pregon", sub: "Quién hizo qué, y cuándo" }];
-const sitio = d => d.apartado !== BANCO ? d.apartado : estaHecho(d) ? FUE : estaFuera(d) ? CAMINO : BANCO;
+const sitio = d => CINES[d.apartado] && d.hecho ? `${CINE}/${RESENAS.id}` : CINES[d.apartado] ? `${CINE}/${d.apartado}/${generosDe(d)[0].id}` : d.apartado !== BANCO ? d.apartado : estaHecho(d) ? FUE : estaFuera(d) ? CAMINO : BANCO;
 // El dibujo del apartado es siempre el mismo, con el mochi rosa a la izquierda como en los demás
 const cocheInicio = "crema";
-const FOTOS = { casa: "inicio", bolsa: "banco", camino: `coche-${cocheInicio}`, corazon: "polaroid", pregon: "historial", ajustes: "ajustes", mas: "taller" };
+const FOTOS = { casa: "inicio", bolsa: "banco", camino: `coche-${cocheInicio}`, corazon: "polaroid", pregon: "historial", claqueta: "pelis", ajustes: "ajustes", mas: "taller" };
 const dibujo = (icono, color) => FOTOS[icono] ? `<span class="dibujo foto"><img decoding="sync" data-foto="${FOTOS[icono]}" src="${foto(FOTOS[icono])}" alt=""></span>` : `<span class="dibujo" style="--c:var(--c-${color})">${svg(I[icono])}</span>`;
 function pintarLado() {
-  const r = ruta(), en = (id, icono, color, t, c = "") => `<a href="#${id && "/" + encodeURIComponent(id)}" data-id="${esc(id)}" class="${c} ${r === id ? "aqui" : ""}" ${r === id ? 'aria-current="page"' : ""}>${dibujo(icono, color)}<span>${esc(t)}</span></a>`;
+  const r = ruta(), en = (id, icono, color, t, c = "") => `<a href="#${id && "/" + encodeURIComponent(id)}" data-id="${esc(id)}" class="${c} ${r === id || (id === CINE && enCine(r)) ? "aqui" : ""}" ${r === id ? 'aria-current="page"' : ""}>${dibujo(icono, color)}<span>${esc(t)}</span></a>`;
   const html = en("", "casa", "ver", "Inicio") + apartados().map(a => en(a.id, a.icono, a.color, a.nombre)).join("") +
     `<button data-a="nueva-lista">${dibujo("mas", "ver")}<span>Nuevo apartado</span></button>` + en("ajustes", "ajustes", "ver", "Ajustes", "abajo");
   if (lado.innerHTML !== html) lado.innerHTML = html;
@@ -670,9 +774,16 @@ let actual = rutaDe(location.hash);
 const ruta = () => actual;
 /* Navega sin depender de que el navegador siga los enlaces #: dentro de un panel incrustado los bloquea */
 function ir(id, sustituir) {
+  const de = sustituir ? history.state?.de : actual;
   actual = id;
   const u = location.pathname + (id ? "#/" + encodeURIComponent(id) : "");
-  try { history[sustituir ? "replaceState" : "pushState"](null, "", u); } catch { /* incrustada: basta con la memoria */ }
+  try { history[sustituir ? "replaceState" : "pushState"]({ de }, "", u); } catch { /* incrustada: basta con la memoria */ }
+}
+/* Sube un nivel. Si se venía de ahí, es lo mismo que el botón atrás del móvil; si no, cambia de pantalla sin dejar rastro */
+function volver() {
+  const p = padre(), yo = actual, sube = () => { ir(p, true); pantalla(); };
+  if (history.state?.de !== p) return sube();
+  history.back(); setTimeout(() => { if (actual === yo) sube(); }, 400);
 }
 function pantalla() { elegidas = null; if (dlg.open) dlg.close(); menu(false); filtro = ""; montar(); scrollTo(0, 0); }
 let invitacion = leerInvitacion(location.hash);
@@ -686,6 +797,10 @@ function montar() {
     app.innerHTML = cabecera("Banco de los algún día") + `<span class="estado" id="estado"></span>${formIdea()}<div id="zona"></div>`;
   } else if (r === CAMINO || r === FUE || r === HIST) {
     app.innerHTML = cabecera({ [CAMINO]: "En camino", [FUE]: "Ya fue el día", [HIST]: "Historial" }[r], r === HIST ? `<button class="icono" data-a="limpiar" aria-label="Elegir qué borrar del historial">${svg(I.papelera)}</button>` : "") + `<span class="estado" id="estado"></span><div id="zona"></div>`;
+  } else if (enCine(r)) {
+    if (r !== rutaCine()) ir(rutaCine(), true);
+    app.innerHTML = cabecera(tituloCine()) + `<span class="estado" id="estado"></span><button class="volver" data-a="volver">${svg(I.atras)}<span>${esc(nombrePadre())}</span></button>${lugar().resenas ? controlesResenas() : ""}<div id="zona"></div>`;
+    buscarGeneros(); cuantas = 30;
   } else if (r && datos[r] && !datos[r].borrado) {
     app.innerHTML = cabecera(datos[r].titulo, `<button class="icono" data-a="editar-lista" data-id="${esc(r)}" aria-label="Editar apartado">${svg(I.ajustes)}</button>`) +
       `<span class="estado" id="estado"></span><form class="apuntar" data-form="cosa"><label><span>Añadir</span><input class="campo" name="titulo" maxlength="200" autocomplete="off" enterkeyhint="done"></label><button class="boton ancho" style="margin-top:12px">Añadir a la lista</button></form><div id="zona"></div>`;
@@ -716,6 +831,7 @@ function pintar() {
     est.classList.toggle("mal", !!errorSync);
   }
   if (conf.lista && !invitacion) pintarLado();
+  repasarFicha();
   if (!z) return;
   const foco = document.activeElement?.closest?.("#zona [data-a]"), marca = foco && [foco.dataset.a, foco.dataset.id];
   let html;
@@ -724,6 +840,7 @@ function pintar() {
   else if (r === CAMINO) html = pintarCamino();
   else if (r === FUE) html = pintarFue();
   else if (r === HIST) html = pintarHistorial();
+  else if (enCine(r)) html = pintarCine();
   else if (r && datos[r] && !datos[r].borrado) {
     const l = de(r), por = l.filter(d => !estaHecho(d));
     html = (por.length ? `<ul class="lista">${por.map(fila).join("")}</ul>` : `<p class="vacio">${l.length ? "Todo hecho." : "Todavía no hay nada en este apartado."}</p>`) + hechasHTML(l.filter(estaHecho));
@@ -739,6 +856,7 @@ function pintar() {
     z.innerHTML = html; z.dibujado = html;
     // El coche va rodando desde donde estaba
     for (const e of z.querySelectorAll("[data-coche]")) { const a = antes[e.dataset.coche], b = getComputedStyle(e).left; if (a && a !== b && !matchMedia("(prefers-reduced-motion:reduce)").matches) e.animate([{ left: a }, { left: b }], { duration: 1100, easing: "cubic-bezier(.5,0,.3,1)" }); }
+    if (enCine(r) && lugar().resenas) vigilar();
     for (const [k, v, f] of escritos) { const e = [...z.querySelectorAll("[data-borrador]")].find(x => x.dataset.borrador === k); if (e) { e.value = v; if (f) e.focus({ preventScroll: true }); } }
   }
   if (marca) [...z.querySelectorAll("[data-a]")].find(e => e.dataset.a === marca[0] && e.dataset.id === marca[1])?.focus({ preventScroll: true });
@@ -813,16 +931,397 @@ function pintarFue() {
   }
   return html + "</ul>";
 }
+/* ---------- ¿Qué vemos hoy? ----------
+   Cada título es una fila más: apartado = pelis o series, coste = géneros separados por comas, nota = dónde se ve,
+   autor = quién lo propuso y hecho = cuándo se vio. Por dónde van las series y las notas cuelgan en filas aparte */
+const enCine = r => r === CINE || r.startsWith(CINE + "/");
+/* En qué pantalla del apartado se está: portada, tipo, género o Reseñas */
+function lugar(r = ruta()) {
+  const [, t, g] = r.split("/"), tipo = CINES[t] ? t : "";
+  return { tipo, genero: tipo ? GENEROS.find(x => x.id === g) : undefined, resenas: t === RESENAS.id };
+}
+const rutaCine = () => { const { tipo, genero, resenas } = lugar(); return [CINE, resenas ? RESENAS.id : tipo, genero?.id].filter(Boolean).join("/"); };
+const padre = () => { const { tipo, genero, resenas } = lugar(); return genero ? `${CINE}/${tipo}` : tipo || resenas ? CINE : ""; };
+const nombrePadre = () => { const { tipo, genero, resenas } = lugar(); return genero ? CINES[tipo].nombre : tipo || resenas ? "¿Qué vemos hoy?" : "Inicio"; };
+const tituloCine = () => { const { tipo, genero, resenas } = lugar(); return resenas ? RESENAS.nombre : genero?.nombre || CINES[tipo]?.nombre || "¿Qué vemos hoy?"; };
+const generosDe = d => { const g = String(d.coste).split(","), l = GENEROS.filter(x => g.includes(x.id)); return l.length ? l : [GENEROS.at(-1)]; };
+const titulos = tipo => tipo ? de(tipo) : Object.keys(CINES).flatMap(t => de(t));
+const porVer = (tipo, genero) => titulos(tipo).filter(d => !d.hecho && (!genero || generosDe(d).some(g => g.id === genero)));
+const capitulo = d => { const m = /^(\d+)x(\d+)$/.exec(valor("capitulo-" + d.id)); return m && [+m[1], +m[2]]; };
+const porDonde = d => { const c = capitulo(d); return c ? `Vais por la T${c[0]}, capítulo ${c[1]}` : "Sin empezar"; };
+
+/* Las imágenes de los géneros se buscan una vez por sesión: las que ya estén en la carpeta salen solas */
+const imagenGenero = {};
+function buscarGeneros() {
+  for (const { id } of GENEROS) {
+    if (id in imagenGenero) continue;
+    const u = FICHERO(`generos/${id}.webp`), i = new Image(); imagenGenero[id] = "";
+    if (!u) continue;
+    i.onload = () => { imagenGenero[id] = u; pintar(); }; i.src = u;
+  }
+}
+const cuadro = g => `<span class="cuadro" style="--c:${g.color}">${svg(g.trazo)}${imagenGenero[g.id] ? `<img decoding="sync" src="${esc(imagenGenero[g.id])}" alt="">` : ""}</span>`;
+const botonCine = l => `<button class="boton ancho elegid" data-a="cine-azar" ${l.length ? "" : "disabled"}>${svg(I.dado)}Elegid por nosotros</button>`;
+const enlaceA = (ir, clase, dentro) => `<a class="${clase}" href="#/${encodeURIComponent(ir)}">${dentro}</a>`;
+function pintarCine() {
+  const { tipo, genero, resenas } = lugar(), t = CINES[tipo], faltan = n => n ? plural(n, "pendiente", "pendientes") : "Nada pendiente";
+  if (resenas) return pintarResenas();
+  const tocan = tipo ? 0 : porOpinar().length, vistas = tipo ? 0 : vistasCine().length;
+  if (!tipo) return `<img decoding="sync" class="estampa cine" data-foto="pelis" src="${foto("pelis")}" alt="" width="560" height="598">
+    <div class="tipos">${Object.entries(CINES).map(([k, c]) => enlaceA(`${CINE}/${k}`, "tipo", `<span class="cuadro" style="--c:${c.color}">${svg(c.trazo)}</span><b>${c.nombre}</b><span>${faltan(porVer(k).length)}</span>`)).join("")}
+      ${enlaceA(`${CINE}/${RESENAS.id}`, "tipo larga", `<span class="cuadro" style="--c:${RESENAS.color}">${svg(RESENAS.trazo)}</span><div><b>${RESENAS.nombre}</b><span>${vistas ? plural(vistas, "vista", "vistas") : "Ninguna todavía"}${tocan ? `. <strong>Te ${tocan === 1 ? "toca" : "tocan"} ${tocan}</strong>` : ""}</span></div>`)}</div>
+    ${botonCine(porVer())}${porVer().length ? "" : `<p class="suave peq nada">Entrad en Películas o en Series, elegid un género y apuntad la primera.</p>`}`;
+  if (!genero) {
+    return botonCine(porVer(tipo)) + `<div class="catalogo">${GENEROS.map(g => { const n = porVer(tipo, g.id).length; return enlaceA(`${CINE}/${tipo}/${g.id}`, n ? "genero" : "genero vacia", `${cuadro(g)}<b>${esc(g.nombre)}</b><span>${faltan(n)}</span>`); }).join("")}</div>`;
+  }
+  const l = porVer(tipo, genero.id);
+  return `<button class="boton ancho" data-a="cine-nueva">Añadir ${t.una}</button>` + (l.length ? `<ul class="cartelera">${l.map(filaCine).join("")}</ul>${botonCine(l).replace("boton ancho", "boton flojo ancho")}`
+    : `<div class="vacio">${cuadro(genero)}<p>Aún no hay ${t.unas} de ${esc(genero.nombre.toLowerCase())} por ver.</p></div>`);
+}
+/* La ficha de TMDB cuelga en su propia fila: titulo = datos en JSON, nota = sinopsis y coste = dirección de la portada */
+function ficha(d) {
+  const x = datos["ficha-" + d?.id]; if (!x || x.borrado) return null;
+  try { return { ...JSON.parse(x.titulo), sinopsis: x.nota, portada: x.coste }; } catch { return null; }
+}
+function ponerFicha(id, f) {
+  const k = "ficha-" + id;
+  if (!f) { if (datos[k] && !datos[k].borrado) cambiar(datos[k], { borrado: "1" }); return; }
+  const { sinopsis, portada, ...resto } = f;
+  cambiar(datos[k] || { id: k, apartado: "fichas", autor: conf.nombre || "", creado: new Date().toISOString() }, { titulo: JSON.stringify(resto), nota: String(sinopsis || "").slice(0, 3000), coste: portada || "", borrado: "" });
+}
+const cuanto = f => f?.duracion ? [f.duracion >= 60 && `${Math.floor(f.duracion / 60)} h`, f.duracion % 60 && `${f.duracion % 60} min`].filter(Boolean).join(" ") : f?.temporadas ? plural(f.temporadas, "temporada", "temporadas") + (f.capitulos ? `, ${plural(f.capitulos, "capítulo", "capítulos")}` : "") : "";
+/* Portada; sin ella (o sin conexión) queda el dibujo del género */
+const cartel = (f, g) => `<span class="cartel" style="--c:${g.color}">${svg(g.trazo)}${/^https:\/\/image\.tmdb\.org\//.test(f?.portada) ? `<img class="tmdb" loading="lazy" src="${esc(f.portada)}" alt="">` : ""}</span>`;
+addEventListener("error", e => { if (e.target.matches?.(".tmdb")) e.target.remove(); }, true);
+function filaCine(d) {
+  const f = ficha(d), c = capitulo(d);
+  return `<li><button data-a="cine-ficha" data-id="${esc(d.id)}">${cartel(f, generosDe(d)[0])}<b>${esc(d.titulo)}</b><span>${d.apartado === "series" ? (c ? `T${c[0]}, cap. ${c[1]}` : "Sin empezar") : esc(f?.anio || "")}</span></button></li>`;
+}
+function dialogoFicha(d) {
+  const f = ficha(d), serie = d.apartado === "series", gs = generosDe(d), alquiler = (f?.alquiler || []).filter(x => !String(d.nota).includes(x)), id = esc(d.id), hayNotas = d.hecho || votos(d).length;
+  const local = x => { const t = new Date(x); return new Date(t - t.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }, nota = hayNotas ? pintarNota(d) : "";
+  abrir(`<div class="ficha" data-id="${id}"><div class="ficha-t">${cartel(f, gs[0])}<div><h2>${esc(d.titulo)}</h2><p>${esc([f?.anio, cuanto(f)].filter(Boolean).join(", "))}</p><p class="suave peq">${gs.map(g => g.nombre).join(", ")}</p></div></div>
+    <div class="pila">${serie && !d.hecho ? `<div class="van"><b>${porDonde(d)}</b><button class="boton flojo" data-a="cine-mas" data-id="${id}" aria-label="Sumar un capítulo">+1 capítulo</button></div>` : ""}
+    ${d.hecho ? `<label class="visto"><span>${serie ? "La terminasteis el" : "La visteis el"}</span><input class="campo" type="date" data-visto="${id}" max="${hoy()}" value="${local(d.hecho)}"></label>` : `<button class="boton" data-a="cine-vista" data-id="${id}">${serie ? "¡La hemos terminado!" : "Ya la hemos visto"}</button>`}
+    ${hayNotas ? nota + pintarResena(d) : ""}
+    ${f?.sinopsis ? `<p class="texto">${esc(f.sinopsis)}</p>` : ""}
+    <p><b>Dónde se ve:</b> ${esc(d.nota) || "sin apuntar"}${alquiler.length ? `<br><b>En alquiler o compra:</b> ${esc(alquiler.join(", "))}` : ""}</p>
+    ${d.autor ? `<p class="suave peq">La propuso ${esc(d.autor)}</p>` : ""}
+    <div class="fila">${d.hecho ? `<button class="boton flojo" data-a="cine-pendiente" data-id="${id}">Volver a verla</button>` : ""}<button class="boton flojo" data-a="cine-editar" data-id="${id}">Editar</button><button class="boton flojo" data-a="cerrar">Cerrar</button></div>
+    ${d.hecho ? `<button class="boton mal" data-a="borrar" data-id="${id}">Borrar</button>` : ""}
+    ${f ? `<p class="suave peq fuente">Datos de TMDB. Dónde se ve, de JustWatch.</p>` : ""}</div></div>`);
+  $(".ficha", dlg).dataset.firma = firma(d);
+  dlg.scrollTop = 0;
+  if ($(".destapando", dlg)) { sonar("hecho"); $(".destapando", dlg).scrollIntoView({ block: "nearest" }); }
+  if (f && Date.now() - Date.parse(f.traida) > 30 * 864e5) refrescarFicha(d);
+}
+/* Si el otro vota o escribe mientras la ficha está abierta, se actualiza sola */
+const firma = d => JSON.stringify([d.actualizado, valor("capitulo-" + d.id), votos(d).map(v => v.actualizado), datos["resena-" + d.id]?.actualizado, !!choques[d.id]]);
+function repasarFicha() {
+  const e = dlg.open && $(".ficha", dlg), d = e && datos[e.dataset.id];
+  if (!d || d.borrado || e.dataset.firma === firma(d)) return;
+  const y = dlg.scrollTop; dialogoFicha(d); if (!$(".destapando", dlg)) dlg.scrollTop = y;
+}
+
+/* ---------- Buscar en TMDB, siempre a través del script de Google, que es quien tiene la clave ---------- */
+const MOTIVOS = {
+  sin: "Para buscar hace falta conectar la hoja en Ajustes. Mientras, apúntala a mano.",
+  viejo: "Para buscar hay que actualizar el script de Google. Mientras, apúntala a mano.",
+  "tmdb-clave": "TMDB no acepta la clave: revisa TMDB_KEY en el script. Mientras, apúntala a mano.",
+  red: "Ahora no puedo buscar. Apúntala a mano y ya está."
+};
+async function preguntar(que) {
+  if (!conf.url) throw "sin";
+  const corte = new AbortController(), t = setTimeout(() => corte.abort(), 15000);
+  let j;
+  try { j = JSON.parse(await (await fetch(conf.url, { method: "POST", body: JSON.stringify({ clave: conf.clave, ...que }), signal: corte.signal })).text()); }
+  catch { throw "red"; } finally { clearTimeout(t); }
+  if (!j.ok) throw MOTIVOS[j.error] ? j.error : "red";
+  if (!("tmdb" in j)) throw "viejo"; // el script de antes no sabe buscar
+  return j.tmdb;
+}
+function generosTmdb(f) {
+  const ids = f.generos || [], anime = ids.includes(16) && f.idioma === "ja";
+  let l = GENEROS.filter(g => g.id === "anime" ? anime : !(anime && g.id === "animacion") && g.tmdb?.some(x => ids.includes(x)));
+  if (l.length > 1) l = l.filter(g => g.id !== "otros");
+  return l;
+}
+/* Lo que se está rellenando en el formulario: f = ficha elegida, id = título ya guardado */
+let borrador = null, hallazgos = [], tBusca, turno = 0;
+const buscados = new Map();
+document.addEventListener("input", e => {
+  if (e.target.name !== "titulo" || e.target.form?.dataset.form !== "titulo") return;
+  mirarRepetida(); if (borrador?.f) return;
+  clearTimeout(tBusca); turno++;
+  const texto = e.target.value.trim(), zona = $("#hallazgos");
+  if (texto.length < 2) { zona.innerHTML = ""; return; }
+  tBusca = setTimeout(() => buscarTitulo(texto), 500);
+});
+async function buscarTitulo(texto) {
+  const mio = ++turno, este = borrador, k = este.tipo + texto.toLowerCase(), pon = h => { if (mio === turno && este === borrador && dlg.open && !este.f) $("#hallazgos").innerHTML = h; };
+  pon(`<p class="suave peq">Buscando…</p>`);
+  try {
+    const l = buscados.get(k) || await preguntar({ buscar: { tipo: este.tipo, texto } });
+    buscados.set(k, l); if (mio !== turno) return;
+    hallazgos = l;
+    pon(l.length ? `<ul>${l.map((x, i) => `<li><button type="button" data-a="cine-elegir" data-id="${i}">${cartel({ portada: x.portada.replace("/w342/", "/w92/") }, generosTmdb(x)[0] || GENEROS.at(-1))}<span><b>${esc(x.titulo)}</b><small>${esc(x.anio)}</small></span></button></li>`).join("")}</ul><p class="suave peq">¿No está? Sigue abajo y apúntala a mano.</p>` : `<p class="suave peq">No la encuentro. Apúntala a mano.</p>`);
+  } catch (x) { pon(`<p class="suave peq">${MOTIVOS[x] || MOTIVOS.red}</p>`); }
+}
+const conDetalle = (f, x) => ({ tmdb: x.id, titulo: x.titulo || f.titulo, anio: x.anio, portada: x.portada, sinopsis: x.sinopsis, generos: x.generos, idioma: x.idioma, duracion: x.duracion, temporadas: x.temporadas, capitulos: x.capitulos, donde: x.donde, alquiler: x.alquiler, traida: new Date().toISOString() });
+function pintarElegida() {
+  const f = borrador?.f, z = $("#elegida"); if (!z) return;
+  z.innerHTML = f ? `<div class="ficha-t">${cartel(f, generosTmdb(f)[0] || GENEROS.at(-1))}<div><b>${esc(f.titulo)}</b><p class="peq">${esc([f.anio, borrador.trayendo ? "trayendo el resto…" : cuanto(f)].filter(Boolean).join(", "))}</p>${f.sinopsis ? `<p class="suave peq resumen">${esc(f.sinopsis)}</p>` : ""}<button class="enlace peq" type="button" data-a="cine-soltar">No es esta</button></div></div>` : "";
+}
+async function elegirHallazgo(x) {
+  const este = borrador, form = $("[data-form=titulo]", dlg); if (!x || !este || !form) return;
+  clearTimeout(tBusca); turno++;
+  este.f = conDetalle(x, { ...x, donde: [], alquiler: [] }); este.trayendo = true;
+  form.titulo.value = x.titulo; form.titulo.blur(); $("#hallazgos").innerHTML = "";
+  // En las series, lo que TMDB no sabe decir (Terror, Romance) se respeta si ya estaba marcado
+  const suyos = generosTmdb(x);
+  for (const c of form.querySelectorAll("[name=genero]")) { const g = GENEROS.find(y => y.id === c.value); c.checked = suyos.includes(g) || (c.checked && (!suyos.length || (este.tipo === "series" && !!g.soloPelis))); }
+  pintarElegida(); mirarRepetida(); dlg.scrollTop = 0;
+  let f = null;
+  try { f = conDetalle(x, await preguntar({ ficha: { tipo: este.tipo, id: x.id } })); } catch { /* se queda con lo de la búsqueda */ }
+  este.trayendo = false;
+  if (este.f?.tmdb !== x.id) return; // ha cambiado de idea
+  if (f) este.f = f;
+  if (este.id) { // se guardó antes de que llegara el resto
+    const d = datos[este.id];
+    if (f && d && !d.borrado) lote(() => { ponerFicha(d.id, f); if (!d.nota && f.donde.length) cambiar(d, { nota: f.donde.join(", ") }); });
+  } else if (este === borrador && form.isConnected) { if (f && !form.donde.value) form.donde.value = f.donde.join(", "); pintarElegida(); }
+}
+/* Dónde se ve cambia a menudo: al abrir una ficha de más de un mes se vuelve a pedir. Y TMDB no deja guardar sus datos más de seis meses */
+const refrescando = new Set();
+async function refrescarFicha(d) {
+  const f = ficha(d); if (!f?.tmdb || refrescando.has(d.id)) return;
+  refrescando.add(d.id);
+  try {
+    const n = conDetalle(f, await preguntar({ ficha: { tipo: d.apartado, id: f.tmdb } })), a = datos[d.id];
+    if (a && !a.borrado) lote(() => { ponerFicha(d.id, n); if (a.nota === (f.donde || []).join(", ")) cambiar(a, { nota: n.donde.join(", ") }); });
+  } catch { refrescando.delete(d.id); }
+}
+async function refrescarViejas() { for (const d of titulos().filter(d => Date.now() - Date.parse(ficha(d)?.traida) > 150 * 864e5).slice(0, 5)) await refrescarFicha(d); }
+setTimeout(refrescarViejas, 20000);
+
+/* ---------- Las notas y la reseña ----------
+   Una fila por persona, que solo cambia ella: titulo = sus votaciones en orden ("2 3.5"), nota = sus frases al negociar (una por línea),
+   hecho = su momento favorito y coste = en qué votación dijo "Lo dejamos así". De las dos filas sale en qué punto está la nota.
+   La reseña es una sola fila de los dos: titulo = el texto, autor = quién la cambió por última vez */
+const persona = n => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, "-");
+const idVoto = (d, n = conf.nombre) => `voto-${d.id}-${persona(n)}`;
+const votos = d => de("votos:" + d.id);
+let genteDe, genteLista;
+function gente() {
+  de(""); if (genteDe === grupos && genteLista[0] === conf.nombre) return genteLista; // agrupa y, si nada ha cambiado, no lo repite
+  const m = new Map([[persona(conf.nombre), conf.nombre]]);
+  for (const d of Object.values(datos)) if (d.autor && !m.has(persona(d.autor))) m.set(persona(d.autor), d.autor);
+  genteDe = grupos; return genteLista = [...m.values()];
+}
+const elOtro = () => { const l = gente().filter(n => persona(n) !== persona(conf.nombre)); return l.length === 1 ? l[0] : ""; };
+const num = n => String(Math.round(n * 100) / 100).replace(".", ",");
+const estrellas = (n, clase = "") => `<span class="tira ${clase}" role="img" aria-label="${num(n)} de 5"><span>${svg(I.estrella).repeat(5)}</span><span class="oro" style="clip-path:inset(0 ${100 - n * 20}% 0 0)">${svg(I.estrella).repeat(5)}</span></span>`;
+const aMedias = n => Math.round(n * 2) / 2;
+/* Cómo va la nota de un título */
+function estado(d) {
+  const l = votos(d).map(v => ({ quien: v.autor, notas: String(v.titulo).split(" ").map(Number).filter(Boolean), frases: v.nota ? v.nota.split("\n") : [], momento: v.hecho, cerrada: +v.coste || 0 }));
+  const vacio = quien => ({ quien, notas: [], frases: [], momento: "", cerrada: 0 }), yo = l.find(v => persona(v.quien) === persona(conf.nombre)) || vacio(conf.nombre), otro = l.find(v => v !== yo) || vacio(elOtro());
+  const r = Math.min(yo.notas.length, otro.notas.length), e = { yo, otro, r, media: 0, dif: 0, fase: "votar", paso: 0 };
+  if (!r) return { ...e, meToca: !yo.notas.length };
+  const a = yo.notas[r - 1], b = otro.notas[r - 1];
+  e.media = (a + b) / 2; e.dif = Math.abs(a - b); e.paso = r * 2;
+  if (!e.dif || yo.cerrada === r || otro.cerrada === r) return { ...e, fase: "fin", meToca: false };
+  const fy = yo.frases.length >= r, fo = otro.frases.length >= r;
+  if (!fy && !fo) return { ...e, fase: "hablar", meToca: false };
+  if (!fy || !fo) return { ...e, fase: "frases", meToca: !fy };
+  return { ...e, fase: "otra", paso: e.paso + 1, meToca: yo.notas.length === r };
+}
+const veredicto = dif => !dif ? "¡Almas gemelas!" : dif <= 1 ? "Casi de acuerdo" : dif < 2.5 ? "Aquí hay opiniones" : "Hay que hablarlo…";
+const su = e => esc(e.otro.quien || "tu pareja");
+/* Hasta qué paso se ha destapado ya en este móvil, para animarlo solo la primera vez */
+let destapadas = leer("destapadas", {});
+const porDestapar = (d, e = estado(d)) => e.paso > (destapadas[d.id] || 0) && votos(d).some(v => Date.now() - Date.parse(v.actualizado) < 30 * 864e5); // en un móvil nuevo, lo antiguo ya sale destapado
+function pintarNota(d) {
+  const e = estado(d), id = esc(d.id), nuevo = porDestapar(d, e), notaNueva = nuevo && !(e.fase === "otra" && destapadas[d.id] === e.paso - 1), b = (a, t, c = "boton") => `<button class="${c}" data-a="${a}" data-id="${id}">${t}</button>`;
+  if (nuevo) { destapadas[d.id] = e.paso; guardar("destapadas", destapadas); }
+  const juntos = b("cine-juntos", "Estamos juntos: que vote en este móvil", "enlace"), asi = b("cine-asi", "Lo dejamos así", "boton flojo");
+  let h = "";
+  if (!e.r) {
+    h = e.meToca ? `<h3>${e.otro.notas.length ? `${su(e)} ya ha votado` : "¿Qué os ha parecido?"}</h3><p class="suave peq">${e.otro.notas.length ? "Su nota se destapa cuando pongas la tuya." : "Votáis en secreto. Se destapan a la vez, cuando estén las dos."}</p>${b("cine-votar", "Poner mi nota")}`
+      : `<h3>Falta que opine ${su(e)}</h3><p class="suave peq">Tu nota, que solo ves tú:</p><p class="exacta">${estrellas(e.yo.notas[0], "chicas")} ${num(e.yo.notas[0])}</p>${juntos}${b("cine-votar", "Cambiar mi nota", "enlace")}`;
+    return `<section class="nota">${h}</section>`;
+  }
+  const una = v => `<div class="de"><b>${esc(v.quien)}</b>${estrellas(v.notas[e.r - 1], "chicas")}<span>${num(v.notas[e.r - 1])}</span></div>`;
+  h = `<div class="oficial"><p>Nuestra nota</p>${estrellas(aMedias(e.media))}<strong>${num(e.media)}</strong><p class="veredicto">${veredicto(e.dif)}</p></div><div class="las-dos">${una(e.yo)}${una(e.otro)}</div>`;
+  const frases = k => [e.yo, e.otro].filter(v => v.frases[k]).map(v => `<p class="frase"><b>${esc(v.quien)}:</b> ${esc(v.frases[k])}</p>`).join("");
+  let g = "";
+  if (e.fase === "hablar") g = e.dif <= 1 ? asi + b("cine-frase", "Negociar", "enlace") : b("cine-frase", "Negociar") + asi;
+  if (e.fase === "frases") g = (e.meToca ? `<p><b>${su(e)} quiere negociar.</b> A ver, defiéndete.</p>${b("cine-frase", "Escribir mi frase")}` : `<p><b>Falta que se defienda ${su(e)}.</b> Las dos frases se destapan a la vez.</p>${juntos}`) + asi;
+  if (e.fase === "otra") g = `<div class="frases ${nuevo ? "destapando" : ""}"><h3>A ver, defiéndete</h3>${frases(e.r - 1)}</div>${e.meToca ? `<p>Leídas las dos, toca votar otra vez, en secreto. Puedes mantener tu nota.</p>${b("cine-votar", "Votar otra vez")}` : `<p><b>Falta que vote ${su(e)} otra vez.</b></p>${juntos}`}${asi}`;
+  const antes = e.r - (e.fase === "otra" || e.fase === "frases" ? 1 : 0); let hist = "";
+  if (e.r > 1) hist = `<p>Empezamos en ${num(e.yo.notas[0])} y ${num(e.otro.notas[0])}. ${e.fase === "fin" ? "Acabamos" : "Vamos por"} en ${num(e.media)}.</p>`.replace("Vamos por en", "Vamos por");
+  for (let k = 0; k < antes; k++) hist += frases(k);
+  const momentos = [e.yo, e.otro].filter(v => v.momento).map(v => `<p class="frase"><b>${esc(v.quien)}:</b> ${esc(v.momento)}</p>`).join("");
+  return `<section class="nota ${notaNueva ? "destapando" : ""}">${h}${g}${hist ? `<div class="frases">${hist}</div>` : ""}<div class="frases"><h3>Momentos favoritos</h3>${momentos}${b("cine-momento", e.yo.momento ? "Cambiar el mío" : "Contar el mío", "enlace")}</div></section>`;
+}
+/* Cambia la fila de una persona */
+function apuntarVoto(d, quien, cambios) {
+  const id = idVoto(d, quien), v = datos[id];
+  return cambiar(v || { id, apartado: "votos:" + d.id, titulo: "", creado: new Date().toISOString() }, { autor: quien, borrado: "", ...(v?.borrado ? { titulo: "", nota: "", hecho: "", coste: "" } : {}), ...cambios });
+}
+const nombreEn = quien => persona(quien) === persona(conf.nombre) ? "" : quien;
+function votar5(v) {
+  return `<div class="votar" data-valor="${v || ""}"><div class="tira"><span>${svg(I.estrella).repeat(5)}</span><span class="oro" style="clip-path:inset(0 ${100 - (v || 0) * 20}% 0 0)">${svg(I.estrella).repeat(5)}</span></div><input type="range" min="0.5" max="5" step="0.5" value="${v || 2.5}" aria-label="Nota, de media a cinco estrellas" aria-valuetext="${v ? num(v) + " de 5" : "sin puntuar"}"><output>${v ? num(v) : "Toca las estrellas"}</output></div>`;
+}
+function ponerEstrellas(c, v) {
+  if (+c.dataset.valor === v) return;
+  c.dataset.valor = v; $(".oro", c).style.clipPath = `inset(0 ${100 - v * 20}% 0 0)`; $("output", c).textContent = num(v);
+  const i = $("input", c); i.value = v; i.setAttribute("aria-valuetext", num(v) + " de 5"); $("#fallo-voto")?.remove();
+}
+{ // Media estrella a la izquierda y entera a la derecha; también vale arrastrar
+  const mide = (e, c) => { const b = $(".tira", c).getBoundingClientRect(); ponerEstrellas(c, Math.min(5, Math.max(.5, Math.ceil((e.clientX - b.left) / b.width * 10) / 2))); };
+  let c = null;
+  document.addEventListener("pointerdown", e => { const t = e.target.closest(".votar .tira"); if (t) { c = t.parentNode; mide(e, c); } });
+  document.addEventListener("pointermove", e => { if (c) mide(e, c); });
+  for (const x of ["pointerup", "pointercancel"]) document.addEventListener(x, () => { c = null; });
+  document.addEventListener("input", e => { const v = e.target.closest(".votar"); if (v) ponerEstrellas(v, +e.target.value); });
+}
+const avisarEn = t => { let p = $("#fallo-voto"); if (!p) { p = document.createElement("p"); p.id = "fallo-voto"; p.className = "estado mal"; p.style.margin = "0"; p.setAttribute("role", "alert"); ($(".votar", dlg) || $("[name=frase]", dlg).parentNode).after(p); } p.textContent = t; };
+/* Votar: la primera vez y cada vez que se negocia */
+function dialogoVoto(d, quien = conf.nombre, recien = false) {
+  const e = estado(d), v = persona(quien) === persona(conf.nombre) ? e.yo : e.otro, otra = e.r > 0, re = datos["resena-" + d.id], serie = d.apartado === "series";
+  abrir(`<h2>${nombreEn(quien) ? `${esc(quien)}, te toca` : otra ? "Votar otra vez" : recien ? (serie ? "¡Terminada!" : "¡Vista!") : "Tu nota"}</h2><form class="pila" data-form="voto" data-id="${esc(d.id)}" data-quien="${esc(quien)}" data-base="${esc(re?.actualizado)}">
+    <p>${otra ? `${esc(d.titulo)}. Tu nota era ${num(v.notas[e.r - 1])}. Puedes mantenerla o cambiarla.` : `¿Qué nota le pones a ${esc(d.titulo)}? Es secreta hasta que votéis los dos.`}</p>
+    ${votar5(otra ? v.notas[e.r - 1] : v.notas[0])}
+    ${otra ? "" : `<label><span>Tu momento favorito (opcional)</span><input class="campo" name="momento" maxlength="300" autocomplete="off" value="${esc(v.momento)}"></label>
+    <label><span>Nuestra reseña, de los dos (opcional)</span><textarea class="campo" name="resena" rows="3" maxlength="4000">${esc(re?.titulo)}</textarea></label>`}
+    <button class="boton">Guardar</button><button class="boton flojo" type="button" data-a="cerrar">Luego</button></form>`);
+}
+function dialogoFrase(d, quien = conf.nombre) {
+  abrir(`<h2>A ver, defiéndete</h2><form class="pila" data-form="frase" data-id="${esc(d.id)}" data-quien="${esc(quien)}">
+    <label><span>${nombreEn(quien) ? `${esc(quien)}, ¿por` : "¿Por"} qué le pusiste esa nota?</span><input class="campo" name="frase" maxlength="300" autocomplete="off" placeholder="En una frase"></label>
+    <p class="suave peq">No se ve hasta que estén las dos frases.</p><button class="boton">Guardar</button><button class="boton flojo" type="button" data-a="cerrar">Cancelar</button></form>`);
+}
+/* Con un solo móvil: uno termina, se tapa la pantalla y se lo pasa al otro */
+function pasarMovil(d) {
+  const e = estado(d), n = e.otro.quien || elOtro();
+  abrir(`<div class="pasar"><img decoding="sync" data-foto="inicio-sorpresa" src="${foto("inicio-sorpresa")}" alt="" width="560" height="384"><h2>${n ? `Pásale el móvil a ${esc(n)}` : "Pásale el móvil a tu pareja"}</h2><p>Lo tuyo está guardado y tapado.</p>
+    <form class="pila" data-form="turno" data-id="${esc(d.id)}">${n ? "" : `<label><span>¿Qué nombre usa en Mochi?</span><input class="campo" name="quien" required maxlength="30" autocomplete="off"></label>`}<button class="boton">${n ? `Soy ${esc(n)}, ya lo tengo` : "Ya lo tengo"}</button><button class="boton flojo" type="button" data-a="cerrar">Mejor luego</button></form></div>`);
+}
+/* Después de votar o de escribir la frase: si ya están las dos, se destapa; si no, se espera al otro */
+function seguir(d, quien) {
+  const e = estado(d);
+  if (porDestapar(d, e)) return dialogoFicha(d);
+  if (nombreEn(quien)) return dialogoFicha(d);
+  const que = e.fase === "frases" ? "que se defienda" : e.fase === "otra" ? "que vote otra vez" : "que opine";
+  abrir(`<div class="pasar"><img decoding="sync" data-foto="inicio" src="${foto("inicio")}" alt="" width="560" height="384"><h2>Falta ${que} ${su(e)}</h2><p>Lo tuyo está guardado y no se ve hasta entonces.</p><div class="pila"><button class="boton" data-a="cine-juntos" data-id="${esc(d.id)}">Estamos juntos: pasar el móvil</button><button class="boton flojo" data-a="cerrar">Listo</button></div></div>`);
+}
+/* La reseña de los dos. «coste» lleva la versión de la que se partía: si el otro la ha cambiado entretanto, se guardan las dos y se elige */
+let choques = leer("choques", {});
+function apuntarChoque(e) { const id = e.id.slice("resena-".length); choques[id] = { texto: e.titulo }; guardar("choques", choques); setTimeout(() => { if (!dlg.open && datos[id]) dialogoChoque(datos[id]); }, 0); }
+function guardarResena(d, texto, base, quien = conf.nombre) {
+  const id = "resena-" + d.id, a = datos[id];
+  if ((a?.titulo || "") === texto) return true;
+  if (a && a.actualizado !== base && persona(a.autor) !== persona(quien)) { apuntarChoque({ id, titulo: texto }); return false; }
+  cambiar(a || { id, apartado: "resenas", creado: new Date().toISOString() }, { titulo: texto, autor: quien, borrado: "", coste: pendientes[id] ? pendientes[id].coste : a?.actualizado || "" });
+  return true;
+}
+function pintarResena(d) {
+  const a = datos["resena-" + d.id], hay = a && !a.borrado && a.titulo, id = esc(d.id);
+  return `<section class="resena"><h3>Nuestra reseña</h3>${choques[d.id] ? `<p><b>La habéis cambiado los dos a la vez.</b> No se ha perdido nada: elegid con cuál os quedáis.</p><button class="boton" data-a="cine-choque" data-id="${id}">Ver las dos</button>` : `${hay ? `<p class="texto">${esc(a.titulo)}</p>` : `<p class="suave">Todavía no la habéis escrito.</p>`}${a?.autor ? `<p class="suave peq">Último cambio: ${esc(a.autor)}, ${fecha(a.actualizado)}</p>` : ""}<button class="enlace" data-a="cine-resena" data-id="${id}">${hay ? "Editarla" : "Escribirla"}</button>`}</section>`;
+}
+function dialogoResena(d, texto) {
+  const a = datos["resena-" + d.id];
+  abrir(`<h2>Nuestra reseña</h2><form class="pila" data-form="resena" data-id="${esc(d.id)}" data-base="${esc(a?.actualizado)}"><label><span>${esc(d.titulo)}</span><textarea class="campo" name="resena" rows="7" maxlength="4000">${esc(texto ?? a?.titulo)}</textarea></label><button class="boton">Guardar</button><button class="boton flojo" type="button" data-a="cerrar">Cancelar</button></form>`);
+}
+function dialogoChoque(d) {
+  const a = datos["resena-" + d.id], c = choques[d.id], b = (que, t, x = "boton flojo") => `<button class="${x}" data-a="cine-elige" data-id="${esc(d.id)}" data-que="${que}">${t}</button>`; if (!c) return;
+  abrir(`<h2>Habéis escrito a la vez</h2><div class="pila"><p>Los dos habéis cambiado la reseña de ${esc(d.titulo)}. ¿Con cuál os quedáis?</p><div class="version"><b>La de ${esc(a?.autor || "tu pareja")}</b><p class="texto">${esc(a?.titulo)}</p></div><div class="version"><b>La tuya</b><p class="texto">${esc(c.texto)}</p></div>${b("juntar", "Juntar las dos y editar", "boton")}<div class="fila">${b("suya", "La suya")}${b("mia", "La mía")}</div></div>`);
+}
+
+/* ---------- Reseñas ---------- */
+const visor = { texto: "", tipo: "", genero: "", orden: "fecha" };
+let cuantas = 30, vigia = null;
+const vistasCine = () => titulos().filter(d => d.hecho);
+const porOpinar = () => vistasCine().filter(d => estado(d).meToca);
+const llano = t => persona(t).replace(/-/g, " ");
+function controlesResenas() {
+  const op = (k, t, v) => `<option value="${k}" ${v === k ? "selected" : ""}>${t}</option>`;
+  return `<p class="hola llevamos" id="llevamos"></p><div class="filtros" role="search"><input class="campo" type="search" data-visor="texto" placeholder="Buscar" aria-label="Buscar en Reseñas" autocomplete="off" value="${esc(visor.texto)}">
+    <select class="campo" data-visor="tipo" aria-label="Película o serie">${op("", "Pelis y series", visor.tipo)}${Object.entries(CINES).map(([k, c]) => op(k, c.nombre, visor.tipo)).join("")}</select>
+    <select class="campo" data-visor="genero" aria-label="Género">${op("", "Todos los géneros", visor.genero)}${GENEROS.map(g => op(g.id, g.nombre, visor.genero)).join("")}</select>
+    <select class="campo" data-visor="orden" aria-label="Ordenar">${op("fecha", "Más recientes", visor.orden)}${op("nota", "Mejor nota", visor.orden)}</select></div>`;
+}
+for (const x of ["input", "change"]) document.addEventListener(x, e => { const k = e.target.dataset?.visor; if (!k || visor[k] === e.target.value) return; visor[k] = e.target.value; cuantas = 30; pintar(); });
+document.addEventListener("change", e => { const d = datos[e.target.dataset?.visto]; if (d && e.target.value) cambiar(d, { hecho: new Date(e.target.value + "T12:00").toISOString() }); });
+function listaResenas() {
+  const t = llano(visor.texto), l = vistasCine().filter(d => (!visor.tipo || d.apartado === visor.tipo) && (!visor.genero || generosDe(d).some(g => g.id === visor.genero)) && (!t || llano(d.titulo).includes(t))).map(d => ({ d, e: estado(d) }));
+  const fecha = (a, b) => b.d.hecho.localeCompare(a.d.hecho);
+  l.sort(visor.orden === "nota" ? (a, b) => b.e.media - a.e.media || fecha(a, b) : fecha);
+  return { tocan: l.filter(x => x.e.meToca), resto: l.filter(x => !x.e.meToca) };
+}
+function fichaVista({ d, e }) {
+  const txt = e.r ? (porDestapar(d, e) ? `<em>¡Nota lista!</em>` : `<span class="media">${svg(I.estrella)}${num(e.media)}</span>`) : e.meToca ? `<em>Pon tu nota</em>` : `Falta que opine ${su(e)}`;
+  return `<li><button data-a="cine-ficha" data-id="${esc(d.id)}">${cartel(ficha(d), generosDe(d)[0])}<b>${esc(d.titulo)}</b><span>${e.r && e.meToca ? `<em>${e.fase === "frases" ? "Defiéndete" : "Vota otra vez"}</em>` : txt}</span></button></li>`;
+}
+function pintarResenas() {
+  const { tocan, resto } = listaResenas(), filtra = visor.texto || visor.tipo || visor.genero, anio = String(new Date().getFullYear()), total = vistasCine(), estas = total.filter(d => new Date(d.hecho).getFullYear() === +anio), n = k => estas.filter(d => d.apartado === k).length, p = $("#llevamos");
+  if (p) p.textContent = estas.length ? `En ${anio} lleváis ${[n("pelis") && plural(n("pelis"), "película", "películas"), n("series") && plural(n("series"), "serie", "series")].filter(Boolean).join(" y ")}` : `En ${anio}, todavía ninguna`;
+  if (!total.length) return `<div class="vacio">${cuadro(RESENAS)}<p>Aquí irán las pelis que veáis y las series que terminéis, con vuestra nota.</p></div>`;
+  if (!tocan.length && !resto.length) return `<p class="vacio">${filtra ? "No hay ninguna así." : ""}</p>`;
+  const toca = tocan.slice(0, 30);
+  return `${toca.length ? `<h2>Te toca opinar${tocan.length > toca.length ? ` (${tocan.length})` : ""}</h2><ul class="cartelera">${toca.map(fichaVista).join("")}</ul>` : ""}${toca.length && resto.length ? `<h2>Las que hemos visto</h2>` : ""}<ul class="cartelera" id="vistas">${resto.slice(0, cuantas).map(fichaVista).join("")}</ul>${resto.length > cuantas ? `<div id="mas" aria-hidden="true"></div>` : ""}`;
+}
+/* De 30 en 30: al acercarse al final se añaden las siguientes, sin volver a dibujar las de arriba */
+function vigilar() {
+  const m = $("#mas"); vigia?.disconnect(); vigia = null; if (!m) return;
+  vigia = new IntersectionObserver(es => {
+    if (!es.some(x => x.isIntersecting)) return;
+    const { resto } = listaResenas(), z = $("#zona");
+    $("#vistas").insertAdjacentHTML("beforeend", resto.slice(cuantas, cuantas + 30).map(fichaVista).join("")); cuantas += 30;
+    if (resto.length <= cuantas) m.remove();
+    z.dibujado = pintarResenas(); vigilar();
+  }, { rootMargin: "600px" });
+  vigia.observe(m);
+}
+/* ¿Ya está apuntada? Por el número de TMDB o, si va a mano, por el título */
+const fechaLarga = f => { const d = new Date(f); return d.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric" }); };
+function mirarRepetida() {
+  const z = $("#repetida"), form = z?.closest("form"); if (!z || form.dataset.id) return;
+  const t = llano(form.titulo.value), k = borrador?.f?.tmdb, d = t && de(borrador.tipo).find(x => k && ficha(x)?.tmdb ? ficha(x).tmdb === k : llano(x.titulo) === t);
+  z.innerHTML = d ? `<p><b>${d.hecho ? `Esta ya la ${d.apartado === "series" ? "terminasteis" : "visteis"} el ${fechaLarga(d.hecho)}.` : "Esta ya la tenéis en pendientes."}</b></p>${d.hecho ? `<button class="enlace" type="button" data-a="cine-pendiente" data-id="${esc(d.id)}">Volver a verla</button>` : ""}` : "";
+}
+function dialogoTitulo(d) {
+  const l = lugar(), tipo = d?.apartado || l.tipo, t = CINES[tipo], suyos = d ? generosDe(d) : l.genero ? [l.genero] : [], c = d && capitulo(d), g = gente(), quien = persona(d ? d.autor : conf.nombre);
+  if (!t) return;
+  borrador = { tipo, f: d ? ficha(d) : null, id: "" }; clearTimeout(tBusca); turno++;
+  const sitios = [...new Set(titulos().map(x => x.nota).filter(Boolean))];
+  abrir(`<h2>${d ? `Editar ${t.una}` : `Añadir ${t.una}`}</h2><form class="pila" data-form="titulo" data-id="${esc(d?.id)}"><div id="elegida" role="status"></div>
+    <div><label><span>Título</span><input class="campo" name="titulo" required maxlength="200" autocomplete="off" placeholder="Escribe y la busco" value="${esc(d?.titulo)}"></label><div id="repetida" role="status"></div><div id="hallazgos" role="status"></div></div>
+    <fieldset class="fichas"><legend class="rotulo">Géneros</legend>${GENEROS.map(x => `<label style="--c:${x.color}"><input type="checkbox" name="genero" value="${x.id}" ${suyos.includes(x) ? "checked" : ""}><b>${esc(x.nombre)}</b></label>`).join("")}${tipo === "series" ? `<p class="suave peq">TMDB no dice si una serie es de ${GENEROS.filter(x => x.soloPelis).map(x => x.nombre).join(" o de ")}. Si lo es, márcalo tú.</p>` : ""}</fieldset>
+    ${tipo === "series" ? `<div class="fila mitades"><label><span>Temporada</span><input class="campo" name="temporada" type="number" inputmode="numeric" min="1" max="99" value="${c ? c[0] : 1}"></label><label><span>Capítulo</span><input class="campo" name="capitulo" type="number" inputmode="numeric" min="0" max="9999" value="${c ? c[1] : 0}"></label></div>` : ""}
+    <label><span>¿Dónde se ve? (opcional)</span><input class="campo" name="donde" maxlength="300" autocomplete="off" list="sitios" value="${esc(d?.nota)}" placeholder="Netflix, el cine…"></label><datalist id="sitios">${sitios.map(x => `<option value="${esc(x)}">`).join("")}</datalist>
+    ${g.length > 1 ? `<fieldset class="fichas"><legend class="rotulo">¿Quién la propone?</legend>${g.map(n => `<label style="--c:var(--c-ver)"><input type="radio" name="autor" value="${esc(n)}" ${persona(n) === quien ? "checked" : ""}><b>${esc(n)}</b></label>`).join("")}</fieldset>` : ""}
+    <div class="fila">${d ? `<button class="boton mal" type="button" data-a="borrar" data-id="${esc(d.id)}">Borrar</button>` : ""}<button class="boton flojo" type="button" data-a="cerrar">Cancelar</button><button class="boton">${d ? "Guardar" : "Añadir"}</button></div>
+</form>`);
+  pintarElegida();
+}
+/* Si alguien se cambia el nombre en Ajustes, sus notas se van con él */
+function mudarVotos(viejo, nuevo) {
+  if (persona(viejo) === persona(nuevo)) return;
+  const suyos = Object.values(datos).filter(v => v.apartado.startsWith("votos:") && !v.borrado && v.id.endsWith("-" + persona(viejo)) && persona(v.autor) === persona(viejo));
+  if (suyos.length) lote(() => { for (const v of suyos) { const id = v.id.slice(0, -persona(viejo).length) + persona(nuevo); cambiar(v, { borrado: "1" }); if (!datos[id] || datos[id].borrado) cambiar({ ...v, id, autor: nuevo, actualizado: datos[id]?.actualizado }, {}); } });
+}
 /* Historial */
 const FRASES = {
   apuntar: ["apuntó", "Se apuntó"], sacar: ["sacó del banco", "Salió del banco"], meter: ["devolvió al banco", "Volvió al banco"], cumplir: ["dio por cumplido", "Se cumplió"],
-  reabrir: ["puso otra vez en camino", "Volvió a estar en camino"], borrar: ["borró", "Se borró"], tachar: ["tachó", "Se tachó"], limpiar: ["borró el historial", "Se borró el historial"]
+  reabrir: ["puso otra vez en camino", "Volvió a estar en camino"], borrar: ["borró", "Se borró"], tachar: ["tachó", "Se tachó"], ver: ["dio por vista", "Se vio"], desver: ["devolvió a pendientes", "Volvió a pendientes"], votar: ["votó", "Tiene nota"], limpiar: ["borró el historial", "Se borró el historial"]
 };
 function sucesos() {
   const log = de(HIST), tiene = new Set(log.map(h => h.coste + h.nota)), l = log.map(h => ({ k: h.id, f: h.creado, quien: h.autor, que: h.nota, t: h.titulo, d: datos[h.coste] }));
   for (const d of Object.values(datos)) {
     const enLista = datos[d.apartado]?.apartado === LISTAS;
-    if (d.apartado !== BANCO && !enLista) continue;
+    if (d.apartado !== BANCO && !enLista && !CINES[d.apartado]) continue;
     if (d.borrado && !tiene.has(d.id + "borrar")) continue; // se apuntó y se deshizo
     l.push({ k: "apuntar-" + d.id, f: d.creado, quien: d.autor, que: "apuntar", t: d.titulo, d });
     // De antes de que hubiera historial: se sabe cuándo, pero no quién
@@ -851,7 +1350,7 @@ function pintarHistorial() {
     const k = local(x.f), [con, sin] = FRASES[x.que] || FRASES.apuntar;
     if (k !== antes) { html += `${antes ? "</ul>" : ""}<h2 class="mes">${dia(k)}</h2><ul class="sucesos">`; antes = k; }
     const paso = x.d?.apartado.startsWith("pasos:"), plan = paso ? datos[x.d.apartado.slice(6)] : null, lista = datos[x.d?.apartado];
-    const texto = `${x.quien ? `<b>${esc(x.quien)}</b> ${con}` : sin} <strong>${esc(x.t)}</strong>${plan ? ` de ${esc(plan.titulo)}` : lista?.apartado === LISTAS ? ` en ${esc(lista.titulo)}` : ""}`;
+    const texto = `${x.quien ? `<b>${esc(x.quien)}</b> ${con}` : sin} <strong>${esc(x.t)}</strong>${plan ? ` de ${esc(plan.titulo)}` : lista?.apartado === LISTAS ? ` en ${esc(lista.titulo)}` : CINES[x.d?.apartado] ? ` en ${CINES[x.d.apartado].nombre}` : ""}`;
     const va = plan ? sitio(plan) : x.d && !x.d.borrado ? sitio(x.d) : "", hora = x.quien || x.que !== "cumplir" ? new Date(x.f).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) : "";
     if (elegidas) { const si = elegidas.has(x.k); html += `<li class="elige ${si ? "si" : ""}"><button role="checkbox" aria-checked="${si}" data-a="elegir" data-id="${esc(x.k)}"><em>${svg(I.ok)}</em><span>${texto}</span>${hora ? `<time>${hora}</time>` : ""}</button></li>`; continue; }
     html += `<li class="s-${x.que}"><i></i>${va ? `<a href="#/${encodeURIComponent(va)}">` : "<div>"}<span>${texto}</span>${hora ? `<time>${hora}</time>` : ""}${va ? "</a>" : "</div>"}</li>`;
@@ -897,7 +1396,10 @@ function montarAjustes() {
   <p class="estado mal" id="fallo" style="margin:0" role="alert" hidden></p><button class="boton">Guardar</button></form>
   <section class="apuntar"><h2 id="t-tema">Tema</h2><div class="temas" role="radiogroup" aria-labelledby="t-tema">${Object.entries(TEMAS).map(([k, n]) => `<button type="button" role="radio" data-tema-op="${k}">${iconoTema(k)}<span>${n}</span></button>`).join("")}</div></section>
   <section class="apuntar"><h2 id="t-tempo">Dibujos de temporada</h2><p class="suave peq" style="margin:6px 0 0">Cambian solos con la fecha. Aquí puedes probarlos sin esperar: solo se ven en este móvil y, al cerrar la app, vuelven los que tocan.</p><div class="temas dos" role="radiogroup" aria-labelledby="t-tempo">${[["", "Según la fecha", "Ahora: " + (TEMPORADAS[temporadaPorFecha()]?.nombre || "normales")], ...Object.entries(TEMPORADAS).map(([k, t]) => [k, t.nombre, `${diaMes(t.desde)} al ${diaMes(t.hasta)}`])].map(([k, n, f]) => `<button type="button" role="radio" aria-checked="${temporadaPrueba === k}" data-tempo-op="${k}"><span>${n}</span><small>${f}</small></button>`).join("")}</div></section>
-  <section class="apuntar interruptor"><h2 id="t-son">Sonidos</h2><button role="switch" aria-checked="${conSonido()}" aria-labelledby="t-son" data-a="sonido"><i></i></button></section>`;
+  <section class="apuntar interruptor"><h2 id="t-son">Sonidos</h2><button role="switch" aria-checked="${conSonido()}" aria-labelledby="t-son" data-a="sonido"><i></i></button></section>
+  <section class="apuntar creditos"><h2>Créditos</h2><a href="https://www.themoviedb.org" target="_blank" rel="noopener"><img src="tmdb.svg" alt="The Movie Database (TMDB)" width="273" height="36"></a>
+  <p lang="en">This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p><p class="suave peq">Mochi usa los datos y las portadas de TMDB, pero TMDB no la avala, certifica ni aprueba.</p>
+  <p>Dónde se ve cada título: datos de <a href="https://www.justwatch.com/es" target="_blank" rel="noopener">JustWatch</a>.</p></section>`;
   pintar();
 }
 
@@ -939,17 +1441,32 @@ function sacarAlAzar() {
     $(".boton", dlg).focus();
   };
   if (matchMedia("(prefers-reduced-motion:reduce)").matches) { sonar("azar"); return mostrar(); }
-  girar(d, mostrar);
+  girar(papel(d), mostrar);
+}
+/* Elegid por nosotros: entre todo lo pendiente de la pantalla en la que se está */
+let ultimoTitulo = "";
+const papelCine = d => { const g = generosDe(d), t = CINES[d.apartado]; return `<div class="suerte" style="--c:${g[0].color}">${esc(d.titulo)}<small>${esc([t.nombre.replace(/s$/, ""), ...g.map(x => x.nombre)].join(", "))}${d.apartado === "series" ? "<br>" + porDonde(d) : ""}${d.nota ? "<br>" + esc(d.nota) : ""}</small></div>`; };
+function elegirCine() {
+  const { tipo, genero } = lugar(), l = porVer(tipo, genero?.id), otras = l.filter(d => d.id !== ultimoTitulo), de = otras.length ? otras : l, d = de[Math.floor(Math.random() * de.length)];
+  if (!d) return avisar("Primero apuntad algún título");
+  ultimoTitulo = d.id;
+  const mostrar = () => {
+    abrir(`<h2>Hoy toca…</h2><div class="pila"><div role="status" class="toca">${ficha(d)?.portada ? cartel(ficha(d), generosDe(d)[0]) : ""}${papelCine(d)}</div><button class="boton" data-a="cine-si">¡Esta vemos!</button>
+      <div class="fila">${l.length > 1 ? `<button class="boton flojo" data-a="cine-azar">Sacar otra</button>` : ""}<button class="boton flojo" data-a="cerrar">Mejor no</button></div>${ficha(d) ? `<button class="enlace" data-a="cine-ficha" data-id="${esc(d.id)}">Ver su ficha</button>` : ""}</div>`);
+    $(".boton", dlg).focus();
+  };
+  if (quieto.matches) { sonar("azar"); return mostrar(); }
+  girar(papelCine(d), mostrar);
 }
 /* La escena: gira la ruleta, sorpresa, bolsa que se sacude, pop y sale la tarjeta. Unos 3,5 s; tocando se salta */
 const ESCENA = ["rul-disco", "rul-soporte", "rul-mochis", "rul-sorpresa", "bolsa-cerrada", "bolsa-abierta", "bolsa-boca"];
 const cargarEscena = cargador(ESCENA);
 let saltar = null;
-async function girar(d, fin) {
+async function girar(tarjeta, fin) {
   const [disco, soporte, mochis, sorpresa, cerrada, abierta, boca] = ESCENA.map(n => `<img decoding="sync" data-foto="${n}" src="${foto(n)}" alt="">`);
   abrir(`<h2>¿Qué saldrá?</h2><div class="escena" aria-hidden="true"><div class="e-rueda"><div class="e-disco">${disco}</div>${soporte}</div>
     <div class="e-mochis">${mochis}</div><div class="e-sorpresa" hidden>${sorpresa}</div><div class="e-bolsa" hidden>${cerrada}</div>
-    <div class="e-luz" hidden></div><div class="e-boca" hidden>${boca}</div><div class="e-carta" hidden>${papel(d)}</div><div class="e-abierta" hidden>${abierta}</div></div><p class="suave peq" style="text-align:center;margin-top:8px">Toca para saltar</p>`);
+    <div class="e-luz" hidden></div><div class="e-boca" hidden>${boca}</div><div class="e-carta" hidden>${tarjeta}</div><div class="e-abierta" hidden>${abierta}</div></div><p class="suave peq" style="text-align:center;margin-top:8px">Toca para saltar</p>`);
   const esc1 = $(".escena", dlg), q = c => $(".e-" + c, esc1), viva = () => esc1.isConnected && dlg.open;
   const ver = (c, si = true) => { q(c).hidden = !si; }, anima = (c, k, ms, o = {}) => q(c).animate(k, { duration: ms, fill: "both", ...o }).finished;
   let hecho = false;
@@ -1002,7 +1519,8 @@ async function girar(d, fin) {
 }
 dlg.addEventListener("click", e => { if (saltar && !e.target.closest("[data-a]")) saltar(); });
 dlg.addEventListener("change", e => { if (e.target.name === "bolsa") contarMezcla(); });
-dlg.addEventListener("close", () => { saltar = null; });
+let alCerrar = null;
+dlg.addEventListener("close", () => { saltar = null; const f = alCerrar; alCerrar = null; f?.(); if (enCine(ruta())) pintar(); });
 dlg.addEventListener("close", () => clearTimeout(tSuerte));
 
 /* ---------- Acciones ---------- */
@@ -1016,7 +1534,7 @@ document.addEventListener("click", async e => {
     case "hecho": if (d?.apartado === BANCO) dialogoRecuerdo(d); else if (d) { const antes = d.hecho, era = estaHecho(d); cambiar(d, { hecho: era ? "" : new Date().toISOString() });
       if (!era) { sonar("hecho"); avisar("Hecho", () => cambiar(datos[d.id] || d, { hecho: antes })); } } break;
     case "editar": case "editar-lista": if (d) dialogoItem(d); break;
-    case "borrar": if (d) { dlg.close(); cambiar(d, { borrado: "1" }); if (d.apartado === LISTAS) { ir(""); pantalla(); }
+    case "borrar": if (d) { alCerrar = null; dlg.close(); cambiar(d, { borrado: "1" }); if (d.apartado === LISTAS) { ir(""); pantalla(); }
       avisar(`«${d.titulo.slice(0, 30)}» borrado`, () => cambiar(datos[d.id] || d, { borrado: "" })); } break;
     case "beso": // en Inicio da un beso; desde cualquier otro sitio, lleva a Inicio
       if (lado.classList.contains("abierto")) menu(false);
@@ -1025,6 +1543,34 @@ document.addEventListener("click", async e => {
     case "menu": menu(!lado.classList.contains("abierto")); break;
     case "cerrar": dlg.close(); break;
     case "azar": elegirMezcla(); break;
+    case "volver": volver(); break;
+    case "cine-azar": elegirCine(); break;
+    case "cine-si": dlg.close(); sonar("hecho"); avisar("¡A por las palomitas!"); break;
+    case "cine-nueva": dialogoTitulo(); break;
+    case "cine-ficha": if (d) dialogoFicha(d); break;
+    case "cine-elegir": elegirHallazgo(hallazgos[+b.dataset.id]); break;
+    case "cine-soltar": borrador.f = null; pintarElegida(); mirarRepetida(); { const t = $("[data-form=titulo] [name=titulo]", dlg); t.focus(); t.select(); } break;
+    case "cine-editar": if (d) dialogoTitulo(d); break;
+    case "cine-vista": if (d) {
+      cambiar(d, { hecho: new Date().toISOString() }); sonar("hecho");
+      const n = datos[d.id]; alCerrar = () => avisar("Guardada en Reseñas", () => cambiar(datos[d.id] || d, { hecho: "" }));
+      estado(n).meToca && !estado(n).r ? dialogoVoto(n, conf.nombre, true) : dialogoFicha(n);
+    } break;
+    case "cine-votar": if (d) dialogoVoto(d); break;
+    case "cine-frase": if (d) dialogoFrase(d); break;
+    case "cine-juntos": if (d) pasarMovil(d); break;
+    case "cine-asi": if (d) { const e = estado(d); apuntarVoto(d, conf.nombre, { coste: String(e.r) }); sonar("guardar"); dialogoFicha(d); } break;
+    case "cine-momento": if (d) abrir(`<h2>Mi momento favorito</h2><form class="pila" data-form="momento" data-id="${esc(d.id)}"><label><span>${esc(d.titulo)}</span><input class="campo" name="momento" maxlength="300" autocomplete="off" placeholder="Una frase o una escena" value="${esc(estado(d).yo.momento)}"></label><button class="boton">Guardar</button><button class="boton flojo" type="button" data-a="cerrar">Cancelar</button></form>`); break;
+    case "cine-resena": if (d) dialogoResena(d); break;
+    case "cine-choque": if (d) dialogoChoque(d); break;
+    case "cine-elige": if (d && choques[d.id]) {
+      const mio = choques[d.id].texto, a = datos["resena-" + d.id], q = b.dataset.que; delete choques[d.id]; guardar("choques", choques);
+      if (q === "juntar") { dialogoResena(d, `${a?.titulo || ""}\n\n${mio}`.trim()); break; }
+      if (q === "mia") guardarResena(d, mio, a?.actualizado);
+      dialogoFicha(d);
+    } break;
+    case "cine-mas": if (d) { const [t, c] = capitulo(d) || [1, 0]; ponerValor("capitulo-" + d.id, "capitulos", `${t}x${c + 1}`); sonar("guardar"); dialogoFicha(d); $("[data-a=cine-mas]", dlg).focus(); } break;
+    case "cine-pendiente": if (d) { alCerrar = null; dlg.close(); const era = d.hecho; cambiar(d, { hecho: "" }); avisar("Otra vez en pendientes. Vuestra reseña se queda guardada", () => cambiar(datos[d.id] || d, { hecho: era })); } break;
     case "suerte": sacarAlAzar(); break;
     case "sacar": if (d) { const azar = dlg.open; if (azar) dlg.close(); cambiar(d, { hecho: "fuera:" + new Date().toISOString() }); sonar("hecho");
       if (azar) { ir(CAMINO); pantalla(); }
@@ -1092,6 +1638,46 @@ document.addEventListener("submit", async e => {
       if (nuevo) { sonar("hecho"); ir(FUE); pantalla(); avisar("Guardado en Ya fue el día", () => cambiar(datos[d.id] || d, { hecho: era })); }
       break;
     }
+    case "titulo": {
+      if (!v.titulo) { f.titulo.focus(); break; }
+      const d = datos[f.dataset.id], tipo = d ? d.apartado : lugar().tipo, g = new FormData(f).getAll("genero"), m = { titulo: v.titulo, nota: v.donde, coste: (g.length ? g : [GENEROS.at(-1).id]).join(), autor: v.autor || (d ? d.autor : conf.nombre) || "" };
+      let n;
+      lote(() => {
+        n = d ? cambiar(d, m) : crear(tipo, m.titulo, m);
+        if (borrador) { borrador.id = n.id; ponerFicha(n.id, borrador.f); }
+        if (tipo === "series") ponerValor("capitulo-" + n.id, "capitulos", +v.capitulo ? `${+v.temporada || 1}x${+v.capitulo}` : "");
+      });
+      dlg.close(); sonar("guardar");
+      if (!d) avisar(generosDe(n).includes(lugar().genero) ? `Apuntada: ${v.titulo.slice(0, 30)}` : `Apuntada en ${generosDe(n)[0].nombre}`, () => cambiar(datos[n.id] || n, { borrado: "1" }));
+      break;
+    }
+    case "voto": {
+      const d = datos[f.dataset.id], quien = f.dataset.quien, n = +$(".votar", f).dataset.valor; if (!d) break;
+      if (!n) { avisarEn("Toca las estrellas para poner tu nota."); break; }
+      const e = estado(d), yo = datos[idVoto(d, quien)], mias = persona(quien) === persona(conf.nombre) ? e.yo.notas : e.otro.notas; let bien = true;
+      lote(() => {
+        if (!mias.length) crear(HIST, d.titulo, { nota: "votar", coste: d.id, autor: quien });
+        // Antes de destaparse se puede cambiar; después, cada votación se añade a las anteriores
+        apuntarVoto(d, quien, { titulo: [...mias.slice(0, e.r), n].join(" "), ...(e.r ? {} : { hecho: v.momento || "" }) });
+        if (!e.r) bien = guardarResena(d, v.resena, f.dataset.base, quien);
+      });
+      sonar("guardar"); bien ? seguir(d, quien) : dialogoChoque(d); break;
+    }
+    case "frase": {
+      const d = datos[f.dataset.id], quien = f.dataset.quien, t = v.frase.replace(/\s+/g, " "); if (!d) break;
+      if (!t) { avisarEn("Escribe una frase, aunque sea corta."); break; }
+      const e = estado(d), mias = persona(quien) === persona(conf.nombre) ? e.yo.frases : e.otro.frases;
+      if (e.r && e.fase !== "fin") apuntarVoto(d, quien, { nota: [...mias.slice(0, e.r - 1), t].join("\n") });
+      sonar("guardar"); seguir(d, quien); break;
+    }
+    case "turno": {
+      const d = datos[f.dataset.id], e = d && estado(d); if (!d) break;
+      const quien = e.otro.quien || elOtro() || v.quien;
+      if (!quien || persona(quien) === persona(conf.nombre)) { f.quien?.focus(); break; }
+      e.fase === "frases" ? dialogoFrase(d, quien) : dialogoVoto(d, quien); break;
+    }
+    case "momento": { const d = datos[f.dataset.id]; if (d) { apuntarVoto(d, conf.nombre, { hecho: v.momento }); sonar("guardar"); dialogoFicha(d); } break; }
+    case "resena": { const d = datos[f.dataset.id]; if (d) { const bien = guardarResena(d, v.resena, f.dataset.base); sonar("guardar"); bien ? dialogoFicha(d) : dialogoChoque(d); } break; }
     case "lista": if (v.titulo) { dlg.close(); ir(crear(LISTAS, v.titulo).id); pantalla(); } break;
     case "entrar": case "conf": {
       if (!v.nombre) return falla("Pon tu nombre.");
@@ -1110,8 +1696,9 @@ document.addEventListener("submit", async e => {
         try { await pedir(nueva.url, nueva.clave, []); }
         catch (x) { m?.classList.remove("besa"); b.disabled = false; b.textContent = t; return falla(x.codigo === "clave" ? "La clave no coincide con la del script." : x.codigo === "ocupado" ? FALLOS.ocupado : "No he podido conectar. Mira que tengas internet y que el script esté implantado con acceso para «Cualquier persona»."); }
         // Lo apuntado sin conexión sube a la hoja nueva
-        if (nueva.url !== conf.url) { pendientes = { ...datos }; guardar("pendientes", pendientes); }
+        marca = ""; if (nueva.url !== conf.url) { pendientes = { ...datos }; guardar("pendientes", pendientes); }
       }
+      if (conf.nombre) mudarVotos(conf.nombre, nueva.nombre);
       conf = nueva; guardar("conf", conf); invitacion = null; errorSync = "";
       if (f.dataset.form === "entrar") ir("", true);
       montar(); sincronizar(); if (f.dataset.form === "conf") avisar(conf.url ? "Conectada" : "Guardado");
