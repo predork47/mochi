@@ -16,7 +16,10 @@ const TEMPORADAS = {
     "inicio", "banco", "coche-rosa", "coche-crema", "polaroid", "historial", "ajustes", "taller", "ruleta",
     "mochi-feliz", "mochi-beso", "rul-mochis", "rul-sorpresa", "bolsa-cerrada", "bolsa-abierta", "bolsa-boca",
     "mochi-sorpresa", "inicio-sorpresa", "inicio-deslumbre", "mochi-porfis"] },
-  "san-valentin": { nombre: "San Valentín", desde: "02-10", hasta: "02-14", imagenes: [] },
+  "san-valentin": { nombre: "San Valentín", desde: "02-10", hasta: "02-14", imagenes: [
+    "inicio", "banco", "coche-rosa", "coche-crema", "polaroid", "historial", "ajustes", "taller", "ruleta",
+    "mochi-feliz", "mochi-beso", "rul-mochis", "rul-sorpresa", "bolsa-cerrada", "bolsa-abierta", "bolsa-boca",
+    "mochi-sorpresa", "inicio-sorpresa", "inicio-deslumbre", "mochi-porfis"] },
   "halloween": { nombre: "Halloween", desde: "10-25", hasta: "10-31", imagenes: [] }
 };
 /* ============================================================================ */
@@ -309,7 +312,7 @@ dialog .pila{display:grid;gap:16px}
 <script>
 "use strict";
 /* Se sube en cada cambio: así los móviles saben que hay algo nuevo */
-const VERSION = 2026123105;
+const VERSION = 2026123106;
 /* Lo que se cuenta la primera vez que se abre cada versión. Si alguien se salta varias, las ve todas juntas */
 const NOVEDADES = [
   { v: 2026123104, titulo: "¡Llega la Navidad gracias a SuperMochi!", cosas: [
