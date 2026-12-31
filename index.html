@@ -211,7 +211,9 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .asustado .cuerpos,.asustado>.m-cora,.asustado>img:not(.susto){visibility:hidden}
 .temas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .temas button{display:grid;justify-items:center;gap:4px;min-height:72px;padding:10px 4px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--raya);font-size:15px;font-weight:600}
-.cara-tema{display:block;width:34px;height:34px}.temas .cara-tema{width:44px;height:44px}
+.cara-tema{display:block;width:34px;height:34px}/* Los tres están siempre puestos y solo se ve uno: así no se queda en blanco al cambiar */
+[data-a=tema] .cara-tema{grid-area:1/1;opacity:0}[data-icono=claro] .de-claro,[data-icono=oscuro] .de-oscuro,[data-icono=auto] .de-auto{opacity:1!important}
+.temas .cara-tema{width:44px;height:44px}
 .temas.dos{grid-template-columns:1fr 1fr}.temas.dos button{align-content:center}.temas small{font-size:13px;font-weight:400;color:var(--suave)}
 .temas [aria-checked=true]{box-shadow:inset 0 0 0 3px var(--boton)}
 .escena{position:relative;aspect-ratio:892/650;margin:0 -8px;cursor:pointer;user-select:none}
@@ -307,7 +309,7 @@ dialog .pila{display:grid;gap:16px}
 <script>
 "use strict";
 /* Se sube en cada cambio: así los móviles saben que hay algo nuevo */
-const VERSION = 2026123104;
+const VERSION = 2026123105;
 /* Lo que se cuenta la primera vez que se abre cada versión. Si alguien se salta varias, las ve todas juntas */
 const NOVEDADES = [
   { v: 2026123104, titulo: "¡Llega la Navidad gracias a SuperMochi!", cosas: [
@@ -378,8 +380,7 @@ document.querySelector("#beso").onclick = () => { if (!arrancando || todoListo()
 const TEMAS = { claro: "Claro", oscuro: "Oscuro", auto: "Automático" };
 const sistemaOscuro = matchMedia("(prefers-color-scheme:dark)"), quieto = matchMedia("(prefers-reduced-motion:reduce)");
 /* Los iconos del tema son fijos: no cambian con la temporada */
-const iconoTema = t => `<img class="cara-tema" decoding="sync" src="${FICHERO(`tema-${t}.webp`)}" alt="" width="168" height="168">`;
-const cargarIconosTema = () => Object.keys(TEMAS).forEach(t => { new Image().src = FICHERO(`tema-${t}.webp`); });
+const iconoTema = t => `<img class="cara-tema de-${t}" decoding="sync" src="${FICHERO(`tema-${t}.webp`)}" alt="" width="168" height="168">`;
 const temaElegido = () => TEMAS[leer("tema", "auto")] ? leer("tema", "auto") : "auto";
 const temaQueToca = () => temaElegido() === "auto" ? (sistemaOscuro.matches ? "oscuro" : "claro") : temaElegido();
 const CARAS = { solo: "mochi-sorpresa", oscuro: "inicio-sorpresa", claro: "inicio-deslumbre" };
@@ -391,7 +392,7 @@ const espera = ms => new Promise(ok => setTimeout(ok, ms));
 function vestir(t) { document.documentElement.dataset.tema = t; $("[name=theme-color]").content = t === "oscuro" ? "#25161A" : "#FFF6F3"; }
 function pintarBotonesTema() {
   const e = temaElegido();
-  for (const b of document.querySelectorAll("[data-a=tema]")) { b.disabled = cambiandoTema; if (b.dataset.icono !== e) { b.dataset.icono = e; b.innerHTML = iconoTema(e); } b.setAttribute("aria-label", `Tema: ${TEMAS[e]}. Cambiar`); }
+  for (const b of document.querySelectorAll("[data-a=tema]")) { b.disabled = cambiandoTema; if (!b.firstChild) b.innerHTML = Object.keys(TEMAS).map(iconoTema).join(""); b.dataset.icono = e; b.setAttribute("aria-label", `Tema: ${TEMAS[e]}. Cambiar`); }
   for (const b of document.querySelectorAll("[data-tema-op]")) { b.disabled = cambiandoTema; b.setAttribute("aria-checked", b.dataset.temaOp === e); }
 }
 /* Saltito y cara de sorpresa durante un segundo, sin tocar la imagen de debajo */
@@ -410,6 +411,7 @@ async function cambiarTema(eleccion) {
   if (nuevo === document.documentElement.dataset.tema) return pintarBotonesTema();
   if (quieto.matches || document.hidden) { vestir(nuevo); return pintarBotonesTema(); }
   cambiandoTema = true; pintarBotonesTema();
+  let telon;
   try {
     // Con todo descodificado de antemano, el tema nuevo sale ya con sus dibujos y no en blanco
     const listas = () => Promise.race([Promise.all([...document.images].filter(i => i.getAttribute("src") && i.offsetParent).map(i => i.decode().catch(() => {}))), espera(400)]);
@@ -435,10 +437,11 @@ async function cambiarTema(eleccion) {
     const vt = document.startViewTransition(async () => { vestir(nuevo); await listas(); });
     vt.finished.catch(() => {});
     await vt.ready;
-    raiz.animate(Array.from({ length: 31 }, (_, i) => forma(i / 30)), { duration: DURA, fill: "both", pseudoElement: `::view-transition-${baja ? "new" : "old"}(root)` });
+    telon = raiz.animate(Array.from({ length: 31 }, (_, i) => forma(i / 30)), { duration: DURA, fill: "both", pseudoElement: `::view-transition-${baja ? "new" : "old"}(root)` });
     await Promise.all([vt.finished, reaccionar(cuando)]);
   } catch { vestir(nuevo); /* si el navegador cancela la transición, el tema cambia igual */ }
-  finally { document.documentElement.classList.remove("sube"); cambiandoTema = false; pintarBotonesTema(); }
+  // Sin soltarlo, el recorte de este telón se queda puesto y tapa la página en el cambio siguiente
+  finally { telon?.cancel(); document.documentElement.classList.remove("sube"); cambiandoTema = false; pintarBotonesTema(); }
 }
 sistemaOscuro.addEventListener("change", () => { if (temaElegido() === "auto") cambiarTema(); });
 
@@ -1133,7 +1136,7 @@ montar(); sincronizar();
 // Desde el atajo "Apuntar una idea" se va directo a escribir, sin beso
 if (new URLSearchParams(location.search).has("apuntar")) { arrancando = false; $("#beso").hidden = true; $("#idea")?.focus(); }
 else Promise.race([Promise.all([...document.querySelectorAll("#beso img")].map(i => i.decode().catch(() => {}))), new Promise(ok => setTimeout(ok, 1500))]).then(darBeso);
-setTimeout(buscarVersion, 4000); setTimeout(cargarCaras, 2500); cargarIconosTema();
+setTimeout(buscarVersion, 4000); setTimeout(cargarCaras, 2500);
 navigator.storage?.persist?.()?.catch?.(() => {});
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
