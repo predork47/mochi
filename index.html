@@ -237,7 +237,7 @@ dialog .pila{display:grid;gap:16px}
 <script>
 "use strict";
 /* Se sube en cada cambio: así los móviles saben que hay algo nuevo */
-const VERSION = 2026122908;
+const VERSION = 2026123101;
 /* Lo que se cuenta la primera vez que se abre cada versión. Si alguien se salta varias, las ve todas juntas */
 const NOVEDADES = [
   { v: 2026122908, cosas: ["¡No se me escapa nada… salvo lo que me pidáis que olvide! Ahora podéis elegir qué borrar del historial con la papelera."] },
@@ -848,7 +848,8 @@ document.addEventListener("click", async e => {
     case "todas": { const t = sucesos().map(x => x.k); if (!elegidas) break; elegidas = new Set(elegidas.size === t.length ? [] : t); pintar(); break; }
     case "borrar-elegidas":
       if (!elegidas?.size) break;
-      if (elegidas.size < sucesos().length) { borrarLineas([...elegidas]); break; }
+      // Si solo queda el "borró el historial", se quita sin dejar otra línea igual
+      if (elegidas.size < sucesos().length || sucesos().every(x => x.que === "limpiar")) { borrarLineas([...elegidas]); break; }
       abrir(`<h2>¿Borrar todo el historial?</h2><div class="pila"><p>Se vacía para los dos. Vuestros planes, pasos y recuerdos no se tocan.</p><div class="fila"><button class="boton flojo" data-a="cerrar">Cancelar</button><button class="boton" data-a="limpiar-si">Borrar</button></div></div>`); break;
     case "limpiar-si": {
       dlg.close(); elegidas = null;
