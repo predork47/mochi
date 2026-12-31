@@ -4,8 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mochi</title>
-<meta name="theme-color" content="#FFF6F3" media="(prefers-color-scheme:light)">
-<meta name="theme-color" content="#25161A" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#FFF6F3">
+<script>
+/* Antes de pintar nada, para que no haya un fogonazo del otro tema */
+(function () {
+  var t = "auto";
+  try { t = JSON.parse(localStorage.getItem("ln.tema")) || t; } catch (e) { /* sin memoria: automático */ }
+  var o = t === "oscuro" || (t === "auto" && matchMedia("(prefers-color-scheme:dark)").matches);
+  document.documentElement.dataset.tema = o ? "oscuro" : "claro";
+  document.querySelector("[name=theme-color]").content = o ? "#25161A" : "#FFF6F3";
+})();
+</script>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,9 +24,13 @@
 <link rel="icon" href="icono-192.png">
 <style>
 @font-face{font-family:Brico;src:url(letra.woff2) format("woff2");font-weight:200 800;font-display:swap}
-:root{color-scheme:light dark;--fondo:#FFF6F3;--hoja:#fff;--tinta:#57282F;--suave:#875760;--raya:#F2D9D9;--borde:#B98A90;--boton:#B0405A;--sobre:#fff;--mal:#A8233A;
+:root{color-scheme:light;--fondo:#FFF6F3;--hoja:#fff;--tinta:#57282F;--suave:#875760;--raya:#F2D9D9;--borde:#B98A90;--boton:#B0405A;--sobre:#fff;--mal:#A8233A;
 --c-gratis:#CBE8CD;--c-poquito:#FBE29A;--c-capricho:#FBB9AE;--c-ahorrar:#D3C6F2;--c-ver:#EFDFDD;--sobrecolor:#57282F}
-@media(prefers-color-scheme:dark){:root{--fondo:#25161A;--hoja:#362127;--tinta:#FDE9E8;--suave:#D3A9AE;--raya:#53343B;--borde:#94686F;--boton:#F5A3AE;--sobre:#3A1720;--mal:#FF9AA9}}
+:root[data-tema=oscuro]{color-scheme:dark;--fondo:#25161A;--hoja:#362127;--tinta:#FDE9E8;--suave:#D3A9AE;--raya:#53343B;--borde:#94686F;--boton:#F5A3AE;--sobre:#3A1720;--mal:#FF9AA9}
+/* Telón del cambio de tema: el oscuro es siempre la capa de delante; baja al llegar y sube al irse */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+.sube::view-transition-old(root){z-index:1}
+.fundido,.fundido *,.fundido *::before,.fundido *::after{transition:background-color .45s,color .45s,border-color .45s,fill .45s,stroke .45s!important}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--fondo);color:var(--tinta);font:400 17px/1.45 Brico,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -144,7 +157,13 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .estampa{display:block;height:auto;width:210px;max-width:70%;margin:0 auto 14px}
 .estampa.chica{width:165px;margin-bottom:6px}@media(max-height:480px){.estampa.chica{display:none}}
 .portada{display:flex;align-items:center;gap:18px;margin-bottom:6px}.portada img{width:132px;height:auto;flex:none;filter:drop-shadow(0 5px 9px #2b101633)}.portada .hola{margin:0;font-size:27px;min-width:0;flex:1}
-.saludo{margin:0 0 18px}.saludo img{width:148px;filter:none}
+.saludo{margin:0 0 18px}.saludo img{width:148px;filter:none}.pareja{position:relative;display:block;flex:none}.pareja img{display:block}
+.mochi img.susto,.pareja img.susto{position:absolute;inset:0;width:100%;height:100%;opacity:1}
+.asustado .cuerpos,.asustado>.m-cora,.asustado>img:not(.susto){visibility:hidden}
+.temas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.temas button{display:grid;justify-items:center;gap:4px;min-height:72px;padding:10px 4px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--raya);font-size:15px;font-weight:600}
+.temas svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.temas [aria-checked=true]{box-shadow:inset 0 0 0 3px var(--boton)}
 .escena{position:relative;aspect-ratio:892/650;margin:0 -8px;cursor:pointer;user-select:none}
 .escena>div,.e-rueda>img{position:absolute;inset:0}.escena img{display:block;width:100%;height:100%}
 .e-rueda{transform-origin:50% 43%}
@@ -228,18 +247,19 @@ dialog .pila{display:grid;gap:16px}
 </style>
 </head>
 <body>
-<div id="beso" aria-hidden="true"><span class="mochi una besa"><span class="cuerpos"><img class="m-feliz" src="mochi-feliz.webp" alt=""><img class="m-beso" src="mochi-beso.webp" alt=""></span><img class="m-cora" src="mochi-corazon.webp" alt=""></span></div>
+<div id="beso" aria-hidden="true"><span class="mochi una besa"><span class="cuerpos"><img decoding="sync" class="m-feliz" src="mochi-feliz.webp" alt=""><img decoding="sync" class="m-beso" src="mochi-beso.webp" alt=""></span><img decoding="sync" class="m-cora" src="mochi-corazon.webp" alt=""></span></div>
 <nav id="lado" aria-label="Apartados"></nav><div id="velo"></div>
 <main id="app"></main>
-<section id="nueva" role="status" hidden><img src="" alt="" width="632" height="536"><div><h2>¡Tengo cosas nuevas!</h2><p>¿Me actualizas, porfis?</p><div class="fila"><button class="boton" id="actualizar">Actualizar</button><button class="boton flojo" id="luego">Luego</button></div></div></section>
+<section id="nueva" role="status" hidden><img decoding="sync" src="" alt="" width="632" height="536"><div><h2>¡Tengo cosas nuevas!</h2><p>¿Me actualizas, porfis?</p><div class="fila"><button class="boton" id="actualizar">Actualizar</button><button class="boton flojo" id="luego">Luego</button></div></div></section>
 <div id="aviso" role="status" hidden></div>
 <dialog id="dlg"></dialog>
 <script>
 "use strict";
 /* Se sube en cada cambio: así los móviles saben que hay algo nuevo */
-const VERSION = 2026123101;
+const VERSION = 2026123102;
 /* Lo que se cuenta la primera vez que se abre cada versión. Si alguien se salta varias, las ve todas juntas */
 const NOVEDADES = [
+  { v: 2026123102, cosas: ["¡Se hace de noche! Tocad el sol o la luna en Inicio y mirad qué cara ponemos."] },
   { v: 2026122908, cosas: ["¡No se me escapa nada… salvo lo que me pidáis que olvide! Ahora podéis elegir qué borrar del historial con la papelera."] },
   { v: 2026122907, cosas: [
     "En camino: sacad un plan del banco y os vais en coche. Cada paso que tachéis os acerca a la bandera.",
@@ -262,7 +282,7 @@ const SIN = { id: "ver", nombre: "Sin precio", rango: "Por decidir" };
 const BANCO = "banco", LISTAS = "_apartados", CAMINO = "en-camino", FUE = "ya-fue", HIST = "historial";
 
 /* ---------- El mochi ---------- */
-const mochi = (clase = "") => `<span class="mochi ${clase}" aria-hidden="true"><span class="cuerpos"><img class="m-feliz" src="mochi-feliz.webp" alt=""><img class="m-beso" src="mochi-beso.webp" alt=""></span><img class="m-cora" src="mochi-corazon.webp" alt=""></span>`;
+const mochi = (clase = "") => `<span class="mochi ${clase}" aria-hidden="true"><span class="cuerpos"><img decoding="sync" class="m-feliz" src="mochi-feliz.webp" alt=""><img decoding="sync" class="m-beso" src="mochi-beso.webp" alt=""></span><img decoding="sync" class="m-cora" src="mochi-corazon.webp" alt=""></span>`;
 const avatar = () => `<button class="avatar" data-a="beso" aria-label="${ruta() ? "Ir a Inicio" : "Que el mochi te dé un beso"}">${mochi(cargando ? "besa" : "")}</button>`;
 let tBeso;
 function darBeso() {
@@ -273,6 +293,69 @@ function darBeso() {
 }
 function quitarBeso() { try { besoSonando?.stop(); } catch { /* aún no sonaba */ } besoSonando = null; clearTimeout(tBeso); const b = document.querySelector("#beso"); b.classList.add("fuera"); tBeso = setTimeout(() => { b.hidden = true; contarNovedades(); }, 320); }
 document.querySelector("#beso").onclick = quitarBeso;
+
+/* ---------- Tema claro / oscuro ---------- */
+const TEMAS = { claro: "Claro", oscuro: "Oscuro", auto: "Automático" };
+const sistemaOscuro = matchMedia("(prefers-color-scheme:dark)"), quieto = matchMedia("(prefers-reduced-motion:reduce)");
+const temaElegido = () => TEMAS[leer("tema", "auto")] ? leer("tema", "auto") : "auto";
+const temaQueToca = () => temaElegido() === "auto" ? (sistemaOscuro.matches ? "oscuro" : "claro") : temaElegido();
+const CARAS = { solo: "mochi-sorpresa.webp", oscuro: "inicio-sorpresa.webp", claro: "inicio-deslumbre.webp" };
+let caras, cambiandoTema = false;
+const cargarCaras = () => caras ??= Promise.all(Object.values(CARAS).map(u => { const i = new Image(); i.src = u; return i.decode().then(() => i, () => { caras = null; }); }));
+const espera = ms => new Promise(ok => setTimeout(ok, ms));
+function vestir(t) { document.documentElement.dataset.tema = t; $("[name=theme-color]").content = t === "oscuro" ? "#25161A" : "#FFF6F3"; }
+function pintarBotonesTema() {
+  const e = temaElegido();
+  for (const b of document.querySelectorAll("[data-a=tema]")) { b.disabled = cambiandoTema; b.innerHTML = svg(I["tema_" + e]); b.setAttribute("aria-label", `Tema: ${TEMAS[e]}. Cambiar`); }
+  for (const b of document.querySelectorAll("[data-tema-op]")) { b.disabled = cambiandoTema; b.setAttribute("aria-checked", b.dataset.temaOp === e); }
+}
+/* Saltito y cara de sorpresa durante un segundo, sin tocar la imagen de debajo */
+async function asustar(caja, cara) {
+  if (!caja?.isConnected) return;
+  const i = document.createElement("img"); i.decoding = "sync"; i.src = cara; i.alt = ""; i.className = "susto";
+  caja.append(i); caja.classList.add("asustado");
+  caja.animate([{ transform: "none" }, { transform: "translateY(-13%) scale(.98,1.04)", offset: .35 }, { transform: "scale(1.04,.95)", offset: .75 }, { transform: "none" }], { duration: 380, easing: "ease-out" });
+  await espera(1000);
+  i.remove(); caja.classList.remove("asustado");
+}
+async function cambiarTema(eleccion) {
+  if (cambiandoTema) return;
+  if (eleccion) guardar("tema", eleccion);
+  const nuevo = temaQueToca();
+  if (nuevo === document.documentElement.dataset.tema) return pintarBotonesTema();
+  if (quieto.matches || document.hidden) { vestir(nuevo); return pintarBotonesTema(); }
+  cambiandoTema = true; pintarBotonesTema();
+  try {
+    // Con todo descodificado de antemano, el tema nuevo sale ya con sus dibujos y no en blanco
+    const listas = () => Promise.race([Promise.all([...document.images].filter(i => i.getAttribute("src") && i.offsetParent).map(i => i.decode().catch(() => {}))), espera(400)]);
+    await Promise.all([Promise.race([cargarCaras(), espera(400)]), listas()]);
+    const H = innerHeight, W = innerWidth, onda = Math.min(26, W * .05), DURA = 1000, baja = nuevo === "oscuro";
+    // Quién se asusta, y a qué altura está
+    const sustos = [[$(".avatar .mochi"), CARAS.solo], [$(".pareja"), CARAS[nuevo]]].filter(([c]) => c).map(([c, cara]) => { const b = c.getBoundingClientRect(); return { c, cara, y: b.top + b.height / 2 }; }).filter(x => x.y > 0 && x.y < H);
+    const reaccionar = cuando => Promise.all(sustos.map(async x => { await espera(cuando(x.y)); await asustar(x.c, x.cara); }));
+    if (!document.startViewTransition) {
+      const raiz = document.documentElement; raiz.classList.add("fundido"); void raiz.offsetWidth; vestir(nuevo);
+      await Promise.all([reaccionar(() => 150), espera(500).then(() => raiz.classList.remove("fundido"))]);
+      return;
+    }
+    // Borde del telón en cada momento; entra y sale despacio
+    const tope = H + onda + 90, borde = t => -onda + (tope + onda) * (1 - Math.cos(Math.PI * t)) / 2;
+    const cuando = y => { const t = Math.acos(1 - 2 * (y + onda) / (tope + onda)) / Math.PI; return DURA * (baja ? t : 1 - t); };
+    const forma = t => {
+      const e = borde(baja ? t : 1 - t), p = ["0px 0px", `${W}px 0px`], ondas = Math.max(2, Math.round(W / 190)), n = ondas * 18;
+      for (let i = n; i >= 0; i--) p.push(`${(W * i / n).toFixed(1)}px ${(e + onda * Math.sin(i / n * Math.PI * 2 * ondas + t * 5)).toFixed(1)}px`);
+      return { clipPath: `polygon(${p.join(",")})` };
+    };
+    const raiz = document.documentElement; raiz.classList.toggle("sube", !baja);
+    const vt = document.startViewTransition(async () => { vestir(nuevo); await listas(); });
+    vt.finished.catch(() => {});
+    await vt.ready;
+    raiz.animate(Array.from({ length: 31 }, (_, i) => forma(i / 30)), { duration: DURA, fill: "both", pseudoElement: `::view-transition-${baja ? "new" : "old"}(root)` });
+    await Promise.all([vt.finished, reaccionar(cuando)]);
+  } catch { vestir(nuevo); /* si el navegador cancela la transición, el tema cambia igual */ }
+  finally { document.documentElement.classList.remove("sube"); cambiandoTema = false; pintarBotonesTema(); }
+}
+sistemaOscuro.addEventListener("change", () => { if (temaElegido() === "auto") cambiarTema(); });
 
 /* ---------- Sonidos ---------- */
 let audio, muac;
@@ -417,7 +500,7 @@ function contarNovedades() {
   guardar("vista", VERSION);
   const cosas = NOVEDADES.filter(n => n.v > vista).flatMap(n => n.cosas);
   if (!cosas.length) return;
-  abrir(`<div class="novedades"><div class="heroe" aria-hidden="true"><img src="mochi-heroe.webp" alt=""><img class="capa" src="mochi-capa.webp" alt=""></div><h2>¡SuperMochi al rescate!</h2><p>He estado trabajando por vosotros. Os traigo esto:</p><ul>${cosas.map(c => `<li>${svg(I.ok)}<span>${esc(c)}</span></li>`).join("")}</ul><button class="boton ancho" data-a="cerrar">¡Gracias, SuperMochi!</button></div>`);
+  abrir(`<div class="novedades"><div class="heroe" aria-hidden="true"><img decoding="sync" src="mochi-heroe.webp" alt=""><img decoding="sync" class="capa" src="mochi-capa.webp" alt=""></div><h2>¡SuperMochi al rescate!</h2><p>He estado trabajando por vosotros. Os traigo esto:</p><ul>${cosas.map(c => `<li>${svg(I.ok)}<span>${esc(c)}</span></li>`).join("")}</ul><button class="boton ancho" data-a="cerrar">¡Gracias, SuperMochi!</button></div>`);
   dlg.scrollTop = 0;
 }
 
@@ -454,7 +537,7 @@ function leerInvitacion(t) {
 
 /* ---------- Pantallas ---------- */
 const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
-const I = { papelera: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5", menu: "M4 7h16M4 12h16M4 17h16", casa: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", bolsa: "M5 9h14l1 11H4zM9 9V7a3 3 0 0 1 6 0v2", camino: "M6 21V4M6 5h11l-2.5 3.5L17 12H6", corazon: "M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z", dado: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01", lista: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", mas: "M12 5v14M5 12h14", ir: "M9 5l7 7-7 7", ok: "M5 12.5l4.5 4.5L19 7.5", ajustes: "M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5" };
+const I = { tema_claro: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4", tema_oscuro: "M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z", tema_auto: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.6 16L12 7.5l3.4 8.5M9.9 13.2h4.2", papelera: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5", menu: "M4 7h16M4 12h16M4 17h16", casa: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", bolsa: "M5 9h14l1 11H4zM9 9V7a3 3 0 0 1 6 0v2", camino: "M6 21V4M6 5h11l-2.5 3.5L17 12H6", corazon: "M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z", dado: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01", lista: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", mas: "M12 5v14M5 12h14", ir: "M9 5l7 7-7 7", ok: "M5 12.5l4.5 4.5L19 7.5", ajustes: "M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5" };
 const elegirCoste = v => `<fieldset class="costes" aria-label="Cuánto cuesta">${COSTES.map(c =>
   `<label style="--c:var(--c-${c.id})"><input type="radio" name="coste" value="${c.id}" ${v === c.id ? "checked" : ""}><b>${c.nombre}</b></label>`).join("")}</fieldset>`;
 const formIdea = () => `<form class="apuntar" data-form="idea"><label><span>Algún día tenemos que…</span>
@@ -479,7 +562,7 @@ const sitio = d => d.apartado !== BANCO ? d.apartado : estaHecho(d) ? FUE : esta
 // El dibujo del apartado es siempre el mismo, con el mochi rosa a la izquierda como en los demás
 const cocheInicio = "crema";
 const FOTOS = { casa: "inicio.webp", bolsa: "banco.webp", camino: `coche-${cocheInicio}.webp`, corazon: "polaroid.webp", pregon: "historial.webp", ajustes: "ajustes.webp", mas: "taller.webp" };
-const dibujo = (icono, color) => FOTOS[icono] ? `<span class="dibujo foto"><img src="${FOTOS[icono]}" alt=""></span>` : `<span class="dibujo" style="--c:var(--c-${color})">${svg(I[icono])}</span>`;
+const dibujo = (icono, color) => FOTOS[icono] ? `<span class="dibujo foto"><img decoding="sync" src="${FOTOS[icono]}" alt=""></span>` : `<span class="dibujo" style="--c:var(--c-${color})">${svg(I[icono])}</span>`;
 function pintarLado() {
   const r = ruta(), en = (id, icono, color, t, c = "") => `<a href="#${id && "/" + encodeURIComponent(id)}" data-id="${esc(id)}" class="${c} ${r === id ? "aqui" : ""}" ${r === id ? 'aria-current="page"' : ""}>${dibujo(icono, color)}<span>${esc(t)}</span></a>`;
   const html = en("", "casa", "ver", "Inicio") + apartados().map(a => en(a.id, a.icono, a.color, a.nombre)).join("") +
@@ -514,7 +597,7 @@ function montar() {
     app.innerHTML = cabecera(datos[r].titulo, `<button class="icono" data-a="editar-lista" data-id="${esc(r)}" aria-label="Editar apartado">${svg(I.ajustes)}</button>`) +
       `<span class="estado" id="estado"></span><form class="apuntar" data-form="cosa"><label><span>Añadir</span><input class="campo" name="titulo" maxlength="200" autocomplete="off" enterkeyhint="done"></label><button class="boton ancho" style="margin-top:12px">Añadir a la lista</button></form><div id="zona"></div>`;
   } else {
-    app.innerHTML = cabecera("Mochi") + `<span class="estado" id="estado"></span><div class="portada saludo"><img src="inicio.webp" alt="" width="560" height="384"><p class="hola">Hola, ${esc(conf.nombre)}</p></div><div id="zona"></div>`;
+    app.innerHTML = cabecera("Mochi", `<button class="icono" data-a="tema"></button>`) + `<span class="estado" id="estado"></span><div class="portada saludo"><span class="pareja"><img decoding="sync" src="inicio.webp" alt="" width="560" height="384"></span><p class="hola">Hola, ${esc(conf.nombre)}</p></div><div id="zona"></div>`;
   }
   pintar();
 }
@@ -531,6 +614,7 @@ const hechasHTML = l => l.length ? `<details id="hechas" ${$("#hechas")?.open ? 
 
 /* Solo repinta las listas, así no se pierde lo que estés escribiendo cuando llega algo nuevo */
 function pintar() {
+  pintarBotonesTema();
   const est = $("#estado"), z = $("#zona"), r = ruta();
   const primera = conf.url && !yaCargo && !errorSync && !Object.keys(datos).length;
   if (est) {
@@ -573,7 +657,7 @@ const TODAS = [...COSTES, SIN].map(c => c.id);
 let mezcla = leer("mezcla", TODAS);
 const enBanco = () => de(BANCO).filter(d => !d.hecho);
 const pozo = () => enBanco().filter(d => mezcla.includes(costeDe(d).id));
-const botonAzar = () => { const n = enBanco().length; return `<button class="azar" data-a="azar"><img src="ruleta.webp" alt="" width="600" height="441"><span><b>¿Qué hacemos hoy?</b><span>${n ? "Gira la ruleta y que decida la suerte" : "Primero mete algún plan en el banco"}</span></span></button>`; };
+const botonAzar = () => { const n = enBanco().length; return `<button class="azar" data-a="azar"><img decoding="sync" src="ruleta.webp" alt="" width="600" height="441"><span><b>¿Qué hacemos hoy?</b><span>${n ? "Gira la ruleta y que decida la suerte" : "Primero mete algún plan en el banco"}</span></span></button>`; };
 function elegirMezcla() {
   const por = enBanco(), n = id => por.filter(d => costeDe(d).id === id).length;
   if (!por.length) return avisar("Primero mete algún plan en el banco");
@@ -595,7 +679,7 @@ function pintarBanco() {
   const ver = enBolsa(), nombre = [...COSTES, SIN].find(c => c.id === filtro)?.nombre;
   return `<div class="bolsas">${COSTES.map(c => bolsa(c)).join("")}${n(SIN.id) ? bolsa(SIN, "suelta") : ""}</div>
     <h2>${nombre ? "En la bolsa " + nombre : "En las bolsas"}</h2>
-    ${ver.length ? `<ul class="lista">${ver.map(fila).join("")}</ul>` : `<div class="vacio"><img class="estampa" src="banco.webp" alt="" width="560" height="377"><p>${filtro ? "Esta bolsa está vacía." : todo.length ? "Las bolsas están vacías. Apuntad más planes." : "Aún no hay planes. Apunta arriba el primero."}</p></div>`}`;
+    ${ver.length ? `<ul class="lista">${ver.map(fila).join("")}</ul>` : `<div class="vacio"><img decoding="sync" class="estampa" src="banco.webp" alt="" width="560" height="377"><p>${filtro ? "Esta bolsa está vacía." : todo.length ? "Las bolsas están vacías. Apuntad más planes." : "Aún no hay planes. Apunta arriba el primero."}</p></div>`}`;
 }
 
 /* En camino */
@@ -608,14 +692,14 @@ function cuentaAtras(f) {
 }
 function pintarCamino() {
   const l = enCamino();
-  if (!l.length) return `<div class="vacio"><img class="estampa" src="coche-${cocheInicio}.webp" alt="" width="456" height="285"><p>No hay ningún plan en marcha. Sacad uno del banco, o girad la ruleta en Inicio.</p></div>`;
+  if (!l.length) return `<div class="vacio"><img decoding="sync" class="estampa" src="coche-${cocheInicio}.webp" alt="" width="456" height="285"><p>No hay ningún plan en marcha. Sacad uno del banco, o girad la ruleta en Inicio.</p></div>`;
   return `<ul class="planes">${l.map(d => {
     const c = costeDe(d), f = cita(d), ps = pasos(d), ok = ps.filter(p => p.hecho).length;
     return `<li class="plan" data-plan="${esc(d.id)}" style="--c:var(--c-${c.id})">
       <button class="plan-t" data-a="editar" data-id="${esc(d.id)}"><strong>${esc(d.titulo)}</strong><span>${esc([c.nombre, d.autor].filter(Boolean).join(", "))}</span>${d.nota ? `<span>${esc(d.nota)}</span>` : ""}</button>
       <div class="cuando"><b>${cuentaAtras(f)}</b><label><span>${f ? "Cambiar día" : "Poner día"}</span><input class="campo" type="date" data-cita="${esc(d.id)}" value="${esc(f)}"></label></div>
       <div class="carretera"><svg class="meta" viewBox="0 0 24 24" aria-hidden="true"><path d="${I.camino}"/></svg>
-        <button class="coche" data-a="conductor" data-id="${esc(d.id)}" data-coche="${esc(d.id)}" style="--p:${ps.length ? (ok / ps.length).toFixed(3) : 0}" aria-label="Cambiar quién conduce"><i class="humo"></i><img src="coche-${conductor(d)}.webp" alt="" width="456" height="285"></button></div>
+        <button class="coche" data-a="conductor" data-id="${esc(d.id)}" data-coche="${esc(d.id)}" style="--p:${ps.length ? (ok / ps.length).toFixed(3) : 0}" aria-label="Cambiar quién conduce"><i class="humo"></i><img decoding="sync" src="coche-${conductor(d)}.webp" alt="" width="456" height="285"></button></div>
       <div class="pasos"><h3>Pasos${ps.length ? ` <span>${ok} de ${ps.length}</span>` : ""}</h3>
         ${ps.length ? `<ul>${ps.map(p => `<li class="${p.hecho ? "hecha" : ""}"><button class="marca" data-a="paso" data-id="${esc(p.id)}" aria-pressed="${!!p.hecho}" aria-label="Hecho: ${esc(p.titulo)}"><i>${svg(I.ok)}</i></button><button class="cuerpo" data-a="editar" data-id="${esc(p.id)}"><strong>${esc(p.titulo)}</strong></button></li>`).join("")}</ul>` : ""}
         <form data-form="paso" data-id="${esc(d.id)}"><input class="campo" name="titulo" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Paso nuevo para ${esc(d.titulo)}" placeholder="${ps.length ? "Otro paso" : "Mirar vuelos, reservar mesa…"}" data-borrador="${esc(d.id)}"><button class="boton flojo">Añadir</button></form></div>
@@ -626,9 +710,9 @@ function pintarCamino() {
 /* Ya fue el día */
 function pintarFue() {
   const l = yaFue();
-  if (!l.length) return `<div class="vacio"><img class="estampa" src="polaroid.webp" alt="" width="480" height="458"><p>Aquí se guardarán los planes que vayáis cumpliendo, con lo que queráis recordar de ese día.</p></div>`;
+  if (!l.length) return `<div class="vacio"><img decoding="sync" class="estampa" src="polaroid.webp" alt="" width="480" height="458"><p>Aquí se guardarán los planes que vayáis cumpliendo, con lo que queráis recordar de ese día.</p></div>`;
   const mes = d => { const t = new Date(d.hecho).toLocaleDateString("es-ES", { month: "long", year: "numeric" }); return t[0].toUpperCase() + t.slice(1); };
-  let antes = "", html = `<div class="portada"><img src="polaroid.webp" alt="" width="480" height="458"><p class="hola">${plural(l.length, "plan cumplido", "planes cumplidos")}</p></div>`;
+  let antes = "", html = `<div class="portada"><img decoding="sync" src="polaroid.webp" alt="" width="480" height="458"><p class="hola">${plural(l.length, "plan cumplido", "planes cumplidos")}</p></div>`;
   for (const d of l) {
     const m = mes(d);
     if (m !== antes) { html += `${antes ? "</ul>" : ""}<h2 class="mes">${m}</h2><ul class="recuerdos">`; antes = m; }
@@ -666,7 +750,7 @@ function pintarHistorial() {
   const todo = sucesos(), l = todo.slice(0, 150);
   const local = f => { const x = new Date(f); return new Date(x - x.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
   const dia = k => { const n = dias(k); return n === 0 ? "Hoy" : n === -1 ? "Ayer" : new Date(k + "T12:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: k.slice(0, 4) === hoy().slice(0, 4) ? undefined : "numeric" }).replace(/^./, c => c.toUpperCase()); };
-  let html = `<div class="portada"><img src="historial.webp" alt="" width="480" height="411" style="filter:none"><p class="hola">Señoras y señores…</p></div>`, antes = "";
+  let html = `<div class="portada"><img decoding="sync" src="historial.webp" alt="" width="480" height="411" style="filter:none"><p class="hola">Señoras y señores…</p></div>`, antes = "";
   if (elegidas) { const hay = new Set(todo.map(x => x.k)); for (const k of elegidas) if (!hay.has(k)) elegidas.delete(k); }
   if (!l.length) return html + `<p class="vacio">${valor("historial-desde") || Object.keys(datos).some(k => k.startsWith("oculto-") && valor(k)) ? "Aquí no hay nada que contar." : "Todavía no ha pasado nada. Apuntad vuestro primer plan."}</p>`;
   if (elegidas) html = `<div class="eligiendo"><p><b>¿Qué borramos?</b> Desaparece para los dos. Vuestros planes no se tocan.</p><button class="enlace" data-a="todas">${elegidas.size === todo.length ? "Quitar todas" : `Seleccionar todo (${todo.length})`}</button></div>`;
@@ -685,7 +769,7 @@ function pintarHistorial() {
 function dialogoRecuerdo(d) {
   const h = estaHecho(d), f = cita(d), dia = h ? new Date(d.hecho) : null;
   const v = dia ? new Date(dia - dia.getTimezoneOffset() * 60000).toISOString().slice(0, 10) : f && f <= hoy() ? f : hoy();
-  abrir(`${h ? "" : `<img class="estampa" src="polaroid.webp" alt="" width="480" height="458" style="width:170px">`}<h2>${h ? "Vuestro recuerdo" : "¡Plan cumplido!"}</h2><form class="pila" data-form="recuerdo" data-id="${esc(d.id)}">
+  abrir(`${h ? "" : `<img decoding="sync" class="estampa" src="polaroid.webp" alt="" width="480" height="458" style="width:170px">`}<h2>${h ? "Vuestro recuerdo" : "¡Plan cumplido!"}</h2><form class="pila" data-form="recuerdo" data-id="${esc(d.id)}">
     ${h ? `<label><span>Plan</span><input class="campo" name="titulo" required maxlength="200" autocomplete="off" value="${esc(d.titulo)}"></label>` : `<p>${esc(d.titulo)}</p>`}
     <label><span>¿Qué día fue?</span><input class="campo" type="date" name="dia" required max="${hoy()}" value="${v}"></label>
     <label><span>¿Cómo fue?</span><textarea class="campo" name="texto" rows="4" maxlength="4000" placeholder="Lo que queráis recordar">${esc(recuerdo(d))}</textarea></label>
@@ -704,13 +788,14 @@ function montarEntrada() {
 }
 function montarAjustes() {
   $("#app").innerHTML = cabecera("Ajustes") + `<span class="estado" id="estado"></span>
-  <img class="estampa" src="ajustes.webp" alt="" width="480" height="478" style="width:180px;margin-bottom:22px">
+  <img decoding="sync" class="estampa" src="ajustes.webp" alt="" width="480" height="478" style="width:180px;margin-bottom:22px">
   ${conf.url ? `<section class="apuntar"><h2>Invitar a tu pareja</h2><p class="suave peq" style="margin:6px 0 14px">Quien tenga este enlace ve y cambia todo, así que mándaselo solo a tu pareja.</p><button class="boton ancho" data-a="invitar">Compartir enlace</button></section>` : ""}
   <form class="apuntar" data-form="conf" style="display:grid;gap:16px"><h2>${conf.url ? "Conexión" : "Conectar con la hoja de Google"}</h2>
   <label><span>Tu nombre</span><input class="campo" name="nombre" required maxlength="30" value="${esc(conf.nombre)}"></label>
   <label><span>Dirección del script</span><input class="campo" name="url" type="url" autocomplete="off" placeholder="https://script.google.com/…/exec" value="${esc(conf.url)}"></label>
   <label><span>Clave</span><input class="campo" name="clave" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(conf.clave)}"></label>
   <p class="estado mal" id="fallo" style="margin:0" role="alert" hidden></p><button class="boton">Guardar</button></form>
+  <section class="apuntar"><h2 id="t-tema">Tema</h2><div class="temas" role="radiogroup" aria-labelledby="t-tema">${Object.entries(TEMAS).map(([k, n]) => `<button type="button" role="radio" data-tema-op="${k}">${svg(I["tema_" + k])}<span>${n}</span></button>`).join("")}</div></section>
   <section class="apuntar interruptor"><h2 id="t-son">Sonidos</h2><button role="switch" aria-checked="${conSonido()}" aria-labelledby="t-son" data-a="sonido"><i></i></button></section>`;
   pintar();
 }
@@ -761,7 +846,7 @@ let cargada;
 const cargarEscena = () => cargada ??= Promise.all(ESCENA.map(u => { const i = new Image(); i.src = u; return i.decode().catch(() => { cargada = null; }); }));
 let saltar = null;
 async function girar(d, fin) {
-  const [disco, soporte, mochis, sorpresa, cerrada, abierta, boca] = ESCENA.map(u => `<img src="${u}" alt="">`);
+  const [disco, soporte, mochis, sorpresa, cerrada, abierta, boca] = ESCENA.map(u => `<img decoding="sync" src="${u}" alt="">`);
   abrir(`<h2>¿Qué saldrá?</h2><div class="escena" aria-hidden="true"><div class="e-rueda"><div class="e-disco">${disco}</div>${soporte}</div>
     <div class="e-mochis">${mochis}</div><div class="e-sorpresa" hidden>${sorpresa}</div><div class="e-bolsa" hidden>${cerrada}</div>
     <div class="e-luz" hidden></div><div class="e-boca" hidden>${boca}</div><div class="e-carta" hidden>${papel(d)}</div><div class="e-abierta" hidden>${abierta}</div></div><p class="suave peq" style="text-align:center;margin-top:8px">Toca para saltar</p>`);
@@ -822,6 +907,7 @@ dlg.addEventListener("close", () => clearTimeout(tSuerte));
 
 /* ---------- Acciones ---------- */
 document.addEventListener("click", async e => {
+  const op = e.target.closest("[data-tema-op]"); if (op) return cambiarTema(op.dataset.temaOp);
   const b = e.target.closest("[data-a]"); if (!b) return;
   const d = datos[b.dataset.id];
   switch (b.dataset.a) {
@@ -859,12 +945,13 @@ document.addEventListener("click", async e => {
       avisar("Historial borrado", () => { ponerValor("historial-desde", "marcas", antes); cambiar(datos[h.id] || h, { borrado: "1" }); });
       break;
     }
+    case "tema": { const o = ["claro", "oscuro", "auto"], s = o[(o.indexOf(temaElegido()) + 1) % 3]; await cambiarTema(s); avisar(s === "auto" ? "Tema automático, como el móvil" : `Tema ${TEMAS[s].toLowerCase()}`); break; }
     case "conductor": if (d) { const n = conductor(d) === "rosa" ? "crema" : "rosa"; ponerValor("conduce-" + d.id, "conductores", n); sonar("guardar"); avisar("¡Cambio de conductor!"); } break;
     case "cumplir": if (d) dialogoRecuerdo(d); break;
     case "reabrir": if (d) { dlg.close(); cambiar(d, { hecho: "fuera:" + new Date().toISOString() }); avisar("De vuelta a En camino"); } break;
     case "paso": if (d) { const era = !!d.hecho; cambiar(d, { hecho: era ? "" : new Date().toISOString() }); if (!era) sonar("guardar"); } break;
     case "meter": if (d) { cambiar(d, { hecho: "" }); avisar("De vuelta al banco, en " + costeDe(d).nombre, () => cambiar(datos[d.id] || d, { hecho: d.hecho })); } break;
-    case "nueva-lista": menu(false); abrir(`<img class="estampa chica" src="taller.webp" alt="" width="600" height="429"><h2>Nuevo apartado</h2><form class="pila" data-form="lista"><label><span>Nombre</span><input class="campo" name="titulo" required maxlength="60" autocomplete="off" autofocus placeholder="Pelis pendientes"></label>
+    case "nueva-lista": menu(false); abrir(`<img decoding="sync" class="estampa chica" src="taller.webp" alt="" width="600" height="429"><h2>Nuevo apartado</h2><form class="pila" data-form="lista"><label><span>Nombre</span><input class="campo" name="titulo" required maxlength="60" autocomplete="off" autofocus placeholder="Pelis pendientes"></label>
       <div class="fila"><button class="boton flojo" type="button" data-a="cerrar">Cancelar</button><button class="boton">Crear</button></div></form>`); break;
     case "invitar": {
       const u = enlace();
@@ -951,7 +1038,7 @@ montar(); sincronizar();
 // Desde el atajo "Apuntar una idea" se va directo a escribir, sin beso
 if (new URLSearchParams(location.search).has("apuntar")) { $("#beso").hidden = true; $("#idea")?.focus(); }
 else Promise.race([Promise.all([...document.querySelectorAll("#beso img")].map(i => i.decode().catch(() => {}))), new Promise(ok => setTimeout(ok, 1500))]).then(darBeso);
-setTimeout(buscarVersion, 4000);
+setTimeout(buscarVersion, 4000); setTimeout(cargarCaras, 2500);
 navigator.storage?.persist?.()?.catch?.(() => {});
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
