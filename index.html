@@ -166,7 +166,7 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .azar{display:flex;align-items:center;gap:14px;width:100%;padding:14px 18px 14px 12px;margin:0 0 14px;border-radius:22px;background:var(--c-poquito);color:var(--sobrecolor);text-align:left}
 .azar img{width:46%;max-width:190px;height:auto;flex:none}
 .azar>span{min-width:0;flex:1}.azar b{display:block;font-size:22px;font-weight:730;line-height:1.12;margin-bottom:4px}.azar span span{display:block;font-size:15px;line-height:1.3}
-.azar+.bolsas{margin-top:34px}
+.azar+.bolsas{margin-top:34px}.azar.cine{margin-bottom:20px}.azar.cine:disabled{opacity:.55}.cine-elegid{background:var(--c-ahorrar)}
 .mezcla{display:grid;grid-template-columns:1fr 1fr;gap:12px;border:0;margin:0;padding:4px;min-width:0}
 .mezcla label{position:relative;display:block}
 .mezcla input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
@@ -234,8 +234,8 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .pasos ul{margin:4px 0 6px}.pasos li{display:flex}.pasos .marca{height:48px}.pasos .cuerpo{padding:11px 0}.pasos form{display:flex;gap:8px;margin-top:8px}.pasos .campo{flex:1;min-width:0}.pasos .boton{padding-inline:14px}
 .plan .enlace{display:block;margin:4px auto 0;padding:0 14px}
 .volver{display:inline-flex;align-items:center;gap:4px;min-height:48px;margin:-10px 0 8px -8px;padding:0 14px 0 4px;border-radius:14px;font-weight:650}
-.volver svg,.elegid svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.elegid{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 20px}.nada{text-align:center;margin-top:-6px}
+.volver svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.nada{text-align:center;margin-top:-6px}
 .estampa.cine{width:236px;margin:-34px auto 14px}
 .tipos,.catalogo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 20px}
 .tipo,.genero{display:block;background:var(--hoja);border-radius:22px;padding:0 0 14px;overflow:hidden;color:inherit;text-decoration:none}
@@ -243,7 +243,7 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .tipo>span:last-child,.genero>span:last-child{display:block;padding:2px 14px 0;font-size:15px;color:var(--suave)}
 .cuadro{position:relative;display:grid;place-items:center;aspect-ratio:4/3;background:var(--c);color:var(--sobrecolor);overflow:hidden}
 .cuadro svg{width:46%;height:auto;fill:#ffffff8c;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
-.cuadro img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--c)}
+.cuadro img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--c)}.cuadro .grande{padding:3%}.tipo .cuadro{aspect-ratio:8/5}
 .genero.vacia .cuadro{opacity:.5;filter:saturate(.55)}.genero.vacia b{font-weight:600}
 .vacio .cuadro{width:170px;margin:12px auto 14px;border-radius:22px}
 @media(min-width:520px){.catalogo{grid-template-columns:repeat(3,1fr)}}
@@ -269,7 +269,7 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .episodios li b{display:block;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.episodios small{display:block;font-size:14px;color:var(--suave)}.episodios li span{min-width:0}
 .toca .cartel{width:150px;margin:0 auto 14px}
 .creditos{display:grid;gap:12px}.creditos img{display:block;width:180px;height:auto}.creditos a{color:inherit;text-underline-offset:3px}
-.tipo.larga{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 14px 0 0}.larga .cuadro{width:112px;flex:none}.larga b{padding:0}.larga div>span{display:block;font-size:15px;color:var(--suave)}.larga strong{color:var(--tinta)}
+.tipo.larga{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 14px 0 0}.larga .cuadro{width:54%;aspect-ratio:2/1;flex:none;align-self:stretch}.larga strong{white-space:nowrap}.larga b{padding:0}.larga div>span{display:block;font-size:15px;color:var(--suave)}.larga strong{color:var(--tinta)}
 .tira{position:relative;display:inline-block;vertical-align:middle;line-height:0}.tira>span{display:flex}.tira svg{width:36px;height:36px;flex:none;fill:none;stroke:var(--borde);stroke-width:1.6;stroke-linejoin:round}
 .tira .oro{position:absolute;inset:0}.tira .oro svg,.media svg{fill:#F6B93B;stroke:#A86A00}:root[data-tema=oscuro] .tira .oro svg,:root[data-tema=oscuro] .media svg{stroke:#FFD98A}
 .tira.chicas svg{width:19px;height:19px}
@@ -293,7 +293,7 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .fichas{border:0;margin:0;padding:0;min-width:0}.fichas legend{padding:0;margin-bottom:8px}
 .fichas input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .fichas label{position:relative;display:inline-block;margin:0 8px 8px 0}.fichas b{display:flex;align-items:center;min-height:44px;padding:4px 14px;border-radius:22px;font-size:15px;font-weight:600;background:var(--c);color:var(--sobrecolor)}
-.fichas input:checked+b{box-shadow:0 0 0 2px var(--hoja),0 0 0 4.5px var(--tinta)}.fichas input:focus-visible+b{outline:3px solid var(--tinta);outline-offset:5px}
+.ganas{margin:0 0 12px}.marcad{margin:10px 0 14px}.fichas small{font-size:14px;font-weight:500;margin-left:6px;opacity:.8}.fichas input:checked+b{box-shadow:0 0 0 2px var(--hoja),0 0 0 4.5px var(--tinta)}.fichas input:focus-visible+b{outline:3px solid var(--tinta);outline-offset:5px}
 .mitades label{flex:1;min-width:0}
 .mes{margin:26px 0 10px}.recuerdos{display:grid;gap:12px}
 .recuerdos button{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;background:var(--hoja);border-radius:18px;padding:14px;overflow-wrap:anywhere}
@@ -375,9 +375,10 @@ dialog .pila{display:grid;gap:16px}
 <script>
 "use strict";
 /* Se sube en cada cambio: así los móviles saben que hay algo nuevo */
-const VERSION = 2026123108;
+const VERSION = 2026123109;
 /* Lo que se cuenta la primera vez que se abre cada versión. Si alguien se salta varias, las ve todas juntas */
 const NOVEDADES = [
+  { v: 2026123109, cosas: ["«¿Qué vemos hoy?» estrena dibujos: salimos en el cine, en el sofá, con lupa y haciendo de jurado.", "Cada género tiene ya su dibujo: nos hemos disfrazado para los 13.", "En «Elegid por nosotros» ya podéis decirnos si peli o serie y de qué géneros, y sacamos una de esas."] },
   { v: 2026123108, cosas: [
     "Añadir pelis y series ahora está nada más entrar en «¿Qué vemos hoy?». Empezad a escribir y yo os las voy sugiriendo.",
     "Las sagas van juntas: os digo cuántas lleváis y cuáles os faltan.",
@@ -438,11 +439,11 @@ const GENEROS = [
   { id: "documental", nombre: "Documental", tmdb: [99, 10763], color: "#DAE3A2", trazo: "M4 8h10a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 14 18H4a1.5 1.5 0 0 1-1.5-1.5v-7A1.5 1.5 0 0 1 4 8zM15.5 11.5l6-3v9l-6-3" },
   { id: "otros", nombre: "Otros", tmdb: [10402, 10764, 10767], color: "#E8D8CC", trazo: "M6 10l1.5 10h9L18 10zM10 10l.6 10M14 10l-.6 10M6 10a2.5 2.5 0 0 1 1.2-4.3A3 3 0 0 1 12 4.5a3 3 0 0 1 4.8 1.2A2.5 2.5 0 0 1 18 10" }
 ];
-const RESENAS = { id: "resenas", nombre: "Reseñas", color: "#BCE5D5", trazo: "M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z" };
+const RESENAS = { id: "resenas", nombre: "Reseñas", dibujo: "resenas", color: "#BCE5D5", trazo: "M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z" };
 const CINE = "que-vemos";
 const CINES = {
-  pelis: { nombre: "Películas", una: "película", unas: "películas", color: "#FFC6D6", trazo: "M4 10h16v10H4zM4 10l-.8-3.2L18.700 3l.8 3.2zM8.5 5.5l2 3M13.5 4.3l2 3" },
-  series: { nombre: "Series", una: "serie", unas: "series", color: "#C6D2F7", trazo: "M4 7h16v11H4zM8 21h8M8.5 3L12 7l3.5-4" }
+  pelis: { nombre: "Películas", dibujo: "cine-pelis", una: "película", unas: "películas", color: "#FFC6D6", trazo: "M4 10h16v10H4zM4 10l-.8-3.2L18.700 3l.8 3.2zM8.5 5.5l2 3M13.5 4.3l2 3" },
+  series: { nombre: "Series", dibujo: "cine-series", una: "serie", unas: "series", color: "#C6D2F7", trazo: "M4 7h16v11H4zM8 21h8M8.5 3L12 7l3.5-4" }
 };
 
 /* ---------- El mochi ---------- */
@@ -973,23 +974,25 @@ function buscarGeneros() {
     i.onload = () => { imagenGenero[id] = u; pintar(); }; i.src = u;
   }
 }
-const cuadro = g => `<span class="cuadro" style="--c:${g.color}">${svg(g.trazo)}${imagenGenero[g.id] ? `<img decoding="sync" src="${esc(imagenGenero[g.id])}" alt="">` : ""}</span>`;
-const botonCine = l => `<button class="boton ancho elegid" data-a="cine-azar" ${l.length ? "" : "disabled"}>${svg(I.dado)}Elegid por nosotros</button>`;
+/* Debajo queda siempre el icono: es lo que se ve si el dibujo no se puede cargar */
+const cuadro = g => `<span class="cuadro" style="--c:${g.color}">${svg(g.trazo)}${g.dibujo ? `<img class="grande" decoding="sync" src="${FICHERO(g.dibujo + ".webp")}" alt="" onerror="this.remove()">` : imagenGenero[g.id] ? `<img decoding="sync" src="${esc(imagenGenero[g.id])}" alt="">` : ""}</span>`;
+const tarjetaCine = (accion, dibujo, medidas, titulo, texto, mas = "") => `<button class="azar cine ${dibujo}" data-a="${accion}" ${mas}><img decoding="sync" src="${FICHERO(dibujo + ".webp")}" alt="" ${medidas}><span><b>${titulo}</b><span>${texto}</span></span></button>`;
+const botonCine = l => tarjetaCine("cine-azar", "cine-elegid", 'width="640" height="476"', "Elegid por nosotros", l.length > 1 ? `Sacamos una de las ${l.length} pendientes` : l.length ? "Solo hay una pendiente" : "Aún no hay nada pendiente", l.length ? "" : "disabled");
 const enlaceA = (ir, clase, dentro) => `<a class="${clase}" href="#/${encodeURIComponent(ir)}">${dentro}</a>`;
 function pintarCine() {
   const { tipo, genero, resenas } = lugar(), t = CINES[tipo], faltan = n => n ? plural(n, "pendiente", "pendientes") : "Nada pendiente";
   if (resenas) return pintarResenas();
   const tocan = tipo ? 0 : porOpinar().length, vistas = tipo ? 0 : vistasCine().length;
   if (!tipo) return `<img decoding="sync" class="estampa cine" data-foto="pelis" src="${foto("pelis")}" alt="" width="560" height="598">
-    <button class="boton ancho elegid" data-a="cine-nueva">${svg(I.mas)}Añadir algo que ver</button>
-    <div class="tipos">${Object.entries(CINES).map(([k, c]) => enlaceA(`${CINE}/${k}`, "tipo", `<span class="cuadro" style="--c:${c.color}">${svg(c.trazo)}</span><b>${c.nombre}</b><span>${faltan(porVer(k).length)}</span>`)).join("")}
-      ${enlaceA(`${CINE}/${RESENAS.id}`, "tipo larga", `<span class="cuadro" style="--c:${RESENAS.color}">${svg(RESENAS.trazo)}</span><div><b>${RESENAS.nombre}</b><span>${vistas ? plural(vistas, "vista", "vistas") : "Ninguna todavía"}${tocan ? `. <strong>Te ${tocan === 1 ? "toca" : "tocan"} ${tocan}</strong>` : ""}</span></div>`)}</div>
-    ${botonCine(porVer()).replace("boton ancho", "boton flojo ancho")}`;
+    ${tarjetaCine("cine-nueva", "cine-anadir", 'width="640" height="459"', "Añadir algo que ver", "Decidnos cuál y la buscamos")}
+    <div class="tipos">${Object.entries(CINES).map(([k, c]) => enlaceA(`${CINE}/${k}`, "tipo", `${cuadro(c)}<b>${c.nombre}</b><span>${faltan(porVer(k).length)}</span>`)).join("")}
+      ${enlaceA(`${CINE}/${RESENAS.id}`, "tipo larga", `${cuadro(RESENAS)}<div><b>${RESENAS.nombre}</b><span>${vistas ? plural(vistas, "vista", "vistas") : "Ninguna todavía"}${tocan ? `. <strong>Te ${tocan === 1 ? "toca" : "tocan"} ${tocan}</strong>` : ""}</span></div>`)}</div>
+    ${botonCine(porVer())}`;
   if (!genero) {
     return botonCine(porVer(tipo)) + `<div class="catalogo">${GENEROS.map(g => { const n = porVer(tipo, g.id).length; return enlaceA(`${CINE}/${tipo}/${g.id}`, n ? "genero" : "genero vacia", `${cuadro(g)}<b>${esc(g.nombre)}</b><span>${faltan(n)}</span>`); }).join("")}</div>`;
   }
   const l = porVer(tipo, genero.id);
-  return (l.length ? `<ul class="cartelera">${l.map(filaCine).join("")}</ul>${botonCine(l).replace("boton ancho", "boton flojo ancho")}`
+  return (l.length ? `<ul class="cartelera">${l.map(filaCine).join("")}</ul>${botonCine(l)}`
     : `<div class="vacio">${cuadro(genero)}<p>Aún no hay ${t.unas} de ${esc(genero.nombre.toLowerCase())} por ver.</p><p class="peq">Se añaden en la portada de «¿Qué vemos hoy?».</p></div>`);
 }
 /* La ficha de TMDB cuelga en su propia fila: titulo = datos en JSON, nota = sinopsis y coste = dirección de la portada */
@@ -1576,13 +1579,39 @@ function sacarAlAzar() {
 /* Elegid por nosotros: entre todo lo pendiente de la pantalla en la que se está */
 let ultimoTitulo = "";
 const papelCine = d => { const g = generosDe(d), t = CINES[d.apartado]; return `<div class="suerte" style="--c:${g[0].color}">${esc(d.titulo)}<small>${esc([t.nombre.replace(/s$/, ""), ...g.map(x => x.nombre)].join(", "))}${d.apartado === "series" ? "<br>" + porDonde(d) : ""}${d.nota ? "<br>" + esc(d.nota) : ""}</small></div>`; };
+/* Los géneros que apetecen: se recuerdan mientras la app esté abierta. Sin marcar ninguno, valen todos */
+let ganas = new Set(), ganasTipo = "";
+/* En la portada se puede elegir entre pelis y series, si hay de las dos; dentro de una de ellas ya está elegido */
+const hayDeLasDos = () => !lugar().tipo && Object.keys(CINES).every(k => porVer(k).length);
+const tipoPozo = () => lugar().tipo || (hayDeLasDos() ? ganasTipo : "");
+const generosPozo = () => { const l = porVer(tipoPozo()); return GENEROS.map(g => ({ g, n: l.filter(d => generosDe(d).includes(g)).length })).filter(x => x.n); };
+function pozoCine() {
+  const { genero } = lugar(), l = porVer(tipoPozo(), genero?.id); if (genero) return l;
+  const si = generosPozo().filter(x => ganas.has(x.g.id)).map(x => x.g);
+  return si.length ? l.filter(d => generosDe(d).some(g => si.includes(g))) : l;
+}
+const fichasGanas = () => generosPozo().map(({ g, n }) => `<label style="--c:${g.color}"><input type="checkbox" name="ganas" value="${g.id}" ${ganas.has(g.id) ? "checked" : ""}><b>${esc(g.nombre)} <small>${n}</small></b></label>`).join("");
+function contarGanas(campo) {
+  if (campo?.name === "ganas-tipo") { ganasTipo = campo.value; $(".ganas", dlg).innerHTML = fichasGanas(); }
+  if (campo?.name === "ganas") campo.checked ? ganas.add(campo.value) : ganas.delete(campo.value);
+  const n = pozoCine().length; $("#sacar-cine").textContent = n > 1 ? `Sacad una de las ${n}` : "Sacad la única que hay";
+}
+function preguntarGanas() {
+  const dos = hayDeLasDos(); if (lugar().genero || (!dos && generosPozo().length < 2)) return elegirCine();
+  abrir(`<h2>¿De qué tenéis ganas?</h2>
+    ${dos ? `<fieldset class="fichas" aria-label="Películas o series">${[["", "Las dos", "var(--c-ver)"], ...Object.entries(CINES).map(([k, c]) => [k, c.nombre, c.color])].map(([k, nombre, color]) => `<label style="--c:${color}"><input type="radio" name="ganas-tipo" value="${k}" ${k === ganasTipo ? "checked" : ""}><b>${nombre} <small>${porVer(k).length}</small></b></label>`).join("")}</fieldset>` : ""}
+    <p class="suave marcad">Marcad los géneros que queráis. Si no marcáis ninguno, entran todos.</p>
+    <fieldset class="fichas ganas" aria-label="Géneros">${fichasGanas()}</fieldset>
+    <div class="pila"><button class="boton" id="sacar-cine" data-a="cine-saca" role="status"></button><button class="boton flojo" data-a="cerrar">Cancelar</button></div>`);
+  contarGanas();
+}
 function elegirCine() {
-  const { tipo, genero } = lugar(), l = porVer(tipo, genero?.id), otras = l.filter(d => d.id !== ultimoTitulo), de = otras.length ? otras : l, d = de[Math.floor(Math.random() * de.length)];
+  const { genero } = lugar(), l = pozoCine(), otras = l.filter(d => d.id !== ultimoTitulo), de = otras.length ? otras : l, d = de[Math.floor(Math.random() * de.length)];
   if (!d) return avisar("Primero apuntad algún título");
   ultimoTitulo = d.id;
   const mostrar = () => {
     abrir(`<h2>Hoy toca…</h2><div class="pila"><div role="status" class="toca">${ficha(d)?.portada ? cartel(ficha(d), generosDe(d)[0]) : ""}${papelCine(d)}</div><button class="boton" data-a="cine-si">¡Esta vemos!</button>
-      <div class="fila">${l.length > 1 ? `<button class="boton flojo" data-a="cine-azar">Sacar otra</button>` : ""}<button class="boton flojo" data-a="cerrar">Mejor no</button></div>${ficha(d) ? `<button class="enlace" data-a="cine-ficha" data-id="${esc(d.id)}">Ver su ficha</button>` : ""}</div>`);
+      <div class="fila">${l.length > 1 ? `<button class="boton flojo" data-a="cine-saca">Sacar otra</button>` : ""}<button class="boton flojo" data-a="cerrar">Mejor no</button></div>${ficha(d) ? `<button class="enlace" data-a="cine-ficha" data-id="${esc(d.id)}">Ver su ficha</button>` : ""}${!genero && (hayDeLasDos() || generosPozo().length > 1) ? `<button class="enlace" data-a="cine-azar">Cambiar lo elegido</button>` : ""}</div>`);
     $(".boton", dlg).focus();
   };
   if (quieto.matches) { sonar("azar"); return mostrar(); }
@@ -1648,7 +1677,7 @@ async function girar(tarjeta, fin) {
   tSuerte = setTimeout(acabar, 120);
 }
 dlg.addEventListener("click", e => { if (saltar && !e.target.closest("[data-a]")) saltar(); });
-dlg.addEventListener("change", e => { if (e.target.name === "bolsa") contarMezcla(); });
+dlg.addEventListener("change", e => { if (e.target.name === "bolsa") contarMezcla(); if (/^ganas/.test(e.target.name)) contarGanas(e.target); });
 let alCerrar = null;
 dlg.addEventListener("close", () => { saltar = null; const f = alCerrar; alCerrar = null; f?.(); if (enCine(ruta())) pintar(); });
 dlg.addEventListener("close", () => clearTimeout(tSuerte));
@@ -1674,9 +1703,10 @@ document.addEventListener("click", async e => {
     case "cerrar": dlg.close(); break;
     case "azar": elegirMezcla(); break;
     case "volver": volver(); break;
-    case "cine-azar": elegirCine(); break;
+    case "cine-azar": preguntarGanas(); break;
+    case "cine-saca": elegirCine(); break;
     case "cine-si": dlg.close(); sonar("hecho"); avisar("¡A por las palomitas!"); break;
-    case "cine-nueva": abrir(`<h2>¿Qué queréis añadir?</h2><div class="tipos elegir">${Object.entries(CINES).map(([k, c]) => `<button class="tipo" data-a="cine-tipo" data-id="${k}"><span class="cuadro" style="--c:${c.color}">${svg(c.trazo)}</span><b>Añadir ${c.una}</b></button>`).join("")}</div><button class="boton flojo ancho" data-a="cerrar">Cancelar</button>`); break;
+    case "cine-nueva": abrir(`<h2>¿Qué queréis añadir?</h2><div class="tipos elegir">${Object.entries(CINES).map(([k, c]) => `<button class="tipo" data-a="cine-tipo" data-id="${k}">${cuadro(c)}<b>Añadir ${c.una}</b></button>`).join("")}</div><button class="boton flojo ancho" data-a="cerrar">Cancelar</button>`); break;
     case "cine-tipo": dialogoTitulo(null, b.dataset.id); break;
     case "cine-amano": aMano(); $("[data-form=titulo] [name=titulo]", dlg).focus(); break;
     case "cine-ficha": if (d) dialogoFicha(d); break;
