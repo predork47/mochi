@@ -257,8 +257,16 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .ficha .pila{margin-top:18px}.ficha .fuente{text-align:center}
 .van{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #elegida:empty{display:none}#elegida .cartel{width:92px}#elegida b{font-size:18px;line-height:1.2}.resumen{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin-top:4px}
+.buscando>:not(#elegida,.solo-buscar,:has(#hallazgos)),form:not(.buscando)>.solo-buscar,#elegida:empty{display:none!important}
+.elegir{margin-bottom:16px}.elegir .tipo{text-align:left;background:var(--fondo);width:100%}.elegir .tipo b{font-size:18px}
 #hallazgos p{margin-top:8px}#hallazgos ul{margin-top:8px;border:1.5px solid var(--raya);border-radius:16px;overflow:hidden}#hallazgos li+li{border-top:1.5px solid var(--raya)}
 #hallazgos button{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 12px;text-align:left}#hallazgos .cartel{width:44px;flex:none;border-radius:8px}#hallazgos button>span:last-child{min-width:0;overflow-wrap:anywhere}#hallazgos b{display:block;font-weight:650;line-height:1.2}#hallazgos small{font-size:15px;color:var(--suave)}
+.cartelera .monton{content-visibility:visible}.monton .cartel{box-shadow:4px -4px 0 -1px var(--hoja),4px -4px 0 0 var(--borde),8px -8px 0 -1px var(--hoja),8px -8px 0 0 var(--borde);overflow:visible;margin-right:8px}.monton .cartel img{border-radius:14px}
+.col-boton{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border-radius:16px;background:var(--fondo);text-align:left}.col-boton>span{flex:1;min-width:0;font-size:14px;color:var(--suave)}.col-boton b{display:block;font-size:17px;color:var(--tinta);line-height:1.25;overflow-wrap:anywhere}.col-boton strong{font-size:20px;font-variant-numeric:tabular-nums}.col-boton svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--suave);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.col-boton:disabled{cursor:default}
+.col h2{margin-bottom:4px}.col h2 span{white-space:nowrap;color:var(--boton)}.col ul{margin:14px 0 16px}.col li{border-bottom:1.5px solid var(--raya)}.col li>button,.col li>div{display:flex;align-items:center;gap:14px;width:100%;min-height:84px;padding:8px 0;text-align:left}.col .cartel{width:48px;flex:none;border-radius:8px}.col li>*>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.col b{display:block;font-weight:650;line-height:1.25}.col small{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px;color:var(--suave)}.col .va-falta .cartel,.col .va-sale .cartel{opacity:.45;filter:saturate(.4)}.fuente{text-align:center;margin-top:12px}
+.episodios h3{margin:0 0 4px;font-size:18px;font-weight:700}.episodios h3 span{font-weight:400;color:var(--suave);font-size:16px}.episodios details{border-bottom:1.5px solid var(--raya)}.episodios summary span:first-of-type{flex:1}.episodios ol{list-style:none;margin:0 0 8px;padding:0}
+.episodios li>*{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:52px;padding:8px 0 8px 4px;text-align:left}.episodios i{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--borde);display:grid;place-items:center}.episodios i svg{width:16px;height:16px;fill:none;stroke:var(--sobrecolor);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;opacity:0}.episodios .hecha i{background:var(--c-gratis);border-color:var(--c-gratis)}.episodios .hecha i svg{opacity:1}
+.episodios li b{display:block;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.episodios small{display:block;font-size:14px;color:var(--suave)}.episodios li span{min-width:0}
 .toca .cartel{width:150px;margin:0 auto 14px}
 .creditos{display:grid;gap:12px}.creditos img{display:block;width:180px;height:auto}.creditos a{color:inherit;text-underline-offset:3px}
 .tipo.larga{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 14px 0 0}.larga .cuadro{width:112px;flex:none}.larga b{padding:0}.larga div>span{display:block;font-size:15px;color:var(--suave)}.larga strong{color:var(--tinta)}
@@ -367,9 +375,14 @@ dialog .pila{display:grid;gap:16px}
 <script>
 "use strict";
 /* Se sube en cada cambio: así los móviles saben que hay algo nuevo */
-const VERSION = 2026123107;
+const VERSION = 2026123108;
 /* Lo que se cuenta la primera vez que se abre cada versión. Si alguien se salta varias, las ve todas juntas */
 const NOVEDADES = [
+  { v: 2026123108, cosas: [
+    "Añadir pelis y series ahora está nada más entrar en «¿Qué vemos hoy?». Empezad a escribir y yo os las voy sugiriendo.",
+    "Las sagas van juntas: os digo cuántas lleváis y cuáles os faltan.",
+    "Las series traen sus episodios, para ir tachándolos uno a uno."
+  ] },
   { v: 2026123107, cosas: [
     "¡Palomitas listas! Estrenamos «¿Qué vemos hoy?», con vuestras pelis y series ordenadas por género.",
     "Escribid el título y yo pongo la portada, de qué va, cuánto dura y dónde verla.",
@@ -968,20 +981,23 @@ function pintarCine() {
   if (resenas) return pintarResenas();
   const tocan = tipo ? 0 : porOpinar().length, vistas = tipo ? 0 : vistasCine().length;
   if (!tipo) return `<img decoding="sync" class="estampa cine" data-foto="pelis" src="${foto("pelis")}" alt="" width="560" height="598">
+    <button class="boton ancho elegid" data-a="cine-nueva">${svg(I.mas)}Añadir algo que ver</button>
     <div class="tipos">${Object.entries(CINES).map(([k, c]) => enlaceA(`${CINE}/${k}`, "tipo", `<span class="cuadro" style="--c:${c.color}">${svg(c.trazo)}</span><b>${c.nombre}</b><span>${faltan(porVer(k).length)}</span>`)).join("")}
       ${enlaceA(`${CINE}/${RESENAS.id}`, "tipo larga", `<span class="cuadro" style="--c:${RESENAS.color}">${svg(RESENAS.trazo)}</span><div><b>${RESENAS.nombre}</b><span>${vistas ? plural(vistas, "vista", "vistas") : "Ninguna todavía"}${tocan ? `. <strong>Te ${tocan === 1 ? "toca" : "tocan"} ${tocan}</strong>` : ""}</span></div>`)}</div>
-    ${botonCine(porVer())}${porVer().length ? "" : `<p class="suave peq nada">Entrad en Películas o en Series, elegid un género y apuntad la primera.</p>`}`;
+    ${botonCine(porVer()).replace("boton ancho", "boton flojo ancho")}`;
   if (!genero) {
     return botonCine(porVer(tipo)) + `<div class="catalogo">${GENEROS.map(g => { const n = porVer(tipo, g.id).length; return enlaceA(`${CINE}/${tipo}/${g.id}`, n ? "genero" : "genero vacia", `${cuadro(g)}<b>${esc(g.nombre)}</b><span>${faltan(n)}</span>`); }).join("")}</div>`;
   }
   const l = porVer(tipo, genero.id);
-  return `<button class="boton ancho" data-a="cine-nueva">Añadir ${t.una}</button>` + (l.length ? `<ul class="cartelera">${l.map(filaCine).join("")}</ul>${botonCine(l).replace("boton ancho", "boton flojo ancho")}`
-    : `<div class="vacio">${cuadro(genero)}<p>Aún no hay ${t.unas} de ${esc(genero.nombre.toLowerCase())} por ver.</p></div>`);
+  return (l.length ? `<ul class="cartelera">${l.map(filaCine).join("")}</ul>${botonCine(l).replace("boton ancho", "boton flojo ancho")}`
+    : `<div class="vacio">${cuadro(genero)}<p>Aún no hay ${t.unas} de ${esc(genero.nombre.toLowerCase())} por ver.</p><p class="peq">Se añaden en la portada de «¿Qué vemos hoy?».</p></div>`);
 }
 /* La ficha de TMDB cuelga en su propia fila: titulo = datos en JSON, nota = sinopsis y coste = dirección de la portada */
+const leidas = new WeakMap(); // cada fila se interpreta una sola vez
 function ficha(d) {
   const x = datos["ficha-" + d?.id]; if (!x || x.borrado) return null;
-  try { return { ...JSON.parse(x.titulo), sinopsis: x.nota, portada: x.coste }; } catch { return null; }
+  if (!leidas.has(x)) { let f = null; try { f = { ...JSON.parse(x.titulo), sinopsis: x.nota, portada: x.coste }; } catch { /* fila estropeada */ } leidas.set(x, f); }
+  return leidas.get(x);
 }
 function ponerFicha(id, f) {
   const k = "ficha-" + id;
@@ -1000,11 +1016,14 @@ function filaCine(d) {
 function dialogoFicha(d) {
   const f = ficha(d), serie = d.apartado === "series", gs = generosDe(d), alquiler = (f?.alquiler || []).filter(x => !String(d.nota).includes(x)), id = esc(d.id), hayNotas = d.hecho || votos(d).length;
   const local = x => { const t = new Date(x); return new Date(t - t.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }, nota = hayNotas ? pintarNota(d) : "";
-  abrir(`<div class="ficha" data-id="${id}"><div class="ficha-t">${cartel(f, gs[0])}<div><h2>${esc(d.titulo)}</h2><p>${esc([f?.anio, cuanto(f)].filter(Boolean).join(", "))}</p><p class="suave peq">${gs.map(g => g.nombre).join(", ")}</p></div></div>
+  abrir(`<div class="ficha" data-id="${id}"><div class="ficha-t">${cartel(f, gs[0])}<div><h2>${esc(d.titulo)}</h2><p>${esc([f?.anio, cuanto(f)].filter(Boolean).join(", "))}</p><p class="suave peq">${gs.map(g => g.nombre).join(", ")}</p>${f ? "" : `<button class="enlace" data-a="cine-editar" data-id="${id}">Buscar su carátula</button>`}</div></div>
     <div class="pila">${serie && !d.hecho ? `<div class="van"><b>${porDonde(d)}</b><button class="boton flojo" data-a="cine-mas" data-id="${id}" aria-label="Sumar un capítulo">+1 capítulo</button></div>` : ""}
     ${d.hecho ? `<label class="visto"><span>${serie ? "La terminasteis el" : "La visteis el"}</span><input class="campo" type="date" data-visto="${id}" max="${hoy()}" value="${local(d.hecho)}"></label>` : `<button class="boton" data-a="cine-vista" data-id="${id}">${serie ? "¡La hemos terminado!" : "Ya la hemos visto"}</button>`}
     ${hayNotas ? nota + pintarResena(d) : ""}
     ${f?.sinopsis ? `<p class="texto">${esc(f.sinopsis)}</p>` : ""}
+    ${f?.fecha ? `<p><b>${f.fecha > hoy() ? "Se estrena" : "Se estrenó"}</b> el ${new Date(f.fecha + "T12:00").toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}</p>` : ""}
+    ${f?.coleccion ? botonColeccion(f.coleccion) : ""}
+    ${serie && f?.lista?.length ? pintarEpisodios(d, f) : ""}
     <p><b>Dónde se ve:</b> ${esc(d.nota) || "sin apuntar"}${alquiler.length ? `<br><b>En alquiler o compra:</b> ${esc(alquiler.join(", "))}` : ""}</p>
     ${d.autor ? `<p class="suave peq">La propuso ${esc(d.autor)}</p>` : ""}
     <div class="fila">${d.hecho ? `<button class="boton flojo" data-a="cine-pendiente" data-id="${id}">Volver a verla</button>` : ""}<button class="boton flojo" data-a="cine-editar" data-id="${id}">Editar</button><button class="boton flojo" data-a="cerrar">Cerrar</button></div>
@@ -1013,14 +1032,90 @@ function dialogoFicha(d) {
   $(".ficha", dlg).dataset.firma = firma(d);
   dlg.scrollTop = 0;
   if ($(".destapando", dlg)) { sonar("hecho"); $(".destapando", dlg).scrollIntoView({ block: "nearest" }); }
-  if (f && Date.now() - Date.parse(f.traida) > 30 * 864e5) refrescarFicha(d);
+  if (f && (Date.now() - Date.parse(f.traida) > 30 * 864e5 || !f.lista)) refrescarFicha(d); // sin «lista»: guardada antes de que hubiera colecciones y episodios
+  if (f?.coleccion) traerColeccion(f.coleccion.id);
+  if (serie && f) { const o = $("details[open]", dlg); if (o) traerTemporada(d, +o.dataset.n); }
 }
 /* Si el otro vota o escribe mientras la ficha está abierta, se actualiza sola */
-const firma = d => JSON.stringify([d.actualizado, valor("capitulo-" + d.id), votos(d).map(v => v.actualizado), datos["resena-" + d.id]?.actualizado, !!choques[d.id]]);
+const firma = d => JSON.stringify([d.actualizado, valor("capitulo-" + d.id), votos(d).map(v => v.actualizado).sort(), datos["resena-" + d.id]?.actualizado, !!choques[d.id], datos["ficha-" + d.id]?.actualizado]);
 function repasarFicha() {
   const e = dlg.open && $(".ficha", dlg), d = e && datos[e.dataset.id];
   if (!d || d.borrado || e.dataset.firma === firma(d)) return;
   const y = dlg.scrollTop; dialogoFicha(d); if (!$(".destapando", dlg)) dlg.scrollTop = y;
+}
+
+/* ---------- Episodios ----------
+   Se guarda solo por dónde vais (temporada y capítulo): todo lo anterior cuenta como visto. Los títulos se piden al abrir la temporada */
+const temporadas = new Map(), pidiendo = new Set();
+let abierta = {}; // qué temporada está desplegada en cada serie
+function acabada(d) { const c = capitulo(d), u = ficha(d)?.lista?.at(-1); return !!(c && u && (c[0] > u[0] || (c[0] === u[0] && c[1] >= u[1]))); }
+function pintarEpisodios(d, f) {
+  const c = d.hecho ? [Infinity, 0] : capitulo(d) || [0, 0], id = esc(d.id), visto = (t, n) => t < c[0] || (t === c[0] && n <= c[1]), abre = abierta[d.id] ?? (d.hecho ? 0 : (c[0] || f.lista[0][0]));
+  const total = f.lista.reduce((n, x) => n + x[1], 0), van = f.lista.reduce((n, [t, k]) => n + (t < c[0] ? k : t === c[0] ? Math.min(k, c[1]) : 0), 0);
+  return `<section class="episodios"><h3>Episodios <span>${van} de ${total}</span></h3>${acabada(d) && !d.hecho ? `<p>¡Ese era el último! Márcala como terminada para ponerle nota.</p>` : ""}${f.lista.map(([t, k]) => {
+    const eps = temporadas.get(f.tmdb + "x" + t) || [], v = t < c[0] ? k : t === c[0] ? Math.min(k, c[1]) : 0;
+    return `<details data-n="${t}" data-serie="${id}" ${abre === t ? "open" : ""}><summary><span>Temporada ${t}</span><span class="suave">${v === k ? "Vista" : `${v}/${k}`}</span></summary>${abre === t ? `<ol>${Array.from({ length: Math.max(k, eps.length) }, (_, i) => {
+      const n = i + 1, e = eps.find(x => x.n === n), si = visto(t, n), dentro = `<i>${svg(I.ok)}</i><span><b>${n}. ${esc(e?.titulo || `Capítulo ${n}`)}</b>${e?.fecha ? `<small>${e.fecha > hoy() ? "Sale el " : ""}${fecha(e.fecha + "T12:00")}${e.minutos ? `, ${e.minutos} min` : ""}</small>` : ""}</span>`;
+      return `<li class="${si ? "hecha" : ""}">${d.hecho ? `<div>${dentro}</div>` : `<button data-a="cine-hasta" data-id="${id}" data-t="${t}" data-c="${n}" aria-pressed="${si}">${dentro}</button>`}</li>`; }).join("")}</ol>` : ""}</details>`; }).join("")}</section>`;
+}
+async function traerTemporada(d, n) {
+  const f = ficha(d), k = f?.tmdb + "x" + n; if (!f?.tmdb || temporadas.has(k) || pidiendo.has(k)) return;
+  pidiendo.add(k);
+  try { temporadas.set(k, await preguntar({ temporada: { id: f.tmdb, n } })); rehacerFicha(d.id); } catch { /* sin conexión quedan los números */ }
+  pidiendo.delete(k);
+}
+document.addEventListener("click", e => {
+  const s = e.target.closest(".episodios summary"); if (!s) return;
+  e.preventDefault(); const t = s.parentNode, id = t.dataset.serie; abierta[id] = t.open ? 0 : +t.dataset.n;
+  rehacerFicha(id); $(`.episodios [data-n="${t.dataset.n}"] summary`, dlg)?.focus({ preventScroll: true });
+});
+/* Vuelve a dibujar la ficha abierta sin moverla de sitio */
+function rehacerFicha(id) {
+  const e = dlg.open && $(".ficha", dlg); if (!e || e.dataset.id !== id || !datos[id]) return;
+  const y = dlg.scrollTop; dialogoFicha(datos[id]); dlg.scrollTop = y;
+}
+
+/* ---------- Colecciones (Los Vengadores 5/6) ----------
+   Cada una va en una fila de Fichas con todas sus películas, estén apuntadas o no */
+const nombreColeccion = n => String(n || "").replace(/\s*[-–:]?\s*\(?\b(la )?colecci[oó]n\)?\s*$/i, "").replace(/\s*collection$/i, "").trim() || n;
+const portadaDe = p => p ? "https://image.tmdb.org/t/p/w342" + p : "";
+function coleccion(id) {
+  const x = datos["coleccion-" + id]; if (!x || x.borrado) return null;
+  if (!leidas.has(x)) { let c = null; try { c = { id: +id, ...JSON.parse(x.titulo) }; } catch { /* fila estropeada */ } leidas.set(x, c); }
+  return leidas.get(x);
+}
+async function traerColeccion(id) {
+  const c = coleccion(id), k = "col" + id; if (!id || pidiendo.has(k) || (c && Date.now() - Date.parse(c.traida) < 30 * 864e5)) return;
+  pidiendo.add(k); // se queda puesto: una vez por sesión
+  try {
+    const x = await preguntar({ coleccion: { id } }), partes = x.partes.sort((a, b) => (a.fecha || "9").localeCompare(b.fecha || "9")).map(p => ({ ...p, titulo: p.titulo.slice(0, 80) }));
+    let t = JSON.stringify({ nombre: nombreColeccion(x.nombre), portada: x.portada, partes, traida: new Date().toISOString() });
+    if (t.length > 4900) t = JSON.stringify({ nombre: nombreColeccion(x.nombre), portada: x.portada, partes: partes.map(p => ({ ...p, titulo: p.titulo.slice(0, 40), portada: "" })), traida: new Date().toISOString() });
+    const f = "coleccion-" + id;
+    cambiar(datos[f] || { id: f, apartado: "fichas", autor: conf.nombre || "", creado: new Date().toISOString() }, { titulo: t, borrado: "" });
+    const e = dlg.open && $(".ficha", dlg); if (e) rehacerFicha(e.dataset.id);
+  } catch { /* otra vez será */ }
+}
+let tmdbDe, tmdbMapa;
+function porTmdb() { const l = titulos("pelis"); if (tmdbDe !== grupos) { tmdbMapa = new Map(l.map(d => [ficha(d)?.tmdb, d])); tmdbDe = grupos; } return tmdbMapa; }
+/* Cómo va: de las ya estrenadas, cuántas tienen nuestra nota */
+function vaColeccion(id) {
+  const c = coleccion(id); if (!c) return null;
+  const mias = porTmdb();
+  const partes = c.partes.map(p => { const d = mias.get(p.id), sale = !p.fecha || p.fecha > hoy(), e = d?.hecho ? estado(d) : null; return { ...p, d, sale, e, va: e?.r ? "nota" : e ? "vista" : d ? "pendiente" : sale ? "sale" : "falta" }; });
+  const cuentan = partes.filter(p => !p.sale || p.d?.hecho);
+  return { ...c, partes, hechas: cuentan.filter(p => p.va === "nota").length, total: cuentan.length };
+}
+const botonColeccion = x => { const v = vaColeccion(x.id); return `<button class="col-boton" data-a="coleccion" data-id="${x.id}" ${v ? "" : "disabled"}><span>Colección<b>${esc(v?.nombre || x.nombre)}</b></span>${v ? `<strong>${v.hechas}/${v.total}</strong>${svg(I.ir)}` : ""}</button>`; };
+function dialogoColeccion(id) {
+  const v = vaColeccion(id); if (!v) return;
+  const di = { nota: p => porDestapar(p.d, p.e) ? "¡Nota lista!" : `<span class="media">${svg(I.estrella)}${num(p.e.media)}</span>`, vista: p => p.e.meToca ? "Vista. Te toca opinar" : `Vista. Falta que opine ${su(p.e)}`, pendiente: () => "Pendiente de ver", falta: () => "Sin apuntar", sale: p => p.fecha ? `Se estrena en ${p.fecha.slice(0, 4)}` : "Sin fecha de estreno" };
+  const faltan = v.total - v.hechas;
+  abrir(`<div class="col"><h2>${esc(v.nombre)} <span>${v.hechas}/${v.total}</span></h2><p class="suave">${!faltan ? "¡La tenéis entera!" : faltan === 1 ? "Os falta una por reseñar." : `Os faltan ${faltan} por reseñar.`}</p>
+    <ul>${v.partes.map(p => { const dentro = `${cartel({ portada: portadaDe(p.portada) }, p.d ? generosDe(p.d)[0] : GENEROS.at(-1))}<span><b>${esc(p.titulo)}</b><small>${[p.fecha.slice(0, 4), di[p.va](p)].filter(Boolean).join(" · ").replace(/^(\d{4}) · (Se estrena)/, "$2")}</small></span>`;
+      return `<li class="va-${p.va}">${p.d ? `<button data-a="cine-ficha" data-id="${esc(p.d.id)}">${dentro}</button>` : `<div>${dentro}<button class="mover" data-a="cine-parte" data-id="${v.id}" data-parte="${p.id}" aria-label="Añadir ${esc(p.titulo)}">Añadir</button></div>`}</li>`; }).join("")}</ul>
+    <button class="boton flojo ancho" data-a="cerrar">Cerrar</button><p class="suave peq fuente">Datos de TMDB</p></div>`);
+  dlg.scrollTop = 0;
 }
 
 /* ---------- Buscar en TMDB, siempre a través del script de Google, que es quien tiene la clave ---------- */
@@ -1055,19 +1150,34 @@ document.addEventListener("input", e => {
   clearTimeout(tBusca); turno++;
   const texto = e.target.value.trim(), zona = $("#hallazgos");
   if (texto.length < 2) { zona.innerHTML = ""; return; }
-  tBusca = setTimeout(() => buscarTitulo(texto), 500);
+  if (borrador) { const ya = parecidas(texto); if (ya.length) pintarHallazgos(ya); }
+  tBusca = setTimeout(() => buscarTitulo(texto), 350);
 });
+/* Lo que ya se ha traído y encaja con lo escrito: así salen sugerencias al momento mientras llega la búsqueda */
+const encaja = (x, t) => { const n = llano(x.titulo); return n.startsWith(t) ? 2 : (" " + n).includes(" " + t) ? 1 : 0; };
+function parecidas(texto) {
+  const t = llano(texto), m = new Map();
+  for (const [k, l] of buscados) if (k.startsWith(borrador.tipo + ":")) for (const x of l) if (encaja(x, t)) m.set(x.id, x);
+  return [...m.values()].sort((a, b) => encaja(b, t) - encaja(a, t)).slice(0, 8);
+}
+function pintarHallazgos(l) {
+  hallazgos = l;
+  $("#hallazgos").innerHTML = `<ul>${l.map((x, i) => `<li><button type="button" data-a="cine-elegir" data-id="${i}">${cartel({ portada: x.portada.replace("/w342/", "/w92/") }, generosTmdb(x)[0] || GENEROS.at(-1))}<span><b>${esc(x.titulo)}</b><small>${esc(x.anio)}</small></span></button></li>`).join("")}</ul>`;
+}
 async function buscarTitulo(texto) {
-  const mio = ++turno, este = borrador, k = este.tipo + texto.toLowerCase(), pon = h => { if (mio === turno && este === borrador && dlg.open && !este.f) $("#hallazgos").innerHTML = h; };
-  pon(`<p class="suave peq">Buscando…</p>`);
+  const mio = ++turno, este = borrador, k = `${este.tipo}:${texto.toLowerCase()}`, vale = () => mio === turno && este === borrador && dlg.open && $("#hallazgos") && !este.f, di = t => { $("#hallazgos").innerHTML = `<p class="suave peq">${t}</p>`; };
+  if (!$("#hallazgos")) return; // se cerró el formulario antes de llegar a buscar
+  if (!$("#hallazgos li")) di("Buscando…");
   try {
     const l = buscados.get(k) || await preguntar({ buscar: { tipo: este.tipo, texto } });
-    buscados.set(k, l); if (mio !== turno) return;
-    hallazgos = l;
-    pon(l.length ? `<ul>${l.map((x, i) => `<li><button type="button" data-a="cine-elegir" data-id="${i}">${cartel({ portada: x.portada.replace("/w342/", "/w92/") }, generosTmdb(x)[0] || GENEROS.at(-1))}<span><b>${esc(x.titulo)}</b><small>${esc(x.anio)}</small></span></button></li>`).join("")}</ul><p class="suave peq">¿No está? Sigue abajo y apúntala a mano.</p>` : `<p class="suave peq">No la encuentro. Apúntala a mano.</p>`);
-  } catch (x) { pon(`<p class="suave peq">${MOTIVOS[x] || MOTIVOS.red}</p>`); }
+    buscados.set(k, l); if (!vale()) return;
+    // Primero las que empiezan por lo escrito; a igualdad, como las ordena TMDB
+    const t = llano(texto), orden = [...l].sort((a, b) => encaja(b, t) - encaja(a, t)), ya = parecidas(texto).filter(x => !l.some(y => y.id === x.id));
+    const todas = [...orden.filter(x => encaja(x, t)), ...ya, ...orden.filter(x => !encaja(x, t))].slice(0, 8);
+    todas.length ? pintarHallazgos(todas) : di("No la encuentro. Prueba con más letras, o apúntala a mano.");
+  } catch (x) { if (vale()) { di(MOTIVOS[x] || MOTIVOS.red); aMano(); } }
 }
-const conDetalle = (f, x) => ({ tmdb: x.id, titulo: x.titulo || f.titulo, anio: x.anio, portada: x.portada, sinopsis: x.sinopsis, generos: x.generos, idioma: x.idioma, duracion: x.duracion, temporadas: x.temporadas, capitulos: x.capitulos, donde: x.donde, alquiler: x.alquiler, traida: new Date().toISOString() });
+const conDetalle = (f, x) => ({ tmdb: x.id, titulo: x.titulo || f.titulo, anio: x.anio, portada: x.portada, sinopsis: x.sinopsis, generos: x.generos, idioma: x.idioma, duracion: x.duracion, temporadas: x.temporadas, capitulos: x.capitulos, donde: x.donde, alquiler: x.alquiler, fecha: x.fecha, coleccion: x.coleccion && { id: x.coleccion.id, nombre: nombreColeccion(x.coleccion.nombre) }, lista: x.lista, traida: new Date().toISOString() });
 function pintarElegida() {
   const f = borrador?.f, z = $("#elegida"); if (!z) return;
   z.innerHTML = f ? `<div class="ficha-t">${cartel(f, generosTmdb(f)[0] || GENEROS.at(-1))}<div><b>${esc(f.titulo)}</b><p class="peq">${esc([f.anio, borrador.trayendo ? "trayendo el resto…" : cuanto(f)].filter(Boolean).join(", "))}</p>${f.sinopsis ? `<p class="suave peq resumen">${esc(f.sinopsis)}</p>` : ""}<button class="enlace peq" type="button" data-a="cine-soltar">No es esta</button></div></div>` : "";
@@ -1080,7 +1190,7 @@ async function elegirHallazgo(x) {
   // En las series, lo que TMDB no sabe decir (Terror, Romance) se respeta si ya estaba marcado
   const suyos = generosTmdb(x);
   for (const c of form.querySelectorAll("[name=genero]")) { const g = GENEROS.find(y => y.id === c.value); c.checked = suyos.includes(g) || (c.checked && (!suyos.length || (este.tipo === "series" && !!g.soloPelis))); }
-  pintarElegida(); mirarRepetida(); dlg.scrollTop = 0;
+  aMano(); pintarElegida(); mirarRepetida(); dlg.scrollTop = 0;
   let f = null;
   try { f = conDetalle(x, await preguntar({ ficha: { tipo: este.tipo, id: x.id } })); } catch { /* se queda con lo de la búsqueda */ }
   este.trayendo = false;
@@ -1088,8 +1198,11 @@ async function elegirHallazgo(x) {
   if (f) este.f = f;
   if (este.id) { // se guardó antes de que llegara el resto
     const d = datos[este.id];
-    if (f && d && !d.borrado) lote(() => { ponerFicha(d.id, f); if (!d.nota && f.donde.length) cambiar(d, { nota: f.donde.join(", ") }); });
-  } else if (este === borrador && form.isConnected) { if (f && !form.donde.value) form.donde.value = f.donde.join(", "); pintarElegida(); }
+    if (f && d && !d.borrado) lote(() => { ponerFicha(d.id, f); const m = {}; if (!d.nota && f.donde.length) m.nota = f.donde.join(", "); if (!x.generos.length && d.coste === GENEROS.at(-1).id && generosTmdb(f).length) m.coste = generosTmdb(f).map(g => g.id).join(); if (Object.keys(m).length) cambiar(d, m); });
+    if (f?.coleccion) traerColeccion(f.coleccion.id);
+  } else if (este === borrador && form.isConnected) {
+    if (f && !x.generos.length) for (const c of form.querySelectorAll("[name=genero]")) if (generosTmdb(f).some(g => g.id === c.value)) c.checked = true;
+    if (f && !form.donde.value) form.donde.value = f.donde.join(", "); pintarElegida(); }
 }
 /* Dónde se ve cambia a menudo: al abrir una ficha de más de un mes se vuelve a pedir. Y TMDB no deja guardar sus datos más de seis meses */
 const refrescando = new Set();
@@ -1101,7 +1214,11 @@ async function refrescarFicha(d) {
     if (a && !a.borrado) lote(() => { ponerFicha(d.id, n); if (a.nota === (f.donde || []).join(", ")) cambiar(a, { nota: n.donde.join(", ") }); });
   } catch { refrescando.delete(d.id); }
 }
-async function refrescarViejas() { for (const d of titulos().filter(d => Date.now() - Date.parse(ficha(d)?.traida) > 150 * 864e5).slice(0, 5)) await refrescarFicha(d); }
+async function refrescarViejas() {
+  const f = d => ficha(d), l = titulos().filter(d => f(d)?.tmdb && (!f(d).lista || Date.now() - Date.parse(f(d).traida) > 150 * 864e5)).slice(0, 15);
+  for (const d of l) { await refrescarFicha(d); if (!refrescando.has(d.id) || !ficha(d)?.lista) return; } // si falla o el script es el de antes, no insiste
+  for (const id of new Set(titulos("pelis").map(d => f(d)?.coleccion?.id).filter(Boolean))) if (!coleccion(id)) await traerColeccion(id);
+}
 setTimeout(refrescarViejas, 20000);
 
 /* ---------- Las notas y la reseña ----------
@@ -1258,9 +1375,17 @@ function listaResenas() {
   const t = llano(visor.texto), l = vistasCine().filter(d => (!visor.tipo || d.apartado === visor.tipo) && (!visor.genero || generosDe(d).some(g => g.id === visor.genero)) && (!t || llano(d.titulo).includes(t))).map(d => ({ d, e: estado(d) }));
   const fecha = (a, b) => b.d.hecho.localeCompare(a.d.hecho);
   l.sort(visor.orden === "nota" ? (a, b) => b.e.media - a.e.media || fecha(a, b) : fecha);
-  return { tocan: l.filter(x => x.e.meToca), resto: l.filter(x => !x.e.meToca) };
+  const resto = l.filter(x => !x.e.meToca);
+  return { tocan: l.filter(x => x.e.meToca), resto: visor.orden === "fecha" && !t && !visor.genero ? juntar(resto, l) : resto };
 }
-function fichaVista({ d, e }) {
+/* Dos o más de una colección salen como una sola, en el sitio de la última que se vio. Al buscar, filtrar por género u ordenar por nota van sueltas */
+function juntar(l, todas) {
+  const n = {}, puesta = new Set(), de = new Map(todas.map(x => [x, x.d.apartado === "pelis" ? ficha(x.d)?.coleccion?.id : 0]));
+  for (const c of de.values()) if (c) n[c] = (n[c] || 0) + 1;
+  return l.flatMap(x => { const c = de.get(x); if (!c || n[c] < 2 || !coleccion(c)) return [x]; if (puesta.has(c)) return []; puesta.add(c); return [{ col: c }]; });
+}
+function fichaVista({ d, e, col }) {
+  if (col) { const v = vaColeccion(col); return `<li class="monton"><button data-a="coleccion" data-id="${col}">${cartel({ portada: portadaDe(v.portada || v.partes.find(p => p.d)?.portada) }, GENEROS.at(-1))}<b>${esc(v.nombre)}</b><span><span class="media">${v.hechas}/${v.total}</span></span></button></li>`; }
   const txt = e.r ? (porDestapar(d, e) ? `<em>¡Nota lista!</em>` : `<span class="media">${svg(I.estrella)}${num(e.media)}</span>`) : e.meToca ? `<em>Pon tu nota</em>` : `Falta que opine ${su(e)}`;
   return `<li><button data-a="cine-ficha" data-id="${esc(d.id)}">${cartel(ficha(d), generosDe(d)[0])}<b>${esc(d.titulo)}</b><span>${e.r && e.meToca ? `<em>${e.fase === "frases" ? "Defiéndete" : "Vota otra vez"}</em>` : txt}</span></button></li>`;
 }
@@ -1291,13 +1416,16 @@ function mirarRepetida() {
   const t = llano(form.titulo.value), k = borrador?.f?.tmdb, d = t && de(borrador.tipo).find(x => k && ficha(x)?.tmdb ? ficha(x).tmdb === k : llano(x.titulo) === t);
   z.innerHTML = d ? `<p><b>${d.hecho ? `Esta ya la ${d.apartado === "series" ? "terminasteis" : "visteis"} el ${fechaLarga(d.hecho)}.` : "Esta ya la tenéis en pendientes."}</b></p>${d.hecho ? `<button class="enlace" type="button" data-a="cine-pendiente" data-id="${esc(d.id)}">Volver a verla</button>` : ""}` : "";
 }
-function dialogoTitulo(d) {
-  const l = lugar(), tipo = d?.apartado || l.tipo, t = CINES[tipo], suyos = d ? generosDe(d) : l.genero ? [l.genero] : [], c = d && capitulo(d), g = gente(), quien = persona(d ? d.autor : conf.nombre);
+/* Al añadir, primero solo se busca; el resto sale al elegir una sugerencia o al pedir apuntarla a mano */
+const aMano = () => { const f = $("[data-form=titulo]", dlg); f?.classList.remove("buscando"); };
+function dialogoTitulo(d, nuevo) {
+  const tipo = d?.apartado || nuevo, t = CINES[tipo], suyos = d ? generosDe(d) : [], c = d && capitulo(d), g = gente(), quien = persona(d ? d.autor : conf.nombre);
   if (!t) return;
   borrador = { tipo, f: d ? ficha(d) : null, id: "" }; clearTimeout(tBusca); turno++;
   const sitios = [...new Set(titulos().map(x => x.nota).filter(Boolean))];
-  abrir(`<h2>${d ? `Editar ${t.una}` : `Añadir ${t.una}`}</h2><form class="pila" data-form="titulo" data-id="${esc(d?.id)}"><div id="elegida" role="status"></div>
-    <div><label><span>Título</span><input class="campo" name="titulo" required maxlength="200" autocomplete="off" placeholder="Escribe y la busco" value="${esc(d?.titulo)}"></label><div id="repetida" role="status"></div><div id="hallazgos" role="status"></div></div>
+  abrir(`<h2>${d ? `Editar ${t.una}` : `Añadir ${t.una}`}</h2><form class="pila ${d ? "" : "buscando"}" data-form="titulo" data-id="${esc(d?.id)}"><div id="elegida" role="status"></div>
+    <div><label><span>Título</span><input class="campo" name="titulo" required maxlength="200" autocomplete="off" autocapitalize="sentences" enterkeyhint="search" placeholder="Empieza a escribir: Shre…" value="${esc(d?.titulo)}"></label><div id="repetida" role="status"></div><div id="hallazgos" role="status"></div></div>
+    <div class="fila solo-buscar"><button class="boton flojo" type="button" data-a="cerrar">Cancelar</button><button class="boton flojo" type="button" data-a="cine-amano">Apuntarla a mano</button></div>
     <fieldset class="fichas"><legend class="rotulo">Géneros</legend>${GENEROS.map(x => `<label style="--c:${x.color}"><input type="checkbox" name="genero" value="${x.id}" ${suyos.includes(x) ? "checked" : ""}><b>${esc(x.nombre)}</b></label>`).join("")}${tipo === "series" ? `<p class="suave peq">TMDB no dice si una serie es de ${GENEROS.filter(x => x.soloPelis).map(x => x.nombre).join(" o de ")}. Si lo es, márcalo tú.</p>` : ""}</fieldset>
     ${tipo === "series" ? `<div class="fila mitades"><label><span>Temporada</span><input class="campo" name="temporada" type="number" inputmode="numeric" min="1" max="99" value="${c ? c[0] : 1}"></label><label><span>Capítulo</span><input class="campo" name="capitulo" type="number" inputmode="numeric" min="0" max="9999" value="${c ? c[1] : 0}"></label></div>` : ""}
     <label><span>¿Dónde se ve? (opcional)</span><input class="campo" name="donde" maxlength="300" autocomplete="off" list="sitios" value="${esc(d?.nota)}" placeholder="Netflix, el cine…"></label><datalist id="sitios">${sitios.map(x => `<option value="${esc(x)}">`).join("")}</datalist>
@@ -1305,6 +1433,8 @@ function dialogoTitulo(d) {
     <div class="fila">${d ? `<button class="boton mal" type="button" data-a="borrar" data-id="${esc(d.id)}">Borrar</button>` : ""}<button class="boton flojo" type="button" data-a="cerrar">Cancelar</button><button class="boton">${d ? "Guardar" : "Añadir"}</button></div>
 </form>`);
   pintarElegida();
+  if (!d) $("[name=titulo]", dlg).focus();
+  else if (!borrador.f) buscarTitulo(d.titulo); // apuntada a mano: se le busca ficha y carátula
 }
 /* Si alguien se cambia el nombre en Ajustes, sus notas se van con él */
 function mudarVotos(viejo, nuevo) {
@@ -1546,10 +1676,12 @@ document.addEventListener("click", async e => {
     case "volver": volver(); break;
     case "cine-azar": elegirCine(); break;
     case "cine-si": dlg.close(); sonar("hecho"); avisar("¡A por las palomitas!"); break;
-    case "cine-nueva": dialogoTitulo(); break;
+    case "cine-nueva": abrir(`<h2>¿Qué queréis añadir?</h2><div class="tipos elegir">${Object.entries(CINES).map(([k, c]) => `<button class="tipo" data-a="cine-tipo" data-id="${k}"><span class="cuadro" style="--c:${c.color}">${svg(c.trazo)}</span><b>Añadir ${c.una}</b></button>`).join("")}</div><button class="boton flojo ancho" data-a="cerrar">Cancelar</button>`); break;
+    case "cine-tipo": dialogoTitulo(null, b.dataset.id); break;
+    case "cine-amano": aMano(); $("[data-form=titulo] [name=titulo]", dlg).focus(); break;
     case "cine-ficha": if (d) dialogoFicha(d); break;
     case "cine-elegir": elegirHallazgo(hallazgos[+b.dataset.id]); break;
-    case "cine-soltar": borrador.f = null; pintarElegida(); mirarRepetida(); { const t = $("[data-form=titulo] [name=titulo]", dlg); t.focus(); t.select(); } break;
+    case "cine-soltar": borrador.f = null; if (!b.form?.dataset.id) $("[data-form=titulo]", dlg).classList.add("buscando"); pintarElegida(); mirarRepetida(); { const t = $("[data-form=titulo] [name=titulo]", dlg); t.focus(); t.select(); } break;
     case "cine-editar": if (d) dialogoTitulo(d); break;
     case "cine-vista": if (d) {
       cambiar(d, { hecho: new Date().toISOString() }); sonar("hecho");
@@ -1569,7 +1701,19 @@ document.addEventListener("click", async e => {
       if (q === "mia") guardarResena(d, mio, a?.actualizado);
       dialogoFicha(d);
     } break;
-    case "cine-mas": if (d) { const [t, c] = capitulo(d) || [1, 0]; ponerValor("capitulo-" + d.id, "capitulos", `${t}x${c + 1}`); sonar("guardar"); dialogoFicha(d); $("[data-a=cine-mas]", dlg).focus(); } break;
+    case "coleccion": dialogoColeccion(b.dataset.id); break;
+    case "cine-parte": { // añadir una que falta de la colección
+      const x = coleccion(b.dataset.id)?.partes.find(p => p.id === +b.dataset.parte); if (!x) break;
+      dialogoTitulo(null, "pelis"); elegirHallazgo({ id: x.id, titulo: x.titulo, anio: x.fecha.slice(0, 4), portada: portadaDe(x.portada), sinopsis: "", idioma: "", generos: [] }); break;
+    }
+    case "cine-hasta": if (d) { // toca un episodio: vistos hasta ahí; si era el último marcado, lo desmarca
+      const t = +b.dataset.t, c = +b.dataset.c, ya = capitulo(d), quita = ya && ya[0] === t && ya[1] === c, antes = (ficha(d)?.lista || []).find(x => x[0] === t - 1);
+      ponerValor("capitulo-" + d.id, "capitulos", !quita ? `${t}x${c}` : c > 1 ? `${t}x${c - 1}` : antes ? `${t - 1}x${antes[1]}` : ""); sonar("guardar");
+      repasarFicha(); $(`[data-a=cine-hasta][data-t="${t}"][data-c="${c}"]`, dlg)?.focus({ preventScroll: true });
+    } break;
+    case "cine-mas": if (d) { let [t, c] = capitulo(d) || [1, 0]; const l = ficha(d)?.lista || [], de = l.find(x => x[0] === t);
+      if (de && c >= de[1] && l.some(x => x[0] === t + 1)) { t++; c = 0; } // acabada la temporada, pasa a la siguiente
+      ponerValor("capitulo-" + d.id, "capitulos", `${t}x${c + 1}`); sonar("guardar"); dialogoFicha(d); $("[data-a=cine-mas]", dlg).focus(); } break;
     case "cine-pendiente": if (d) { alCerrar = null; dlg.close(); const era = d.hecho; cambiar(d, { hecho: "" }); avisar("Otra vez en pendientes. Vuestra reseña se queda guardada", () => cambiar(datos[d.id] || d, { hecho: era })); } break;
     case "suerte": sacarAlAzar(); break;
     case "sacar": if (d) { const azar = dlg.open; if (azar) dlg.close(); cambiar(d, { hecho: "fuera:" + new Date().toISOString() }); sonar("hecho");
@@ -1640,15 +1784,16 @@ document.addEventListener("submit", async e => {
     }
     case "titulo": {
       if (!v.titulo) { f.titulo.focus(); break; }
-      const d = datos[f.dataset.id], tipo = d ? d.apartado : lugar().tipo, g = new FormData(f).getAll("genero"), m = { titulo: v.titulo, nota: v.donde, coste: (g.length ? g : [GENEROS.at(-1).id]).join(), autor: v.autor || (d ? d.autor : conf.nombre) || "" };
+      if (f.classList.contains("buscando")) { f.titulo.blur(); break; } // Intro mientras se busca: solo esconde el teclado
+      const d = datos[f.dataset.id], tipo = d ? d.apartado : borrador.tipo, g = new FormData(f).getAll("genero"), m = { titulo: v.titulo, nota: v.donde, coste: (g.length ? g : [GENEROS.at(-1).id]).join(), autor: v.autor || (d ? d.autor : conf.nombre) || "" };
       let n;
       lote(() => {
         n = d ? cambiar(d, m) : crear(tipo, m.titulo, m);
         if (borrador) { borrador.id = n.id; ponerFicha(n.id, borrador.f); }
         if (tipo === "series") ponerValor("capitulo-" + n.id, "capitulos", +v.capitulo ? `${+v.temporada || 1}x${+v.capitulo}` : "");
       });
-      dlg.close(); sonar("guardar");
-      if (!d) avisar(generosDe(n).includes(lugar().genero) ? `Apuntada: ${v.titulo.slice(0, 30)}` : `Apuntada en ${generosDe(n)[0].nombre}`, () => cambiar(datos[n.id] || n, { borrado: "1" }));
+      dlg.close(); sonar("guardar"); { const c = ficha(n)?.coleccion; if (c) traerColeccion(c.id); }
+      if (!d) avisar(`Apuntada en ${generosDe(n).slice(0, 2).map(x => x.nombre).join(" y ")}`, () => cambiar(datos[n.id] || n, { borrado: "1" }));
       break;
     }
     case "voto": {
