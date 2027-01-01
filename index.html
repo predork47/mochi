@@ -17,18 +17,33 @@ const TEMPORADAS = {
     "inicio", "banco", "coche-rosa", "coche-crema", "polaroid", "historial", "ajustes", "taller", "ruleta",
     "mochi-feliz", "mochi-beso", "rul-mochis", "rul-sorpresa", "bolsa-cerrada", "bolsa-abierta", "bolsa-boca",
     "mochi-sorpresa", "inicio-sorpresa", "inicio-deslumbre", "mochi-porfis", "pelis",
-    "calendario-asomados", "calendario-contentos"] },
+    "calendario-asomados", "calendario-contentos", "plan-piratas"] },
   "san-valentin": { nombre: "San Valentín", desde: "02-10", hasta: "02-14", imagenes: [
     "inicio", "banco", "coche-rosa", "coche-crema", "polaroid", "historial", "ajustes", "taller", "ruleta",
     "mochi-feliz", "mochi-beso", "rul-mochis", "rul-sorpresa", "bolsa-cerrada", "bolsa-abierta", "bolsa-boca",
     "mochi-sorpresa", "inicio-sorpresa", "inicio-deslumbre", "mochi-porfis", "pelis",
-    "calendario-asomados", "calendario-contentos"] },
+    "calendario-asomados", "calendario-contentos", "plan-piratas"] },
   "halloween": { nombre: "Halloween", desde: "10-25", hasta: "10-31", murcielagos: true, imagenes: [
     "inicio", "banco", "coche-rosa", "coche-crema", "polaroid", "historial", "ajustes", "taller", "ruleta",
     "mochi-feliz", "mochi-beso", "rul-mochis", "rul-sorpresa", "bolsa-cerrada", "bolsa-abierta", "bolsa-boca",
     "mochi-sorpresa", "inicio-sorpresa", "inicio-deslumbre", "mochi-porfis", "pelis",
-    "calendario-asomados", "calendario-contentos"] }
+    "calendario-asomados", "calendario-contentos", "plan-piratas"] }
 };
+/* =============== FRASES DEL AVISO al sacar un plan del banco, según la temporada ===============
+   {nombre} y {plan} se cambian solos. De cada pareja, lo primero sale en grande y lo segundo debajo.
+   sube: lo que le sale en el plan a quien lo sacó. rincon: el dibujo llega cortado abajo y a la derecha, y va pegado a esa esquina.
+   Una temporada que no esté aquí usa las de "normal" */
+const AVISOS = {
+  "normal": { aviso: ["¡Al abordaje!", "{nombre} ha sacado «{plan}» del banco"], pregunta: "¿Te subes a bordo?",
+    ruleta: ["¡Tierra a la vista!", "La ruleta ha elegido «{plan}»"], boton: "¡Subo a bordo!", sube: "{nombre} ya está a bordo" },
+  "navidad": { rincon: true, aviso: ["¡Por la chimenea!", "{nombre} te trae «{plan}»"], pregunta: "¿Saltas tú también?",
+    ruleta: ["¡Ha caído un regalo!", "La ruleta ha elegido «{plan}»"], boton: "¡Voy detrás!", sube: "{nombre} ha saltado contigo" },
+  "san-valentin": { aviso: ["¡Flechazo!", "{nombre} ha apuntado a «{plan}»"], pregunta: "¿Te ha dado de lleno?",
+    ruleta: ["¡Cupido ha disparado a ciegas!", "Ha tocado «{plan}»"], boton: "¡Me has dado!", sube: "¡Diana! A {nombre} le ha encantado" },
+  "halloween": { aviso: ["¡Lanzando un hechizo!", "{nombre} ha invocado «{plan}»"], pregunta: "¿Te dejas hechizar?",
+    ruleta: ["¡La bola de cristal ha hablado!", "Os toca «{plan}»"], boton: "¡Me encanta!", sube: "¡Ha funcionado! {nombre} ha caído en el hechizo" }
+};
+const AVISO_VARIOS = "{nombre} viene con {número} planes", AVISO_VER = "Ver el plan";
 /* ============================================================================ */
 let temporadaPrueba = ""; // la que se elige en Ajustes; se olvida al cerrar la app
 const fallidas = new Set(), FICHERO = f => f;
@@ -38,19 +53,21 @@ const temporadaPorFecha = (d = new Date()) => {
 };
 const temporada = () => temporadaPrueba || temporadaPorFecha();
 /* Dirección de un dibujo: el de la temporada si existe y, si no, el normal */
-const foto = n => { const t = temporada(), f = `${t}/${n}.webp`; return FICHERO(t && TEMPORADAS[t].imagenes.includes(n) && !fallidas.has(f) ? f : n + ".webp"); };
+const foto = (n, t = temporada()) => { const f = `${t}/${n}.webp`; return FICHERO(t && TEMPORADAS[t].imagenes.includes(n) && !fallidas.has(f) ? f : n + ".webp"); };
 const hayNieve = () => !!TEMPORADAS[temporada()]?.nieve;
 const hayMurcielagos = () => !!TEMPORADAS[temporada()]?.murcielagos;
 /* Con su dibujo puesto, el coche es un trineo (nieve) o una carroza (murciélagos): ni humo ni traqueteo */
-const tipoCoche = n => foto(n) === FICHERO(n + ".webp") ? "" : hayNieve() ? "trineo" : hayMurcielagos() ? "carroza" : "";
+const tipoCoche = (n, t = temporada()) => foto(n, t) === FICHERO(n + ".webp") ? "" : TEMPORADAS[t]?.nieve ? "trineo" : TEMPORADAS[t]?.murcielagos ? "carroza" : "";
+/* Lo que está dentro de un data-de="navidad" enseña siempre los dibujos de esa temporada (data-de="" son los normales) */
+const suTemporada = e => e.closest("[data-de]")?.dataset.de ?? temporada();
 function vestirFotos() {
   document.documentElement.dataset.temporada = temporada();
-  for (const c of document.querySelectorAll(".coche")) { const t = tipoCoche(c.querySelector("img").dataset.foto); for (const k of ["trineo", "carroza"]) c.classList.toggle(k, k === t); }
-  for (const i of document.querySelectorAll("img[data-foto]")) { const u = foto(i.dataset.foto); if (i.getAttribute("src") !== u) i.src = u; }
+  for (const c of document.querySelectorAll(".coche")) { const t = tipoCoche(c.querySelector("img").dataset.foto, suTemporada(c)); for (const k of ["trineo", "carroza"]) c.classList.toggle(k, k === t); }
+  for (const i of document.querySelectorAll("img[data-foto]")) { const u = foto(i.dataset.foto, suTemporada(i)); if (i.getAttribute("src") !== u) i.src = u; }
 }
 /* Si un dibujo de temporada está en la lista pero no se puede cargar, sale el normal */
 addEventListener("error", e => {
-  const n = e.target.dataset?.foto, t = temporada(), f = `${t}/${n}.webp`;
+  const n = e.target.dataset?.foto, t = n ? suTemporada(e.target) : "", f = `${t}/${n}.webp`;
   if (n && t && !fallidas.has(f) && e.target.getAttribute("src") === FICHERO(f)) { fallidas.add(f); vestirFotos(); }
 }, true);
 </script>
@@ -391,9 +408,12 @@ input[type=date]{appearance:none;-webkit-appearance:none}input[type=date]::-webk
 .a-bordo{display:flex;align-items:center;gap:8px;margin:14px 0 0}.a-bordo svg{width:22px;height:22px;flex:none;fill:#DD4562;stroke:none}.a-bordo span{min-width:0;overflow-wrap:anywhere}
 .abordaje{text-align:center}.abordaje .mar{margin:-22px -22px 0;padding:18px 22px 0;overflow:hidden}.abordaje .mar img{display:block;width:min(340px,94%);height:auto;margin:0 auto;transform-origin:50% 92%;animation:abordar 1.15s .12s backwards}
 @keyframes abordar{0%{transform:translateX(-135%) rotate(-3deg);animation-timing-function:cubic-bezier(.2,.5,.45,1)}60%{transform:translateX(5.5%) rotate(2.4deg);animation-timing-function:ease-in-out}80%{transform:translateX(-2%) rotate(-1deg);animation-timing-function:ease-in-out}100%{transform:none}}
-.abordaje h2{margin:12px 0 4px;font-size:27px}.abordaje p{font-size:18px;line-height:1.35;overflow-wrap:anywhere}.abordaje .pregunta{font-weight:650;margin:14px 0 16px}.abordaje .boton+.boton{margin-top:10px}
-.abordaje ul{display:grid;gap:10px;margin:14px 0 0;text-align:left}.abordaje li{display:flex;gap:11px;align-items:flex-start}.abordaje li i{width:20px;height:20px;flex:none;margin-top:2px;border-radius:50%;background:var(--c);border:1.5px solid var(--sobrecolor)}.abordaje li span{min-width:0;overflow-wrap:anywhere}.abordaje li b{font-weight:620}.abordaje li small{display:block;font-size:15px;color:var(--suave)}
-body:has(dialog[open] .abordaje) #nueva{display:none}@media(prefers-reduced-motion:reduce){.abordaje .mar img{animation:none}}
+.abordaje.rincon{display:flex;flex-direction:column-reverse;margin-bottom:-22px}.rincon .mar{margin:6px -22px 0;padding:0}.rincon .mar img{width:min(356px,100%);margin:0 0 0 auto}.rincon h2{margin-top:2px}
+.de-prueba{margin-bottom:22px;padding-bottom:16px;border-bottom:1.5px solid var(--raya);text-align:center}.de-prueba>div{display:flex;gap:8px;margin-top:8px}.de-prueba button{flex:1;min-height:48px;padding:4px 6px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--raya);font-size:15px;font-weight:600}.de-prueba [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--boton)}
+.t-aviso{font-size:18px;font-weight:650;margin:22px 0 0}.temas.dos [data-a=probar-aviso]{min-height:52px}
+.abordaje h2{margin:12px 0 4px;font-size:27px;line-height:1.15;text-wrap:balance}.abordaje p{font-size:18px;line-height:1.35;overflow-wrap:anywhere}.abordaje .pregunta{font-weight:650;margin:14px 0 16px}.abordaje .boton+.boton{margin-top:10px}
+.abordaje ul{display:grid;gap:10px;margin:14px 0 0;text-align:left;max-height:30dvh;overflow:auto}.abordaje li{display:flex;gap:11px;align-items:flex-start}.abordaje li i{width:20px;height:20px;flex:none;margin-top:2px;border-radius:50%;background:var(--c);border:1.5px solid var(--sobrecolor)}.abordaje li span{min-width:0;overflow-wrap:anywhere}.abordaje li b{font-weight:620}.abordaje li small{display:block;font-size:15px;color:var(--suave)}
+@media(max-height:700px){.abordaje .mar img,.rincon .mar img{width:min(250px,80%)}}body:has(dialog[open] .abordaje) #nueva{display:none}@media(prefers-reduced-motion:reduce){.abordaje .mar img{animation:none}}
 .novedades{text-align:center}.novedades h2{margin:4px 0 4px;font-size:27px}
 .novedades .heroe{position:relative;width:min(250px,76%);aspect-ratio:840/590;margin:10px auto 6px;transform-origin:52% 92%;animation:mecerse 1.5s ease-in-out infinite alternate}
 .heroe img{position:absolute;inset:0;width:100%;height:100%}
@@ -644,7 +664,7 @@ const temaElegido = () => TEMAS[leer("tema", "auto")] ? leer("tema", "auto") : "
 const temaQueToca = () => temaElegido() === "auto" ? (sistemaOscuro.matches ? "oscuro" : "claro") : temaElegido();
 const CARAS = { solo: "mochi-sorpresa", oscuro: "inicio-sorpresa", claro: "inicio-deslumbre" };
 /* Carga dibujos por adelantado; si cambia la temporada, vuelve a pedirlos */
-const cargador = nombres => { let clave, listo; return () => { const us = nombres.map(foto), k = us.join(); if (k !== clave) { clave = k; listo = Promise.all(us.map(u => { const i = new Image(); i.src = u; return i.decode().then(() => i, () => { clave = ""; }); })); } return listo; }; };
+const cargador = nombres => { let clave, listo; return () => { const us = nombres.map(n => foto(n)), k = us.join(); if (k !== clave) { clave = k; listo = Promise.all(us.map(u => { const i = new Image(); i.src = u; return i.decode().then(() => i, () => { clave = ""; }); })); } return listo; }; };
 let cambiandoTema = false;
 const cargarCaras = cargador(Object.values(CARAS));
 const espera = ms => new Promise(ok => setTimeout(ok, ms));
@@ -886,18 +906,38 @@ let tripulacion = [], zarpando = false;
 async function mirarAbordaje() {
   if (zarpando || !buenMomento() || !porAbordar().length) return;
   zarpando = true;
-  const src = FICHERO("plan-piratas.webp"), i = new Image(); i.src = src;
+  const t = temporada(), i = new Image(); i.src = foto("plan-piratas", t);
   await Promise.race([i.decode().catch(() => {}), new Promise(ok => setTimeout(ok, 4000))]);
   zarpando = false;
   const l = porAbordar(); if (!l.length || !buenMomento()) return;
-  const azar = d => quienSaco(d).nota === "ruleta", todosAzar = l.every(azar), quien = d => esc(quienSaco(d).autor), uno = l.length === 1 && l[0];
-  tripulacion = l.map(d => d.id);
-  abrir(`<div class="abordaje"><div class="mar"><img decoding="sync" src="${src}" alt="" width="760" height="538"></div><h2>${todosAzar ? "¡Tierra a la vista!" : "¡Al abordaje!"}</h2>
-    <p>${uno ? (todosAzar ? `La ruleta ha elegido «${esc(uno.titulo)}»` : `${quien(uno)} ha sacado «${esc(uno.titulo)}» del banco`) : todosAzar ? `La ruleta ha elegido ${l.length} planes` : `Han salido ${l.length} planes del banco`}</p>
-    ${uno ? "" : `<ul>${l.map(d => `<li style="--c:var(--c-${costeDe(d).id})"><i></i><span><b>${esc(d.titulo)}</b>${todosAzar ? "" : `<small>${azar(d) ? "Lo ha elegido la ruleta" : `Lo ha sacado ${quien(d)}`}</small>`}</span></li>`).join("")}</ul>`}
-    <p class="pregunta">¿Te subes a bordo?</p><button class="boton ancho" data-a="a-bordo">¡Subo a bordo!</button><button class="boton flojo ancho" data-a="ver-abordaje">${uno ? "Ver el plan" : "Ver los planes"}</button></div>`);
+  tripulacion = l.map(d => d.id); tempAviso = t;
+  abrir(avisoPlan(l.map(d => ({ titulo: d.titulo, coste: costeDe(d).id, quien: quienSaco(d).autor, azar: quienSaco(d).nota === "ruleta" })), t));
   dlg.scrollTop = 0;
   lote(() => { for (const d of l) ponerValor(idAbordo(d), "abordo:" + d.id, "visto"); }); // una sola vez por plan
+}
+let tempAviso = "";
+const frasesAviso = t => AVISOS[t] || AVISOS.normal;
+const rellenar = (f, x) => esc(f.replace(/\{(nombre|plan|número)\}/g, (_, k) => x[k] ?? ""));
+/* Un nombre larguísimo se corta por palabras: entero se ve en el plan */
+const recortar = (t, n = 80) => t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, "") + "…";
+/* l = los planes que han salido ({ titulo, coste, quien, azar }) y t = la temporada. Lo usan el aviso de verdad y las pruebas */
+function avisoPlan(l, t, prueba = "") {
+  const f = frasesAviso(t), uno = l.length === 1 && l[0], [grande, debajo] = l.every(x => x.azar) ? f.ruleta : f.aviso, quien = l.find(x => x.quien).quien, a = prueba ? `data-prueba="${prueba}"` : "";
+  return `<div class="abordaje${f.rincon ? " rincon" : ""}" data-de="${t}"><div class="mar"><img decoding="sync" data-foto="plan-piratas" src="${foto("plan-piratas", t)}" alt="" width="760" height="538"></div><div class="dice"><h2>${esc(grande)}</h2>
+    <p>${uno ? rellenar(debajo, { nombre: quien, plan: recortar(uno.titulo) }) : rellenar(AVISO_VARIOS, { nombre: quien, número: l.length })}</p>
+    ${uno ? "" : `<ul>${l.map(x => `<li style="--c:var(--c-${x.coste})"><i></i><span><b>${esc(recortar(x.titulo))}</b>${x.azar ? `<small>Lo ha elegido la ruleta</small>` : ""}</span></li>`).join("")}</ul>`}
+    <p class="pregunta">${esc(f.pregunta)}</p><button class="boton ancho" data-a="a-bordo" ${a}>${esc(f.boton)}</button><button class="boton flojo ancho" data-a="ver-abordaje" ${a}>${AVISO_VER}</button></div></div>`;
+}
+const fraseSube = (t, nombre) => frasesAviso(t).sube.replace("{nombre}", nombre);
+/* Para verlo sin sacar ningún plan: nada de esto se guarda ni le llega al otro */
+const TIPOS_AVISO = { uno: "Un plan", ruleta: "La ruleta", varios: "Varios" };
+function avisoDeMentira(t, tipo) {
+  const quien = elOtro() || "Mochi", x = { titulo: "Ver amanecer desde la playa", coste: "gratis", quien, azar: tipo === "ruleta" };
+  return avisoPlan(tipo === "varios" ? [x, { titulo: "Cenar sushi", coste: "poquito", quien, azar: true }, { titulo: "Dormir en una casa cueva", coste: "capricho", quien }] : [x], t, t || "normal");
+}
+function probarAviso(t, tipo = "uno") {
+  abrir(`<div class="de-prueba"><p class="suave peq">Es solo una prueba</p><div>${Object.entries(TIPOS_AVISO).map(([k, n]) => `<button data-a="probar-aviso" data-id="${t}" data-tipo="${k}" aria-pressed="${k === tipo}">${n}</button>`).join("")}</div></div>` + avisoDeMentira(t, tipo));
+  dlg.scrollTop = 0;
 }
 
 /* ---------- ¿Hay versión nueva? ---------- */
@@ -1122,7 +1162,7 @@ function pintarCamino() {
     const c = costeDe(d), f = cita(d), ps = pasos(d), ok = ps.filter(p => p.hecho).length;
     return `<li class="plan" data-plan="${esc(d.id)}" style="--c:var(--c-${c.id});--p:var(--p-${c.id})">
       <button class="plan-t" data-a="editar" data-id="${esc(d.id)}"><strong>${esc(d.titulo)}</strong><span>${esc([c.nombre, d.autor].filter(Boolean).join(", "))}</span>${d.nota ? `<span>${esc(d.nota)}</span>` : ""}</button>
-      ${aBordo(d).map(x => `<p class="a-bordo">${svg(I.corazon)}<span><b>${esc(x.autor)}</b> ya está a bordo</span></p>`).join("")}
+      ${aBordo(d).map(x => `<p class="a-bordo">${svg(I.corazon)}<span>${esc(x.nota || fraseSube("", x.autor))}</span></p>`).join("")}
       <div class="cuando"><b>${cuentaAtras(f)}</b><label><span>${f ? "Cambiar día" : "Poner día"}</span><input class="campo" type="date" data-cita="${esc(d.id)}" value="${esc(f)}"></label></div>
       <div class="carretera"><svg class="meta" viewBox="0 0 24 24" aria-hidden="true"><path d="${I.camino}"/></svg>
         <button class="coche ${tipoCoche("coche-" + conductor(d))}" data-a="conductor" data-id="${esc(d.id)}" data-coche="${esc(d.id)}" style="--p:${ps.length ? (ok / ps.length).toFixed(3) : 0}" aria-label="Cambiar quién conduce"><i class="humo"><b></b></i><img decoding="sync" data-foto="coche-${conductor(d)}" src="${foto("coche-" + conductor(d))}" alt="" width="456" height="285"></button></div>
@@ -2014,7 +2054,8 @@ function montarAjustes() {
   <label><span>Clave</span><input class="campo" name="clave" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(conf.clave)}"></label>
   <p class="estado mal" id="fallo" style="margin:0" role="alert" hidden></p><button class="boton">Guardar</button></form>
   <section class="apuntar"><h2 id="t-tema">Tema</h2><div class="temas" role="radiogroup" aria-labelledby="t-tema">${Object.entries(TEMAS).map(([k, n]) => `<button type="button" role="radio" data-tema-op="${k}">${iconoTema(k)}<span>${n}</span></button>`).join("")}</div></section>
-  <section class="apuntar"><h2 id="t-tempo">Dibujos de temporada</h2><p class="suave peq" style="margin:6px 0 0">Cambian solos con la fecha. Aquí puedes probarlos sin esperar: solo se ven en este móvil y, al cerrar la app, vuelven los que tocan.</p><div class="temas dos" role="radiogroup" aria-labelledby="t-tempo">${[["", "Según la fecha", "Ahora: " + (TEMPORADAS[temporadaPorFecha()]?.nombre || "normales")], ...Object.entries(TEMPORADAS).map(([k, t]) => [k, t.nombre, `${diaMes(t.desde)} al ${diaMes(t.hasta)}`])].map(([k, n, f]) => `<button type="button" role="radio" aria-checked="${temporadaPrueba === k}" data-tempo-op="${k}"><span>${n}</span><small>${f}</small></button>`).join("")}</div></section>
+  <section class="apuntar"><h2 id="t-tempo">Dibujos de temporada</h2><p class="suave peq" style="margin:6px 0 0">Cambian solos con la fecha. Aquí puedes probarlos sin esperar: solo se ven en este móvil y, al cerrar la app, vuelven los que tocan.</p><div class="temas dos" role="radiogroup" aria-labelledby="t-tempo">${[["", "Según la fecha", "Ahora: " + (TEMPORADAS[temporadaPorFecha()]?.nombre || "normales")], ...Object.entries(TEMPORADAS).map(([k, t]) => [k, t.nombre, `${diaMes(t.desde)} al ${diaMes(t.hasta)}`])].map(([k, n, f]) => `<button type="button" role="radio" aria-checked="${temporadaPrueba === k}" data-tempo-op="${k}"><span>${n}</span><small>${f}</small></button>`).join("")}</div>
+  <h3 class="t-aviso">El aviso de un plan nuevo</h3><p class="suave peq" style="margin:4px 0 0">Así le sale al otro cuando sacas un plan del banco. Es una prueba: no se guarda ni le llega a nadie.</p><div class="temas dos">${[["", "Normal"], ...Object.entries(TEMPORADAS).map(([k, t]) => [k, t.nombre])].map(([k, n]) => `<button type="button" data-a="probar-aviso" data-id="${k}"><span>${n}</span></button>`).join("")}</div></section>
   <section class="apuntar interruptor"><h2 id="t-son">Sonidos</h2><button role="switch" aria-checked="${conSonido()}" aria-labelledby="t-son" data-a="sonido"><i></i></button></section>
   <section class="apuntar creditos"><h2>Créditos</h2><a href="https://www.themoviedb.org" target="_blank" rel="noopener"><img src="tmdb.svg" alt="The Movie Database (TMDB)" width="273" height="36"></a>
   <p lang="en">This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p><p class="suave peq">Mochi usa los datos y las portadas de TMDB, pero TMDB no la avala, certifica ni aprueba.</p>
@@ -2268,8 +2309,15 @@ document.addEventListener("click", async e => {
     case "sacar": if (d) { const azar = dlg.open; if (azar) dlg.close(); lote(() => apuntarSalida(cambiar(d, { hecho: "fuera:" + new Date().toISOString() }), azar)); sonar("hecho");
       if (azar) { ir(CAMINO); pantalla(); }
       avisar("¡Plan en camino!", () => cambiar(datos[d.id] || d, { hecho: "" })); } break;
-    case "a-bordo": dlg.close(); lote(() => { for (const id of tripulacion) if (datos[id]) ponerValor(idAbordo(datos[id]), "abordo:" + id, "si"); }); sonar("hecho"); break;
-    case "ver-abordaje": dlg.close(); ir(CAMINO); pantalla(); $(tripulacion.map(id => `[data-plan="${CSS.escape(id)}"]`).join())?.scrollIntoView({ block: "start" }); break;
+    case "a-bordo": case "ver-abordaje": if (b.dataset.prueba) {
+        const t = b.dataset.prueba === "normal" ? "" : b.dataset.prueba; if (dlg.open) dlg.close();
+        avisar(b.dataset.a === "a-bordo" ? `A quien lo sacó le saldría: «${fraseSube(t, conf.nombre)}»` : "Te llevaría al plan, en «En camino»"); break;
+      }
+      if (b.dataset.a === "ver-abordaje") { dlg.close(); ir(CAMINO); pantalla(); $(tripulacion.map(id => `[data-plan="${CSS.escape(id)}"]`).join())?.scrollIntoView({ block: "start" }); break; }
+      dlg.close(); lote(() => { for (const id of tripulacion) if (datos[id]) {
+        const k = idAbordo(datos[id]); cambiar(datos[k] || { id: k, apartado: "abordo:" + id, autor: conf.nombre, creado: new Date().toISOString() }, { titulo: "si", nota: fraseSube(tempAviso, conf.nombre), borrado: "" });
+      } }); sonar("hecho"); break;
+    case "probar-aviso": probarAviso(b.dataset.id, b.dataset.tipo); break;
     case "limpiar": if (elegidas) elegidas = null; else if (sucesos().length) { elegidas = new Set(); $("#aviso").hidden = true; } else avisar("El historial ya está vacío"); pintar(); break;
     case "no-elegir": elegidas = null; pintar(); break;
     case "elegir": { const k = b.dataset.id; if (!elegidas) break; elegidas.has(k) ? elegidas.delete(k) : elegidas.add(k); pintar(); break; }
