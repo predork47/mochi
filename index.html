@@ -11,23 +11,24 @@
    imagenes: las que ya existen en la carpeta de esa temporada (navidad/inicio.webp → "inicio").
              Mismo nombre y mismo tamaño que la normal. Las que no estén en la lista salen normales.
    nieve: copitos al dar el beso, y trineo que se desliza en vez de coche con humo.
-   murcielagos: revolotean al dar el beso, y carroza que se balancea en vez de coche con humo. */
+   murcielagos: revolotean al dar el beso, y carroza que se balancea en vez de coche con humo.
+   genero: el que sale el primero en el catálogo de pelis y series. */
 const TEMPORADAS = {
   "navidad": { nombre: "Navidad", desde: "12-01", hasta: "01-06", nieve: true, imagenes: [
     "inicio", "banco", "coche-rosa", "coche-crema", "polaroid", "historial", "ajustes", "taller", "ruleta",
     "mochi-feliz", "mochi-beso", "rul-mochis", "rul-sorpresa", "bolsa-cerrada", "bolsa-abierta", "bolsa-boca",
     "mochi-sorpresa", "inicio-sorpresa", "inicio-deslumbre", "mochi-porfis", "pelis",
-    "calendario-asomados", "calendario-contentos", "plan-piratas"] },
-  "san-valentin": { nombre: "San Valentín", desde: "02-10", hasta: "02-14", imagenes: [
+    "calendario-asomados", "calendario-contentos", "plan-piratas", "cine-pelis", "cine-series"] },
+  "san-valentin": { nombre: "San Valentín", desde: "02-10", hasta: "02-14", genero: "romance", imagenes: [
     "inicio", "banco", "coche-rosa", "coche-crema", "polaroid", "historial", "ajustes", "taller", "ruleta",
     "mochi-feliz", "mochi-beso", "rul-mochis", "rul-sorpresa", "bolsa-cerrada", "bolsa-abierta", "bolsa-boca",
     "mochi-sorpresa", "inicio-sorpresa", "inicio-deslumbre", "mochi-porfis", "pelis",
-    "calendario-asomados", "calendario-contentos", "plan-piratas"] },
-  "halloween": { nombre: "Halloween", desde: "10-25", hasta: "10-31", murcielagos: true, imagenes: [
+    "calendario-asomados", "calendario-contentos", "plan-piratas", "cine-pelis", "cine-series"] },
+  "halloween": { nombre: "Halloween", desde: "10-25", hasta: "10-31", murcielagos: true, genero: "terror", imagenes: [
     "inicio", "banco", "coche-rosa", "coche-crema", "polaroid", "historial", "ajustes", "taller", "ruleta",
     "mochi-feliz", "mochi-beso", "rul-mochis", "rul-sorpresa", "bolsa-cerrada", "bolsa-abierta", "bolsa-boca",
     "mochi-sorpresa", "inicio-sorpresa", "inicio-deslumbre", "mochi-porfis", "pelis",
-    "calendario-asomados", "calendario-contentos", "plan-piratas"] }
+    "calendario-asomados", "calendario-contentos", "plan-piratas", "cine-pelis", "cine-series"] }
 };
 /* Todos los dibujos normales de la app, para el álbum. Esta lista se rellena sola con lo que hay en la carpeta al preparar cada versión;
    los de temporada salen de TEMPORADAS */
@@ -68,10 +69,12 @@ const foto = (n, t = temporada()) => { const f = `${t}/${n}.webp`; return FICHER
 const tipoCoche = (n, t = temporada()) => foto(n, t) === FICHERO(n + ".webp") ? "" : TEMPORADAS[t]?.nieve ? "trineo" : TEMPORADAS[t]?.murcielagos ? "carroza" : "";
 /* Lo que está dentro de un data-de="navidad" enseña siempre los dibujos de esa temporada (data-de="" son los normales) */
 const suTemporada = e => e.closest("[data-de]")?.dataset.de ?? temporada();
+/* Los del cine, disfrazados: su lienzo lleva margen de sobra alrededor para que los mochis midan lo mismo que en el normal y el gorro asome */
+const crece = (n, t = temporada()) => /^cine-(pelis|series)$/.test(n) && foto(n, t) !== FICHERO(n + ".webp");
 function vestirFotos() {
   document.documentElement.dataset.temporada = temporada();
   for (const c of document.querySelectorAll(".coche")) { const t = tipoCoche(c.querySelector("img").dataset.foto, suTemporada(c)); for (const k of ["trineo", "carroza"]) c.classList.toggle(k, k === t); }
-  for (const i of document.querySelectorAll("img[data-foto]")) { const u = foto(i.dataset.foto, suTemporada(i)); if (i.getAttribute("src") !== u) i.src = u; }
+  for (const i of document.querySelectorAll("img[data-foto]")) { const u = foto(i.dataset.foto, suTemporada(i)); if (i.getAttribute("src") !== u) { i.src = u; i.classList.toggle("crece", crece(i.dataset.foto, suTemporada(i))); } }
 }
 /* Si un dibujo de temporada está en la lista pero no se puede cargar, sale el normal */
 addEventListener("error", e => {
@@ -342,6 +345,8 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .cuadro{position:relative;display:grid;place-items:center;aspect-ratio:4/3;background:var(--c);color:var(--sobrecolor);overflow:hidden}
 .cuadro svg{width:46%;height:auto;fill:#ffffff8c;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 .cuadro img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.cuadro .grande{padding:3%}.tipo .cuadro{aspect-ratio:8/5}
+.tipo .cuadro .crece{inset:auto;left:-1.41%;bottom:-2.99%;width:102.81%;height:auto;max-width:none;padding:0;z-index:2}.tipo .cuadro .crece[data-foto=cine-series]{bottom:.18%}
+.tipo:has(.crece),.tipo .cuadro:has(.crece){overflow:visible}.tipo .cuadro:has(.crece){isolation:auto;border-radius:22px 22px 0 0}.tipo .cuadro:has(.crece)::before{z-index:0}
 .genero.vacia .cuadro{opacity:.5;filter:saturate(.55)}.genero.vacia b{font-weight:600}
 .vacio .cuadro{width:170px;margin:12px auto 14px;border-radius:22px}
 @media(min-width:520px){.catalogo{grid-template-columns:repeat(3,1fr)}}
@@ -518,7 +523,7 @@ dialog .pila{display:grid;gap:16px}
 const VERSION = 2027010103;
 /* Lo que se cuenta la primera vez que se abre cada versión. Si alguien se salta varias, las ve todas juntas */
 const NOVEDADES = [
-  { v: 2027010103, cosas: ["Decidme qué mochi es cada uno: el rosa o el blanco. Lo podéis cambiar en «Ajustes».", "Ahora conduce quien saca el plan del banco. Si lo elige la ruleta, decide la suerte; y si no os convence, tocad el coche."] },
+  { v: 2027010103, cosas: ["Decidme qué mochi es cada uno: el rosa o el blanco. Lo podéis cambiar en «Ajustes».", "Ahora conduce quien saca el plan del banco. Si lo elige la ruleta, decide la suerte; y si no os convence, tocad el coche.", "En «¿Qué vemos hoy?» también nos disfrazamos según la época, y en algunas fechas un género se cuela el primero."] },
   { v: 2027010102, cosas: ["Hemos envuelto las tarjetas en papel de regalo y estrenamos números.", "Ahora nos asomamos al «Calendario». Marcad un día que libréis los dos y mirad qué cara ponemos.", "Los días del calendario ahora son mochis, y los que tienen plan sonríen. Tocadlos y vais derechos a sus pasos.", "En «Ya fue el día», ahora cada uno cuenta lo suyo: vuestro momento favorito y qué tal fue.", "Cuando uno saque un plan del banco, el otro se va a enterar. Y a lo grande.", "Estrenamos el «Álbum de Mochi»: todos nuestros dibujos y sus animaciones, también los de fiestas que aún no han llegado. Está al final del menú."] },
   { v: 2027010101, cosas: ["Estrenamos «Calendario»: marcad cada uno vuestros días libres y vuestros turnos, y os decimos cuándo coincidís.", "Cada uno tiene sus propios horarios y los puede cambiar cuando quiera. Los planes con fecha de «En camino» también salen ahí."] },
   { v: 2026123110, cosas: ["En «Reseñas», los filtros ahora se eligen con nuestros dibujos, y os digo cuántas hay de cada."] },
@@ -1663,10 +1668,11 @@ function buscarGeneros() {
   }
 }
 /* Debajo queda siempre el icono: es lo que se ve si el dibujo no se puede cargar */
-const cuadro = g => `<span class="cuadro" style="--c:${g.color};--p:var(--p-${g.dibujo || g.id})">${svg(g.trazo)}${g.dibujo ? `<img class="grande" decoding="sync" src="${FICHERO(g.dibujo + ".webp")}" alt="" onerror="this.remove()">` : imagenGenero[g.id] ? `<img decoding="sync" src="${esc(imagenGenero[g.id])}" alt="">` : ""}</span>`;
+const cuadro = g => `<span class="cuadro" style="--c:${g.color};--p:var(--p-${g.dibujo || g.id})">${svg(g.trazo)}${g.dibujo ? `<img class="grande${crece(g.dibujo) ? " crece de-" + g.dibujo : ""}" decoding="sync" data-foto="${g.dibujo}" src="${foto(g.dibujo)}" alt="" onerror="this.classList.contains('de-'+this.dataset.foto)?this.classList.remove('de-'+this.dataset.foto):this.remove()">` : imagenGenero[g.id] ? `<img decoding="sync" src="${esc(imagenGenero[g.id])}" alt="">` : ""}</span>`;
 const tarjetaCine = (accion, dibujo, medidas, titulo, texto, mas = "") => `<button class="azar cine ${dibujo}" data-a="${accion}" ${mas}><img decoding="sync" src="${FICHERO(dibujo + ".webp")}" alt="" ${medidas}><span><b>${titulo}</b><span>${texto}</span></span></button>`;
 const botonCine = l => tarjetaCine("cine-azar", "cine-elegid", 'width="640" height="476"', "Elegid por nosotros", l.length > 1 ? `Sacamos una de las ${l.length} pendientes` : l.length ? "Solo hay una pendiente" : "Aún no hay nada pendiente", l.length ? "" : "disabled");
 const enlaceA = (ir, clase, dentro, color = "") => `<a ${color ? `style="--c:${color}"` : ""} class="${clase}" href="#/${encodeURIComponent(ir)}">${dentro}</a>`;
+const generosPorOrden = () => { const p = TEMPORADAS[temporada()]?.genero; return [...GENEROS].sort((a, b) => (b.id === p) - (a.id === p)); };
 function pintarCine() {
   const { tipo, genero, resenas } = lugar(), t = CINES[tipo], faltan = n => n ? plural(n, "pendiente", "pendientes") : "Nada pendiente";
   if (resenas) return pintarResenas();
@@ -1677,7 +1683,7 @@ function pintarCine() {
       ${enlaceA(`${CINE}/${RESENAS.id}`, "tipo larga", `${cuadro(RESENAS)}<div><b>${RESENAS.nombre}</b><span>${vistas ? plural(vistas, "vista", "vistas") : "Ninguna todavía"}${tocan ? `. <strong>Te ${tocan === 1 ? "toca" : "tocan"} ${tocan}</strong>` : ""}</span></div>`, RESENAS.color)}</div>
     ${botonCine(porVer())}`;
   if (!genero) {
-    return botonCine(porVer(tipo)) + `<div class="catalogo">${GENEROS.map(g => { const n = porVer(tipo, g.id).length; return enlaceA(`${CINE}/${tipo}/${g.id}`, n ? "genero" : "genero vacia", `${cuadro(g)}<b>${esc(g.nombre)}</b><span>${faltan(n)}</span>`, g.color); }).join("")}</div>`;
+    return botonCine(porVer(tipo)) + `<div class="catalogo">${generosPorOrden().map(g => { const n = porVer(tipo, g.id).length; return enlaceA(`${CINE}/${tipo}/${g.id}`, n ? "genero" : "genero vacia", `${cuadro(g)}<b>${esc(g.nombre)}</b><span>${faltan(n)}</span>`, g.color); }).join("")}</div>`;
   }
   const l = porVer(tipo, genero.id);
   return (l.length ? `<ul class="cartelera">${l.map(filaCine).join("")}</ul>${botonCine(l)}`
