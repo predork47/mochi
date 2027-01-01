@@ -1133,7 +1133,7 @@ function montar() {
   } else if (enAlbum(r)) {
     const { t, id } = sitioAlbum(), p = id && piezasAlbum(t).find(x => x.id === id);
     if (id && !p) { ir(rutaAlbum(t), true); return montar(); }
-    Object.assign(visto, { de: t, cara: "", tipo: "uno" });
+    Object.assign(visto, { de: t, cara: "", tipo: "uno", ya: false });
     app.innerHTML = cabecera("Álbum de Mochi") + `<span class="estado" id="estado"></span>${p ? `<button class="volver" data-a="volver">${svg(I.atras)}<span>Todos los dibujos</span></button>` : ""}<div id="zona"></div>`;
     // Al entrar en un dibujo se pone en marcha; al salir, se vuelve a donde estaba
     setTimeout(() => { if (ruta() !== r) return; if (p) { ultimaPieza = id; reproducir(); } else if (ultimaPieza) { $(`[data-pieza="${CSS.escape(ultimaPieza)}"]`)?.scrollIntoView({ block: "center" }); ultimaPieza = ""; } });
@@ -1572,7 +1572,7 @@ const temporadasDe = p => ["", ...Object.keys(TEMPORADAS)].filter(t => p.caras.s
 const pintaDe = (p, t) => `--c:${p.color};--p:var(--p-${ESTAMPA_DE[t] || p.estampa})`;
 const alRincon = (n, t) => n === "plan-piratas" && frasesAviso(t).rincon ? " al-rincon" : "";
 /* Lo que se está mirando: de qué temporada, qué cara (o "" para la animación) y qué tipo de aviso */
-const visto = { de: "", cara: "", tipo: "uno" };
+const visto = { de: "", cara: "", tipo: "uno", ya: false };
 let ultimaPieza = "";
 function pintarAlbum() {
   const { t, id } = sitioAlbum(), l = piezasAlbum(t);
@@ -1585,11 +1585,12 @@ function pintarAlbum() {
   return html + "</div></div>";
 }
 const PLAN_MENTIRA = { id: "mentira", titulo: "Ver amanecer desde la playa", coste: "gratis", nota: "" };
-/* Cada animación es la de la app, puesta aquí: html = cómo está al empezar y va = cómo se pone en marcha */
+/* Cada animación es la de la app, puesta aquí: html = cómo está al empezar y va = cómo se pone en marcha.
+   conBoton: no arranca sola al abrir el dibujo, solo al pulsar */
 const ANIMACIONES = {
-  telon: { carga: ["inicio", ...Object.values(CARAS)], html: (p, t) => `<span class="pareja"><img decoding="sync" data-foto="inicio" src="${foto("inicio", t)}" alt="" width="560" height="384"></span>`,
+  telon: { conBoton: true, carga: ["inicio", ...Object.values(CARAS)], html: (p, t) => `<span class="pareja"><img decoding="sync" data-foto="inicio" src="${foto("inicio", t)}" alt="" width="560" height="384"></span>`,
     async va() { const sigue = ruta(); await bajarTelon(document.documentElement.dataset.tema === "oscuro" ? "claro" : "oscuro"); if (ruta() === sigue) await espera(900); if (ruta() === sigue) await bajarTelon(temaQueToca()); else vestir(temaQueToca()); } },
-  beso: { carga: ["mochi-feliz", "mochi-beso", "mochi-corazon"], html: (p, t) => mochi("una", t), va(z) { sonarBeso(); besar($(".mochi", z)); } },
+  beso: { conBoton: true, carga: ["mochi-feliz", "mochi-beso", "mochi-corazon"], html: (p, t) => mochi("una", t), va(z) { sonarBeso(); besar($(".mochi", z)); } },
   coche: { carga: ["coche-crema", "coche-rosa"], html: (p, t) => carretera((visto.cara || p.caras[0]).replace("coche-", ""), 1, `tabindex="-1" aria-hidden="true"`, t),
     va(z) { const c = $(".coche", z); c.style.setProperty("--p", 0); const a = getComputedStyle(c).left; c.style.setProperty("--p", 1); rodar(c, a); } },
   ruleta: { carga: ["ruleta"], html: (p, t) => `<img decoding="sync" data-foto="ruleta" src="${foto("ruleta", t)}" alt="">`,
@@ -1609,14 +1610,14 @@ function pintarPieza(l, i, deTab) {
     <div class="pie">${otra(-1, "Anterior", I.atras)}<div><h2>${esc(nombre)}</h2><span class="suave peq">${i + 1} de ${l.length}</span></div>${otra(1, "Siguiente", I.ir)}</div>
     ${p.anima === "aviso" ? `<div class="chips" role="group" aria-label="Qué aviso">${Object.entries(TIPOS_AVISO).map(([k, x]) => `<button data-a="album-tipo" data-id="${k}" aria-pressed="${k === visto.tipo}">${x}</button>`).join("")}</div><p class="suave peq centro">A quien lo sacó le sale: «${esc(fraseSube(t, elOtro() || "Mochi"))}»</p>` : ""}
     ${p.caras.length > 1 ? `<div class="caras" role="group" aria-label="Sus caras">${p.caras.filter(c => dibujosDe("").includes(c) || dibujosDe(t).includes(c)).map(c => `<button data-a="album-cara" data-id="${c}" aria-label="${esc(c.replace(/-/g, " "))}" aria-pressed="${c === n}"><img decoding="async" data-foto="${c}" src="${foto(c, t)}" alt=""></button>`).join("")}</div>` : ""}
-    ${a && !a.siempre && !quieto.matches ? `<button class="boton ancho" data-a="album-otra">Otra vez</button>` : ""}
+    ${a && !a.siempre && !quieto.matches ? `<button class="boton ancho" data-a="album-otra">${a.conBoton && !visto.ya ? "Ver la animación" : "Otra vez"}</button>` : ""}
     ${ts.length > 1 ? `<div class="chips" role="group" aria-label="Verlo en otra temporada">${ts.map(k => `<button data-a="album-de" data-id="${k}" aria-pressed="${k === t}">${esc(nombreTemporada(k))}</button>`).join("")}</div>` : ""}</div>`;
 }
 /* Pone en marcha la animación de lo que se está mirando */
 let vezAlbum = 0;
-async function reproducir() {
+async function reproducir(pulsado) {
   const z = $("#lamina"), { t: tab, id } = sitioAlbum(), p = piezasAlbum(tab).find(x => x.id === id), a = ANIMACIONES[p?.anima], vez = ++vezAlbum;
-  if (!z || !a || quieto.matches || cambiandoTema) return;
+  if (!z || !a || quieto.matches || cambiandoTema || (a.conBoton && !pulsado)) return;
   if (!z.classList.contains("de-" + p.anima)) return;
   const t = visto.de; await Promise.race([cargarDibujos(a.carga, t), espera(2500)]);
   if (vez === vezAlbum && z.isConnected && !dlg.open) a.va(z, t);
@@ -2513,7 +2514,7 @@ document.addEventListener("click", async e => {
     case "album-de": visto.de = b.dataset.id; pintar(); reproducir(); break;
     case "album-tipo": visto.tipo = b.dataset.id; pintar(); reproducir(); break;
     case "album-cara": visto.cara = b.dataset.id; pintar(); reproducir(); break;
-    case "album-otra": visto.cara = $("#lamina .coche") ? visto.cara : ""; pintar(); reproducir(); break;
+    case "album-otra": visto.cara = $("#lamina .coche") ? visto.cara : ""; visto.ya = true; pintar(); reproducir(true); break;
     case "probar-aviso": probarAviso(b.dataset.id, b.dataset.tipo); break;
     case "limpiar": if (elegidas) elegidas = null; else if (sucesos().length) { elegidas = new Set(); $("#aviso").hidden = true; } else avisar("El historial ya está vacío"); pintar(); break;
     case "no-elegir": elegidas = null; pintar(); break;
