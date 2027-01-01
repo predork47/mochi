@@ -436,6 +436,10 @@ input[type=date]{appearance:none;-webkit-appearance:none}input[type=date]::-webk
 .pie{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:center}.pie>div{min-width:0}.pie h2{margin:0;font-size:24px;line-height:1.15;overflow-wrap:anywhere}.pie .icono{flex:none}
 .caras{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.caras button{width:64px;height:58px;padding:5px;border-radius:14px;background:var(--hoja);box-shadow:inset 0 0 0 1.5px var(--raya)}.caras [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--boton)}.caras img{display:block;width:100%;height:100%;object-fit:contain}
 .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.centro{text-align:center}
+.dos-mochis{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:0;padding:0;margin:6px 0 0;min-width:0}.dos-mochis label{position:relative}.dos-mochis input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.dos-mochis button{text-align:center}.dos-mochis label>span,.dos-mochis button>span{display:grid;justify-items:center;gap:8px;padding:14px 8px 12px;border-radius:20px;box-shadow:inset 0 0 0 1.5px var(--raya)}.dos-mochis input:checked+span,.dos-mochis [aria-checked=true]>span{box-shadow:inset 0 0 0 3px var(--boton)}.dos-mochis input:focus-visible+span{outline:3px solid var(--tinta);outline-offset:2px}
+.cara-mochi{position:relative;display:block;width:96px;aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--c-poquito)}.cara-mochi.de-crema{background:var(--c-ahorrar)}.cara-mochi img{position:absolute;width:285.7%;max-width:none;height:auto;left:-40.8%;top:-43.9%}.cara-mochi.de-crema img{left:-149%;top:-36.7%}
+.conduce{text-align:center;margin:-2px 0 14px;overflow-wrap:anywhere}.carretera:has(+.conduce){margin-bottom:20px}
 .novedades{text-align:center}.novedades h2{margin:4px 0 4px;font-size:27px}
 .heroe{position:relative;width:min(250px,76%);aspect-ratio:840/590;margin:10px auto 6px;transform-origin:52% 92%;animation:mecerse 1.5s ease-in-out infinite alternate}
 .heroe img{position:absolute;inset:0;width:100%;height:100%}
@@ -511,9 +515,10 @@ dialog .pila{display:grid;gap:16px}
 <script>
 "use strict";
 /* Se sube en cada cambio: así los móviles saben que hay algo nuevo */
-const VERSION = 2027010102;
+const VERSION = 2027010103;
 /* Lo que se cuenta la primera vez que se abre cada versión. Si alguien se salta varias, las ve todas juntas */
 const NOVEDADES = [
+  { v: 2027010103, cosas: ["Decidme qué mochi es cada uno: el rosa o el blanco. Lo podéis cambiar en «Ajustes».", "Ahora conduce quien saca el plan del banco. Si lo elige la ruleta, decide la suerte; y si no os convence, tocad el coche."] },
   { v: 2027010102, cosas: ["Hemos envuelto las tarjetas en papel de regalo y estrenamos números.", "Ahora nos asomamos al «Calendario». Marcad un día que libréis los dos y mirad qué cara ponemos.", "Los días del calendario ahora son mochis, y los que tienen plan sonríen. Tocadlos y vais derechos a sus pasos.", "En «Ya fue el día», ahora cada uno cuenta lo suyo: vuestro momento favorito y qué tal fue.", "Cuando uno saque un plan del banco, el otro se va a enterar. Y a lo grande.", "Estrenamos el «Álbum de Mochi»: todos nuestros dibujos y sus animaciones, también los de fiestas que aún no han llegado. Está al final del menú."] },
   { v: 2027010101, cosas: ["Estrenamos «Calendario»: marcad cada uno vuestros días libres y vuestros turnos, y os decimos cuándo coincidís.", "Cada uno tiene sus propios horarios y los puede cambiar cuando quiera. Los planes con fecha de «En camino» también salen ahí."] },
   { v: 2026123110, cosas: ["En «Reseñas», los filtros ahora se eligen con nuestros dibujos, y os digo cuántas hay de cada."] },
@@ -540,7 +545,7 @@ const NOVEDADES = [
   { v: 2026122908, cosas: ["¡No se me escapa nada… salvo lo que me pidáis que olvide! Ahora podéis elegir qué borrar del historial con la papelera."] },
   { v: 2026122907, cosas: [
     "En camino: sacad un plan del banco y os vais en coche. Cada paso que tachéis os acerca a la bandera.",
-    "¿Quién conduce? Lo decide el azar. Si no os convence, tocad el coche y os cambiáis de sitio.",
+    "¿Quién conduce? Quien saque el plan del banco. Si no os convence, tocad el coche y os cambiáis de sitio.",
     "Ya fue el día: vuestros planes cumplidos, guardados como fotos en un álbum. Contadme cómo fue.",
     "¿No sabéis qué hacer? Girad la ruleta en Inicio.",
     "¡No se me escapa nada! Ahora hay un historial que muestra quién hizo qué.",
@@ -678,7 +683,7 @@ function darBeso() {
   // Al abrir se repite el beso, entero, hasta que esté todo cargado
   tBeso = setTimeout(() => { if (arrancando && !todoListo()) return darBeso(); quitarBeso(); }, calma ? 900 : 2200);
 }
-function quitarBeso() { arrancando = false; try { besoSonando?.stop(); } catch { /* aún no sonaba */ } besoSonando = null; clearTimeout(tBeso); clearTimeout(tNieve); const b = document.querySelector("#beso"); b.classList.add("fuera"); tBeso = setTimeout(() => { b.hidden = true; contarNovedades(); mirarAbordaje(); }, 320); }
+function quitarBeso() { arrancando = false; try { besoSonando?.stop(); } catch { /* aún no sonaba */ } besoSonando = null; clearTimeout(tBeso); clearTimeout(tNieve); const b = document.querySelector("#beso"); b.classList.add("fuera"); tBeso = setTimeout(() => { b.hidden = true; contarNovedades(); preguntarMochi(); mirarAbordaje(); }, 320); }
 document.querySelector("#beso").onclick = () => { if (!arrancando || todoListo() || hayGuardados()) quitarBeso(); };
 
 /* ---------- Tema claro / oscuro ---------- */
@@ -850,9 +855,54 @@ function ponerValor(id, apartado, titulo) {
   if (valor(id) === titulo) return;
   cambiar(datos[id] || { id, apartado, autor: conf.nombre || "", creado: new Date().toISOString() }, { titulo, borrado: "" });
 }
-/* Quién conduce: sale al azar según el plan (igual en los dos móviles) hasta que alguien toca el coche */
+/* ---------- Qué mochi es cada uno ----------
+   Una fila por persona: id = mochi-persona, titulo = "rosa" o "crema" (el blanco) y autor = de quién es.
+   Si solo ha elegido uno, el otro es el que queda. Si los dos eligieron el mismo a la vez, se lo queda quien lo dijo antes */
+const MOCHIS = { rosa: "rosa", crema: "blanco" }, otroMochi = m => m === "rosa" ? "crema" : "rosa";
+let mochisDe, mochisLista;
+function mochis() {
+  const g = gente(); if (mochisDe === genteLista) return mochisLista; // gente() solo cambia si cambia algún dato
+  const m = new Map(), l = de("mochis").filter(d => MOCHIS[d.titulo]).sort((a, b) => a.actualizado.localeCompare(b.actualizado) || a.id.localeCompare(b.id));
+  for (const d of l) if (m.size < 2) m.set(persona(d.autor), [...m.values()].includes(d.titulo) ? otroMochi(d.titulo) : d.titulo);
+  if (m.size === 1 && g.length === 2) { const falta = g.find(n => !m.has(persona(n))); if (falta) m.set(persona(falta), otroMochi([...m.values()][0])); }
+  mochisDe = genteLista; return mochisLista = m;
+}
+const mochiDe = n => mochis().get(persona(n)) || "";
+const quienEs = m => gente().find(n => mochiDe(n) === m) || "";
+const idMochi = n => "mochi-" + persona(n), haElegido = n => !!valor(idMochi(n));
+/* Nunca son el mismo: si se coge el del otro, se cambian */
+function ponerMochi(m) {
+  const yo = conf.nombre, otro = gente().find(n => persona(n) !== persona(yo) && haElegido(n) && mochiDe(n) === m);
+  const pon = (n, x) => cambiar(datos[idMochi(n)] || { id: idMochi(n), apartado: "mochis", creado: new Date().toISOString() }, { titulo: x, autor: n, borrado: "" });
+  lote(() => { pon(yo, m); if (otro) pon(otro, otroMochi(m)); });
+  return otro;
+}
+const carita = m => `<span class="cara-mochi de-${m}"><img decoding="sync" data-foto="inicio" src="${foto("inicio")}" alt=""></span>`;
+/* Al abrir la app, una sola vez. Si el otro ya eligió, sale marcado el que queda */
+function preguntarMochi() {
+  if (haElegido(conf.nombre) || leer("mochi-preguntado", false) || !buenMomento()) return;
+  guardar("mochi-preguntado", true);
+  const mio = mochiDe(conf.nombre), otro = mio && quienEs(otroMochi(mio));
+  abrir(`<h2>¿Qué mochi eres?</h2><form class="pila" data-form="mochi"><p>${otro ? `${esc(otro)} ya es el ${MOCHIS[otroMochi(mio)]}, así que te queda el ${MOCHIS[mio]}.` : "Así sabré quién conduce cuando saquéis un plan."}</p>
+    <fieldset class="dos-mochis" aria-label="Qué mochi eres">${Object.entries(MOCHIS).map(([k, n]) => `<label><input type="radio" name="mochi" value="${k}" required ${k === mio ? "checked" : ""}><span>${carita(k)}<b>El ${n}</b></span></label>`).join("")}</fieldset>
+    <button class="boton">${mio ? "¡Ese soy yo!" : "¡Soy este!"}</button><p class="suave peq centro">Lo puedes cambiar en Ajustes.</p></form>`);
+}
+
+/* ---------- Quién conduce ----------
+   Manda lo que se elija tocando el coche; si no, quien sacó el plan del banco. Por la ruleta, o si no se sabe quién fue, sale al azar según el plan (igual en los dos móviles) */
 const alAzar = id => [...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % 2 ? "rosa" : "crema";
-const conductor = d => valor("conduce-" + d.id) || alAzar(d.id);
+function sacadoPor(d) {
+  const s = quienSaco(d), h = de(HIST).find(h => h.coste === d.id && h.nota === "sacar");
+  if (s && (!h || s.actualizado >= h.creado)) return { quien: s.autor, azar: s.nota === "ruleta" };
+  return h ? { quien: h.autor, azar: false } : null; // de antes de que se apuntara
+}
+function conduce(d) {
+  const mano = valor("conduce-" + d.id); if (MOCHIS[mano]) return { mochi: mano, frase: "Conduce {nombre}" };
+  const s = sacadoPor(d), suyo = s && !s.azar && mochiDe(s.quien);
+  return suyo ? { mochi: suyo, frase: "Conduce {nombre}, que lo sacó del banco" } : { mochi: alAzar(d.id), frase: s?.azar ? "Conduce {nombre}, lo ha querido la suerte" : "Conduce {nombre}" };
+}
+const conductor = d => conduce(d).mochi;
+const fraseConduce = d => { const c = conduce(d), n = quienEs(c.mochi); return n ? `<p class="conduce suave peq">${esc(c.frase.replace("{nombre}", n))}</p>` : ""; };
 const cita = d => valor("cita-" + d.id), recuerdo = d => valor("recuerdo-" + d.id);
 const pasos = d => de("pasos:" + d.id).reverse();
 
@@ -896,7 +946,7 @@ async function sincronizar(callado = false) {
   // Deja acabar el beso antes de parar, para que no se corte a medias
   if (cargando) { const a = document.querySelector(".avatar .cuerpos")?.getAnimations()[0], falta = a ? 1700 - (a.currentTime % 1700) : 0;
     setTimeout(() => { if (!sincronizando) animar(false); }, falta); }
-  yaCargo = true; pintar(); mirarAbordaje();
+  yaCargo = true; pintar(); preguntarMochi(); mirarAbordaje();
 }
 addEventListener("online", () => sincronizar());
 document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizar(); });
@@ -930,7 +980,7 @@ const aBordo = d => { const s = quienSaco(d); return s && persona(s.autor) === p
 /* Solo con lo último de la hoja, y sin interrumpir: ni otra ventana, ni el beso, ni algo a medio escribir */
 function buenMomento() {
   const a = document.activeElement;
-  return conf.lista && !invitacion && yaCargo && !errorSync && !sincronizando && !arrancando && !document.hidden && !dlg.open && $("#beso").hidden && !lado.classList.contains("abierto") && !(a?.matches("input,textarea") && a.value);
+  return conf.lista && !invitacion && (yaCargo || !conf.url) && !errorSync && !sincronizando && !arrancando && !document.hidden && !dlg.open && $("#beso").hidden && !lado.classList.contains("abierto") && !(a?.matches("input,textarea") && a.value);
 }
 let tripulacion = [], zarpando = false;
 async function mirarAbordaje() {
@@ -1206,7 +1256,7 @@ function pintarCamino() {
       <button class="plan-t" data-a="editar" data-id="${esc(d.id)}"><strong>${esc(d.titulo)}</strong><span>${esc([c.nombre, d.autor].filter(Boolean).join(", "))}</span>${d.nota ? `<span>${esc(d.nota)}</span>` : ""}</button>
       ${aBordo(d).map(x => `<p class="a-bordo">${svg(I.corazon)}<span>${esc(x.nota || fraseSube("", x.autor))}</span></p>`).join("")}
       <div class="cuando"><b>${cuentaAtras(f)}</b><label><span>${f ? "Cambiar día" : "Poner día"}</span><input class="campo" type="date" data-cita="${esc(d.id)}" value="${esc(f)}"></label></div>
-      ${carretera(conductor(d), ps.length ? ok / ps.length : 0, `data-a="conductor" data-id="${esc(d.id)}" data-coche="${esc(d.id)}" aria-label="Cambiar quién conduce"`)}
+      ${carretera(conductor(d), ps.length ? ok / ps.length : 0, `data-a="conductor" data-id="${esc(d.id)}" data-coche="${esc(d.id)}" aria-label="Cambiar quién conduce"`)}${fraseConduce(d)}
       <div class="pasos"><h3>Pasos${ps.length ? ` <span>${ok} de ${ps.length}</span>` : ""}</h3>
         ${ps.length ? `<ul>${ps.map(p => `<li class="${p.hecho ? "hecha" : ""}"><button class="marca" data-a="paso" data-id="${esc(p.id)}" aria-pressed="${!!p.hecho}" aria-label="Hecho: ${esc(p.titulo)}"><i>${svg(I.ok)}</i></button><button class="cuerpo" data-a="editar" data-id="${esc(p.id)}"><strong>${esc(p.titulo)}</strong></button></li>`).join("")}</ul>` : ""}
         <form data-form="paso" data-id="${esc(d.id)}"><input class="campo" name="titulo" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Paso nuevo para ${esc(d.titulo)}" placeholder="${ps.length ? "Otro paso" : "Mirar vuelos, reservar mesa…"}" data-borrador="${esc(d.id)}"><button class="boton flojo">Añadir</button></form></div>
@@ -2101,7 +2151,7 @@ function dialogoTitulo(d, nuevo) {
 /* Si alguien se cambia el nombre en Ajustes, sus notas se van con él */
 function mudarVotos(viejo, nuevo) {
   if (persona(viejo) === persona(nuevo)) return;
-  const suyos = Object.values(datos).filter(v => (/^(votos|memorias|abordo):/.test(v.apartado) || v.apartado === LIBRES || v.apartado === "turnos") && !v.borrado && v.id.endsWith("-" + persona(viejo)) && persona(v.autor) === persona(viejo));
+  const suyos = Object.values(datos).filter(v => (/^(votos|memorias|abordo):/.test(v.apartado) || v.apartado === LIBRES || v.apartado === "turnos" || v.apartado === "mochis") && !v.borrado && v.id.endsWith("-" + persona(viejo)) && persona(v.autor) === persona(viejo));
   const sacados = de("salidas").filter(v => persona(v.autor) === persona(viejo));
   if (suyos.length || sacados.length) lote(() => { for (const v of sacados) cambiar(v, { autor: nuevo }); for (const v of suyos) { const id = v.id.slice(0, -persona(viejo).length) + persona(nuevo); cambiar(v, { borrado: "1" }); if (!datos[id] || datos[id].borrado) cambiar({ ...v, id, autor: nuevo, actualizado: datos[id]?.actualizado }, {}); } });
 }
@@ -2188,6 +2238,7 @@ function montarAjustes() {
   ${conf.url ? `<section class="apuntar"><h2>Invitar a tu pareja</h2><p class="suave peq" style="margin:6px 0 14px">Quien tenga este enlace ve y cambia todo, así que mándaselo solo a tu pareja.</p><button class="boton ancho" data-a="invitar">Compartir enlace</button></section>` : ""}
   <form class="apuntar" data-form="conf" style="display:grid;gap:16px"><h2>${conf.url ? "Conexión" : "Conectar con la hoja de Google"}</h2>
   <label><span>Tu nombre</span><input class="campo" name="nombre" required maxlength="30" value="${esc(conf.nombre)}"></label>
+  <div><span class="rotulo" id="t-mochi">¿Qué mochi eres?</span><div class="dos-mochis" role="radiogroup" aria-labelledby="t-mochi">${Object.entries(MOCHIS).map(([k, n]) => `<button type="button" role="radio" data-a="soy-mochi" data-id="${k}" aria-checked="${haElegido(conf.nombre) && mochiDe(conf.nombre) === k}"><span>${carita(k)}<b>El ${n}</b></span></button>`).join("")}</div></div>
   <label><span>Dirección del script</span><input class="campo" name="url" type="url" autocomplete="off" placeholder="https://script.google.com/…/exec" value="${esc(conf.url)}"></label>
   <label><span>Clave</span><input class="campo" name="clave" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(conf.clave)}"></label>
   <p class="estado mal" id="fallo" style="margin:0" role="alert" hidden></p><button class="boton">Guardar</button></form>
@@ -2348,7 +2399,7 @@ dlg.addEventListener("change", e => { if (e.target.name === "bolsa") contarMezcl
 let alCerrar = null;
 dlg.addEventListener("close", () => { saltar = null; const f = alCerrar; alCerrar = null; f?.(); if (enCine(ruta())) pintar(); });
 dlg.addEventListener("close", () => clearTimeout(tSuerte));
-dlg.addEventListener("close", () => setTimeout(mirarAbordaje, 500)); // por si esperaba a que se cerrara otra ventana
+dlg.addEventListener("close", () => setTimeout(() => { preguntarMochi(); mirarAbordaje(); }, 500)); // por si esperaba a que se cerrara otra ventana
 /* Si se ha marcado desde la ventana del día, lo celebran al cerrarla */
 dlg.addEventListener("close", () => { if (dlg.dataset.alegres) { delete dlg.dataset.alegres; clearTimeout(tContentos); tContentos = setTimeout(() => asomo?.classList.remove("felices"), 1200); } });
 dlg.addEventListener("close", () => { const f = fiesta; fiesta = ""; if (f && ruta() === LIBRES && coincidenEl(f)) celebrar([f]); });
@@ -2446,7 +2497,7 @@ document.addEventListener("click", async e => {
       ponerValor("capitulo-" + d.id, "capitulos", `${t}x${c + 1}`); sonar("guardar"); dialogoFicha(d); $("[data-a=cine-mas]", dlg).focus(); } break;
     case "cine-pendiente": if (d) { alCerrar = null; dlg.close(); const era = d.hecho; cambiar(d, { hecho: "" }); avisar("Otra vez en pendientes. Vuestra reseña se queda guardada", () => cambiar(datos[d.id] || d, { hecho: era })); } break;
     case "suerte": sacarAlAzar(); break;
-    case "sacar": if (d) { const azar = dlg.open; if (azar) dlg.close(); lote(() => apuntarSalida(cambiar(d, { hecho: "fuera:" + new Date().toISOString() }), azar)); sonar("hecho");
+    case "sacar": if (d) { const azar = dlg.open; if (azar) dlg.close(); lote(() => { apuntarSalida(cambiar(d, { hecho: "fuera:" + new Date().toISOString() }), azar); ponerValor("conduce-" + d.id, "conductores", ""); }); sonar("hecho"); // viaje nuevo, conductor nuevo
       if (azar) { ir(CAMINO); pantalla(); }
       avisar("¡Plan en camino!", () => cambiar(datos[d.id] || d, { hecho: "" })); } break;
     case "a-bordo": case "ver-abordaje": if (b.dataset.prueba) {
@@ -2482,6 +2533,8 @@ document.addEventListener("click", async e => {
       break;
     }
     case "tema": { const o = ["claro", "oscuro", "auto"], s = o[(o.indexOf(temaElegido()) + 1) % 3]; await cambiarTema(s); avisar(s === "auto" ? "Tema automático, como el móvil" : `Tema ${TEMAS[s].toLowerCase()}`); break; }
+    case "soy-mochi": { const otro = ponerMochi(b.dataset.id); sonar("guardar"); for (const x of document.querySelectorAll("[data-a=soy-mochi]")) x.setAttribute("aria-checked", x === b);
+      avisar(otro ? `Os habéis cambiado: ahora ${otro} es el ${MOCHIS[otroMochi(b.dataset.id)]}` : `Eres el mochi ${MOCHIS[b.dataset.id]}`); break; }
     case "conductor": if (d) { const n = conductor(d) === "rosa" ? "crema" : "rosa"; ponerValor("conduce-" + d.id, "conductores", n); sonar("guardar"); avisar("¡Cambio de conductor!"); } break;
     case "cumplir": if (d) dialogoRecuerdo(d); break;
     case "reabrir": if (d) { dlg.close(); cambiar(d, { hecho: "fuera:" + new Date().toISOString() }); avisar("De vuelta a En camino"); } break;
@@ -2512,6 +2565,7 @@ document.addEventListener("submit", async e => {
       else f.titulo.focus();
       break;
     }
+    case "mochi": if (MOCHIS[v.mochi]) { dlg.close(); ponerMochi(v.mochi); sonar("hecho"); avisar(`¡Hola, mochi ${MOCHIS[v.mochi]}!`); } break;
     case "editar": { const d = datos[f.dataset.id]; if (d && v.titulo) { cambiar(d, v); dlg.close(); if (d.apartado === LISTAS) montar(); } break; }
     case "azar": {
       const m = new FormData(f).getAll("bolsa");
