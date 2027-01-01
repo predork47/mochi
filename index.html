@@ -65,7 +65,7 @@ addEventListener("error", e => {
 <style>
 @font-face{font-family:Brico;src:url(letra.woff2) format("woff2");font-weight:200 800;font-display:swap}
 :root{color-scheme:light;--fondo:#FFF6F3;--hoja:#fff;--tinta:#57282F;--suave:#875760;--raya:#F2D9D9;--borde:#B98A90;--boton:#B0405A;--sobre:#fff;--mal:#A8233A;
---c-gratis:#CBE8CD;--c-poquito:#FBE29A;--c-capricho:#FBB9AE;--c-ahorrar:#D3C6F2;--c-ver:#EFDFDD;--sobrecolor:#57282F;--copo:#6FA9DB}
+--c-gratis:#CBE8CD;--c-poquito:#FBE29A;--c-capricho:#FBB9AE;--c-ahorrar:#D3C6F2;--c-ver:#EFDFDD;--l-0:#F8AFC4;--l-1:#F6CF78;--l-2:#B5A6EA;--l-3:#9AD3A6;--sobrecolor:#57282F;--copo:#6FA9DB}
 :root[data-tema=oscuro]{color-scheme:dark;--fondo:#25161A;--hoja:#362127;--tinta:#FDE9E8;--suave:#D3A9AE;--raya:#53343B;--borde:#94686F;--boton:#F5A3AE;--sobre:#3A1720;--mal:#FF9AA9;--copo:#E8F4FF}
 /* Telón del cambio de tema: el oscuro es siempre la capa de delante; baja al llegar y sube al irse */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
@@ -181,6 +181,26 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .plan{background:var(--hoja);border-radius:22px;overflow:hidden;padding:0 18px 10px}
 .plan-t{display:block;width:calc(100% + 36px);margin:0 -18px;padding:16px 18px;text-align:left;background:var(--c);color:var(--sobrecolor);overflow-wrap:anywhere}
 .plan-t strong{display:block;font-size:22px;font-weight:720;line-height:1.2}.plan-t span{display:block;font-size:15px}
+.juntos{margin:0 0 18px}.juntos .hola{margin:0 0 4px}
+.cal{background:var(--hoja);border-radius:22px;padding:8px 10px 14px;margin:0 0 16px;touch-action:pan-y}
+.cal-mes{display:flex;align-items:center}.cal-mes h2{flex:1;text-align:center}.cal-mes h2::first-letter{text-transform:uppercase}
+.cal-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.letra{display:grid;place-items:center;min-height:30px;font-size:14px;font-weight:650;color:var(--suave)}button.letra{min-height:40px;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--raya);color:var(--tinta)}
+.dia-c{position:relative;aspect-ratio:1/1.08;min-width:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.dia-c b{font-size:17px;font-weight:600}.dia-c small{font-size:12px;font-weight:700}.dia-c.libre{color:var(--sobrecolor)}.dia-c.libre b{font-weight:720}.dia-c.ido{opacity:.45}
+.dia-c.hoy{box-shadow:inset 0 0 0 2.5px var(--tinta)}.dia-c.hoy.libre{box-shadow:inset 0 0 0 2.5px var(--sobrecolor)}
+.con-turnos .dia-c{aspect-ratio:auto;min-height:66px;justify-content:flex-start;padding:5px 1px 4px}.dia-c .horas{font-size:11px;font-weight:550;line-height:1.15;letter-spacing:-.03em;text-align:center}.con-turnos .horas:not(:has(wbr)){white-space:nowrap}.horas i{font-style:normal;font-weight:800}
+.dia-c:not(.libre) .horas{color:var(--tinta)}.dia-c:not(.libre) .horas i{display:inline-block;min-width:13px;border-radius:4px;background:var(--c);color:var(--sobrecolor)}
+.pinceles{display:flex;flex-wrap:wrap;gap:8px}.pinceles button{min-height:48px;padding:6px 13px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--borde);text-align:left;line-height:1.2}.pinceles b{display:block;font-size:15px;font-weight:650}.pinceles span{font-size:13.5px;color:var(--suave)}.pinceles [aria-pressed=true]{background:var(--tinta);color:var(--fondo);box-shadow:none}.pinceles [aria-pressed=true] span{color:inherit}.dia-de .pinceles [aria-pressed=true]{background:var(--c);color:var(--sobrecolor)}
+.pinceles .editar-t{display:flex;align-items:center;gap:7px;box-shadow:none;border:1.5px dashed var(--borde)}.editar-t svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.dia-quien{display:flex;justify-content:space-between;align-items:center}.dia-quien .rotulo{margin:0}.dia-quien .enlace{min-height:44px;font-size:15px}
+.desde-hasta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}.desde-hasta .campo,.turno .campo{min-width:0;padding-inline:10px}.coinciden b,.coinciden span{display:block}
+.turno{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:8px;align-items:end;border:0;margin:0 0 14px;padding:0 0 14px;min-width:0;border-bottom:1.5px solid var(--raya)}.turno label:first-child{grid-column:1/-1}.turno .icono{width:40px;height:52px}#turnos{min-width:0;margin-top:14px}
+@media(max-width:359px){.desde-hasta .campo,.turno .campo{padding-inline:6px;font-size:15px}.cal{padding-inline:6px}.cal-dias{gap:3px}.dia-c .horas{font-size:10.5px}.dia-c:not(.libre) .horas i{min-width:11px}}
+.de-hoy{margin-top:12px;padding:12px 16px;border-radius:16px;background:var(--hoja)}.de-hoy li{display:flex;align-items:center;gap:8px}.de-hoy i{width:12px;height:12px;border-radius:4px;flex:none}.de-hoy p{margin-top:4px;font-weight:650}
+.late{width:14px;height:14px;fill:#B0405A;stroke:none}.con-plan{position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--boton)}.libre .con-plan{background:#B0405A}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin-top:12px;font-size:15px}.leyenda span{display:flex;align-items:center;gap:7px}.leyenda i{width:16px;height:16px;border-radius:5px}.leyenda .punto{width:9px;height:9px;border-radius:50%;background:var(--boton)}
+.marcador{margin:0 0 14px}.marcador p{margin-top:12px}.de-quien{display:flex;gap:8px;margin-bottom:12px}.de-quien button{flex:1;min-width:0;min-height:48px;padding:6px 10px;border-radius:14px;font-weight:650;overflow-wrap:anywhere;box-shadow:inset 0 0 0 1.5px var(--borde)}.de-quien [aria-pressed=true]{background:var(--c);color:var(--sobrecolor);box-shadow:none}
+.planes-mes button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:8px 0}.planes-mes .dia{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--c);color:var(--sobrecolor);font-size:20px;font-weight:720}.planes-mes strong,.planes-mes .peq{display:block}.planes-dia li{padding:4px 0;font-weight:650}.dia-t::first-letter{text-transform:uppercase}
 .cuando{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:16px 0}
 .cuando b{font-size:20px;line-height:1.2;flex:1;min-width:130px;align-self:center}.cuando label>span{font-size:15px;font-weight:500;color:var(--suave);margin-bottom:2px}
 .cuando input{width:auto;min-width:150px;min-height:48px;padding:8px 12px}
@@ -385,9 +405,10 @@ dialog .pila{display:grid;gap:16px}
 <script>
 "use strict";
 /* Se sube en cada cambio: así los móviles saben que hay algo nuevo */
-const VERSION = 2026123110;
+const VERSION = 2027010101;
 /* Lo que se cuenta la primera vez que se abre cada versión. Si alguien se salta varias, las ve todas juntas */
 const NOVEDADES = [
+  { v: 2027010101, cosas: ["Estrenamos «Calendario»: marcad cada uno vuestros días libres y vuestros turnos, y os decimos cuándo coincidís.", "Cada uno tiene sus propios horarios y los puede cambiar cuando quiera. Los planes con fecha de «En camino» también salen ahí."] },
   { v: 2026123110, cosas: ["En «Reseñas», los filtros ahora se eligen con nuestros dibujos, y os digo cuántas hay de cada."] },
   { v: 2026123109, cosas: ["«¿Qué vemos hoy?» estrena dibujos: salimos en el cine, en el sofá, con lupa y haciendo de jurado.", "Cada género tiene ya su dibujo: nos hemos disfrazado para los 13.", "En «Elegid por nosotros» ya podéis decirnos si peli o serie y de qué géneros, y sacamos una de esas."] },
   { v: 2026123108, cosas: [
@@ -428,7 +449,7 @@ const COSTES = [
   { id: "ahorrar", nombre: "A ahorrar", rango: "Más de 200 €" }
 ];
 const SIN = { id: "ver", nombre: "Sin precio", rango: "Por decidir" };
-const BANCO = "banco", LISTAS = "_apartados", CAMINO = "en-camino", FUE = "ya-fue", HIST = "historial";
+const LIBRES = "libres", BANCO = "banco", LISTAS = "_apartados", CAMINO = "en-camino", FUE = "ya-fue", HIST = "historial";
 
 /* ---------- ¿Qué vemos hoy?: los géneros, los mismos para películas y series ----------
    Se pueden quitar, añadir o cambiar de orden aquí. Lo que se quede sin género sale en el último de la lista.
@@ -758,7 +779,7 @@ function leerInvitacion(t) {
 
 /* ---------- Pantallas ---------- */
 const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
-const I = { papelera: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5", menu: "M4 7h16M4 12h16M4 17h16", casa: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", bolsa: "M5 9h14l1 11H4zM9 9V7a3 3 0 0 1 6 0v2", camino: "M6 21V4M6 5h11l-2.5 3.5L17 12H6", corazon: "M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z", dado: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01", lista: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", mas: "M12 5v14M5 12h14", ir: "M9 5l7 7-7 7", atras: "M15 5l-7 7 7 7", estrella: "M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.500 9.7l5.9-.9z", ok: "M5 12.5l4.5 4.5L19 7.5", ajustes: "M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5" };
+const I = { calendario: "M4.5 6h15v14h-15zM4.5 10.5h15M8.5 3.5v4M15.5 3.5v4M12 17.7s-2.7-1.5-2.7-3.2a1.4 1.4 0 0 1 2.7-.6 1.4 1.4 0 0 1 2.7.6c0 1.7-2.7 3.2-2.7 3.2z", papelera: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5", menu: "M4 7h16M4 12h16M4 17h16", casa: "M4 11l8-7 8 7v9h-5v-6H9v6H4z", bolsa: "M5 9h14l1 11H4zM9 9V7a3 3 0 0 1 6 0v2", camino: "M6 21V4M6 5h11l-2.5 3.5L17 12H6", corazon: "M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z", dado: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01", lista: "M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01", mas: "M12 5v14M5 12h14", ir: "M9 5l7 7-7 7", atras: "M15 5l-7 7 7 7", estrella: "M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.500 9.7l5.9-.9z", ok: "M5 12.5l4.5 4.5L19 7.5", ajustes: "M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5" };
 const elegirCoste = v => `<fieldset class="costes" aria-label="Cuánto cuesta">${COSTES.map(c =>
   `<label style="--c:var(--c-${c.id})"><input type="radio" name="coste" value="${c.id}" ${v === c.id ? "checked" : ""}><b>${c.nombre}</b></label>`).join("")}</fieldset>`;
 const formIdea = () => `<form class="apuntar" data-form="idea"><label><span>Algún día tenemos que…</span>
@@ -777,6 +798,7 @@ const apartados = () => [
   { id: BANCO, nombre: "Banco de los algún día", icono: "bolsa", color: "capricho", n: enBanco().length, uno: "plan guardado", varios: "planes guardados" },
   { id: CAMINO, nombre: "En camino", icono: "camino", color: "poquito", n: enCamino().length, uno: "plan en marcha", varios: "planes en marcha" },
   { id: FUE, nombre: "Ya fue el día", icono: "corazon", color: "ahorrar", n: yaFue().length, uno: "recuerdo", varios: "recuerdos" },
+  { id: LIBRES, nombre: "Calendario", icono: "calendario", color: "gratis", sub: resumenLibres() },
   { id: CINE, nombre: "¿Qué vemos hoy?", icono: "claqueta", color: "capricho", n: porVer().length, uno: "título pendiente", varios: "títulos pendientes" },
   ...de(LISTAS).reverse().map((l, i) => ({ id: l.id, nombre: l.titulo, icono: "lista", color: ["gratis", "ver", "capricho"][i % 3], n: de(l.id).filter(d => !d.hecho).length, uno: "cosa pendiente", varios: "cosas pendientes" })),
   { id: HIST, nombre: "Historial", icono: "pregon", sub: "Quién hizo qué, y cuándo" }];
@@ -822,6 +844,9 @@ function montar() {
     app.innerHTML = cabecera("Banco de los algún día") + `<span class="estado" id="estado"></span>${formIdea()}<div id="zona"></div>`;
   } else if (r === CAMINO || r === FUE || r === HIST) {
     app.innerHTML = cabecera({ [CAMINO]: "En camino", [FUE]: "Ya fue el día", [HIST]: "Historial" }[r], r === HIST ? `<button class="icono" data-a="limpiar" aria-label="Elegir qué borrar del historial">${svg(I.papelera)}</button>` : "") + `<span class="estado" id="estado"></span><div id="zona"></div>`;
+  } else if (r === LIBRES) {
+    mesVisto = hoy().slice(0, 7); marcando = ""; pincel = "L";
+    app.innerHTML = cabecera("Calendario") + `<span class="estado" id="estado"></span><div id="zona"></div>`;
   } else if (enCine(r)) {
     if (r !== rutaCine()) ir(rutaCine(), true);
     app.innerHTML = cabecera(tituloCine()) + `<span class="estado" id="estado"></span><button class="volver" data-a="volver">${svg(I.atras)}<span>${esc(nombrePadre())}</span></button>${lugar().resenas ? controlesResenas() : ""}<div id="zona"></div>`;
@@ -865,6 +890,7 @@ function pintar() {
   else if (r === CAMINO) html = pintarCamino();
   else if (r === FUE) html = pintarFue();
   else if (r === HIST) html = pintarHistorial();
+  else if (r === LIBRES) html = pintarLibres();
   else if (enCine(r)) html = pintarCine();
   else if (r && datos[r] && !datos[r].borrado) {
     const l = de(r), por = l.filter(d => !estaHecho(d));
@@ -942,6 +968,148 @@ function pintarCamino() {
       <button class="boton ancho" data-a="cumplir" data-id="${esc(d.id)}">¡Ya lo hicimos!</button>
       <button class="enlace" data-a="meter" data-id="${esc(d.id)}">Devolver al banco</button></li>`;
   }).join("")}</ul>`;
+}
+/* Calendario. Una fila por persona y mes: id = libres-2027-01-persona, autor = de quién es y titulo = sus días:
+   «3» es que el 3 libra y «5=08:00-15:00», que el 5 trabaja a esas horas */
+let mesVisto = "", marcando = "", pincel = "L"; // marcando = de quién se están marcando días; pincel = qué se marca: "L" (libre) o unas horas
+const idLibres = (mes, quien) => `libres-${mes}-${persona(quien)}`;
+const diasDe = (mes, quien) => new Map(valor(idLibres(mes, quien)).split(" ").filter(Boolean).map(x => { const [n, h] = x.split("="); return [+n, h || "L"]; }));
+const queHace = (f, quien) => diasDe(f.slice(0, 7), quien).get(+f.slice(8)) || "";
+const estaLibre = (f, quien) => queHace(f, quien) === "L";
+function ponerDias(mes, quien, m) {
+  const id = idLibres(mes, quien), titulo = [...m].filter(x => x[1]).sort((a, b) => a[0] - b[0]).map(([n, h]) => h === "L" ? n : `${n}=${h}`).join(" ");
+  if (valor(id) === titulo) return;
+  cambiar(datos[id] || { id, apartado: LIBRES, creado: new Date().toISOString() }, { titulo, autor: quien, nota: `Días libres y turnos de ${quien} en ${nombreMes(mes)}`, borrado: "" });
+}
+/* Poner lo mismo que ya había lo quita */
+const ponerDia = (f, quien, que) => { const m = diasDe(f.slice(0, 7), quien), n = +f.slice(8); m.set(n, m.get(n) === que ? "" : que); ponerDias(f.slice(0, 7), quien, m); };
+/* Cada uno tiene sus horarios (id = turno-1-persona, autor = de quién es, nota = las horas). Estos tres vienen puestos; al cambiarlos o quitarlos se guarda su fila */
+const TURNOS = [["turno-1", "Mañana", "08:00-15:00"], ["turno-2", "Día largo", "08:00-20:00"], ["turno-3", "Noche", "20:00-08:00"]];
+const turnos = quien => {
+  const p = persona(quien);
+  return [...TURNOS.map(t => [`${t[0]}-${p}`, t[1], t[2]]).filter(t => !datos[t[0]]).map(([id, nombre, horas]) => ({ id, nombre, horas })), ...de("turnos").filter(d => persona(d.autor) === p).map(d => ({ id: d.id, nombre: d.titulo, horas: d.nota }))].sort((a, b) => a.id.localeCompare(b.id));
+};
+const LAPIZ = "M5 19l1-4L16 5l3 3L9 18zM14 7l3 3";
+const enHoras = h => h.replace("-", " a "), minutos = h => +h.slice(0, 2) * 60 + +h.slice(3);
+const horaCorta = h => h.split("-").map(x => +x.slice(0, 2) + (x.endsWith(":00") ? "" : x.slice(2))).join(/:(?!00)/.test(h) ? "-<wbr>" : "-");
+const deNoche = h => h.length > 1 && h.slice(6) <= h.slice(0, 5); // acaba al día siguiente
+/* Ratos del día, de 8 de la mañana a medianoche, en que no trabaja ninguno. null si falta saber qué hace alguno */
+function ratos(f) {
+  const l = [conf.nombre, elOtro()], ocupado = []; if (!l[1] || !l.every(n => queHace(f, n))) return null;
+  for (const n of l) {
+    const h = queHace(f, n), ayer = queHace(sumar(f, -1), n);
+    if (h !== "L") ocupado.push([minutos(h.slice(0, 5)), deNoche(h) ? 1440 : minutos(h.slice(6))]);
+    if (deNoche(ayer)) ocupado.push([0, minutos(ayer.slice(6))]);
+  }
+  let t = 480; const libres = [];
+  for (const [a, b] of ocupado.sort((x, y) => x[0] - y[0])) { if (a - t >= 30) libres.push([t, a]); t = Math.max(t, b); }
+  if (1440 - t >= 30) libres.push([t, 1440]);
+  return libres;
+}
+const reloj = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+function textoRatos(f) {
+  const l = ratos(f); if (!l) return "";
+  if (!l.length) return "Ese día no coincidís.";
+  if (l[0][0] === 480 && l[0][1] === 1440) return "Tenéis todo el día para los dos.";
+  return `Coincidís ${l.map(([a, b]) => b === 1440 ? `desde las ${reloj(a)}` : a === 480 ? `hasta las ${reloj(b)}` : `de ${reloj(a)} a ${reloj(b)}`).join(" y ")}.`;
+}
+const local = x => { const t = new Date(x); return new Date(t - t.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const alMediodia = f => new Date(f + "T12:00"), nombreMes = m => alMediodia(m + "-01").toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+const sumar = (f, n) => { const d = alMediodia(f); d.setDate(d.getDate() + n); return local(d); };
+const otroMes = (m, n) => { const d = alMediodia(m + "-01"); d.setMonth(d.getMonth() + n); return local(d).slice(0, 7); };
+/* Cada uno tiene su color, el mismo en los dos móviles: por orden alfabético, hasta que se intercambian */
+function coloresGente() {
+  const l = [...gente()].sort((a, b) => persona(a).localeCompare(persona(b)));
+  if (valor("libres-colores") === "al-reves" && l.length > 1) [l[0], l[1]] = [l[1], l[0]];
+  return l.map((n, i) => ({ n, c: `var(--l-${i % 4})` }));
+}
+/* Los próximos días en que libran los dos, agrupando los seguidos: [[desde, hasta], …] */
+function juntos() {
+  const l = [conf.nombre, elOtro()], tramos = []; if (!l[1]) return tramos;
+  for (let f = hoy(), i = 0; i < 366; i++, f = sumar(f, 1)) if (l.every(n => estaLibre(f, n))) { const u = tramos.at(-1); if (u && sumar(u[1], 1) === f) u[1] = f; else tramos.push([f, f]); }
+  return tramos;
+}
+const enLetra = (f, o = { weekday: "long", day: "numeric", month: "long" }) => alMediodia(f).toLocaleDateString("es-ES", o).replace(",", "");
+const corto = f => enLetra(f, { weekday: "short", day: "numeric", month: "short" });
+const tramo = ([a, b]) => a === b ? corto(a) : `${a.slice(0, 7) === b.slice(0, 7) ? enLetra(a, { weekday: "short", day: "numeric" }) : corto(a)} ${sumar(a, 1) === b ? "y" : "al"} ${corto(b)}`;
+function resumenLibres() {
+  const j = juntos()[0]; if (!j) return "Mirad cuándo coincidís";
+  return j[0] === hoy() ? "¡Hoy libráis los dos!" : j[0] === sumar(hoy(), 1) ? "¡Mañana libráis los dos!" : `Coincidís el ${corto(j[0])}`;
+}
+/* Qué hace hoy cada uno y a qué hora coinciden */
+function deHoy(g) {
+  const f = hoy(), l = g.filter(x => queHace(f, x.n)); if (!l.length) return "";
+  return `<div class="de-hoy"><b>Hoy</b><ul>${l.map(x => `<li><i style="background:${x.c}"></i>${esc(x.n)}: ${estaLibre(f, x.n) ? "libre" : `de ${enHoras(queHace(f, x.n))}`}</li>`).join("")}</ul>${textoRatos(f) ? `<p>${textoRatos(f)}</p>` : ""}</div>`;
+}
+function pintarLibres() {
+  const g = coloresGente(), j = juntos(), h = hoy(), [a, m] = mesVisto.split("-").map(Number), n = new Date(a, m, 0).getDate(), hueco = (new Date(a, m - 1, 1).getDay() + 6) % 7;
+  const de = new Map(g.map(x => [x.n, diasDe(mesVisto, x.n)])), conTurnos = [...de.values()].some(m => [...m.values()].some(h => h !== "L")), planes = new Map(); for (const d of enCamino()) if (cita(d)) planes.set(cita(d), [...(planes.get(cita(d)) || []), d]);
+  const nadie = !g.some(x => valoresLibres(x.n)), quedan = j[0] ? dias(j[0][0]) : 0;
+  const celda = i => {
+    const f = `${mesVisto}-${String(i).padStart(2, "0")}`, l = g.filter(x => de.get(x.n).get(i) === "L"), curran = g.filter(x => (de.get(x.n).get(i) || "L") !== "L"), p = planes.get(f);
+    const fondo = l.length > 1 ? `linear-gradient(135deg,${l[0].c} 50%,${l[1].c} 50%)` : l[0]?.c;
+    return `<button class="dia-c${l.length ? " libre" : ""}${f === h ? " hoy" : ""}${f < h ? " ido" : ""}" data-a="libre" data-id="${f}" ${fondo ? `style="background:${fondo}"` : ""} ${marcando ? `aria-pressed="${de.get(marcando)?.get(i) === pincel}"` : ""} aria-label="${esc(enLetra(f))}${l.length ? `, libre: ${esc(l.map(x => x.n).join(" y "))}` : ""}${curran.map(x => `, ${esc(x.n)} trabaja de ${enHoras(de.get(x.n).get(i))}`).join("")}${p ? `. Plan: ${esc(p.map(d => d.titulo).join(", "))}` : ""}"><b>${i}</b>${l.length > 1 ? `<svg class="late" viewBox="0 0 24 24" aria-hidden="true"><path d="${I.corazon}"/></svg>` : l.length ? `<small>${esc(inicial(l[0].n))}</small>` : ""}${curran.map(x => `<small class="horas" style="--c:${x.c}"><i>${esc(inicial(x.n))}</i> ${horaCorta(de.get(x.n).get(i))}</small>`).join("")}${p ? `<i class="con-plan"></i>` : ""}</button>`;
+  };
+  const delMes = [...planes].filter(([f]) => f.startsWith(mesVisto)).sort(([x], [y]) => x.localeCompare(y));
+  return `${marcando ? "" : `<div class="juntos"><p class="hola">${j[0] ? (quedan === 0 ? "¡Hoy libráis los dos!" : quedan === 1 ? "¡Mañana libráis los dos!" : `Coincidís el ${esc(enLetra(j[0][0]))}`) : nadie ? "¿Qué días libráis?" : "De momento no coincidís"}</p>
+      <p class="suave">${j[0] ? `${quedan > 1 ? `Faltan ${quedan} días. ` : ""}${j[0][0] !== j[0][1] ? `Son ${plural(dias(j[0][1]) - quedan + 1, "día", "días")} seguidos. ` : ""}${j.length > 1 ? `Después: ${esc(j.slice(1, 4).map(x => tramo(x)).join(" · "))}` : ""}` : nadie ? "Marcad cada uno vuestros días libres y turnos, y os decimos cuándo coincidís." : elOtro() ? `Cuando ${esc(elOtro())} y tú libréis el mismo día, saldrá aquí.` : "Cuando tu pareja marque los suyos, saldrá aquí cuándo coincidís."}</p>${deHoy(g)}</div>`}
+    ${marcando ? `<div class="marcador">${g.length > 1 ? `<div class="de-quien">${g.map(x => `<button data-a="libres-quien" data-id="${esc(x.n)}" aria-pressed="${x.n === marcando}" style="--c:${x.c}">${esc(x.n)}</button>`).join("")}</div>` : ""}
+      <div class="pinceles" role="group" aria-label="Qué marcar">${[{ nombre: "Libre", horas: "L" }, ...turnos(marcando)].map(t => `<button data-a="libres-pincel" data-id="${t.horas}" aria-pressed="${t.horas === pincel}"><b>${esc(t.nombre)}</b>${t.horas === "L" ? "<span>Todo el día</span>" : `<span>${enHoras(t.horas)}</span>`}</button>`).join("")}<button class="editar-t" data-a="turnos" data-quien="${esc(marcando)}">${svg(LAPIZ)}<b>Editar horarios</b></button></div>
+      <p class="suave peq">Elige qué poner y toca los días. Si tocas otra vez, se quita. Con la letra de arriba marcas toda la columna.</p></div>` : ""}
+    <div class="cal${conTurnos ? " con-turnos" : ""}"><div class="cal-mes"><button class="icono" data-a="libres-mes" data-id="-1" aria-label="Mes anterior">${svg(I.atras)}</button><h2 aria-live="polite">${esc(nombreMes(mesVisto).replace(" de ", " "))}</h2><button class="icono" data-a="libres-mes" data-id="1" aria-label="Mes siguiente">${svg(I.ir)}</button></div>
+      <div class="cal-dias">${["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"].map((d, i) => marcando ? `<button class="letra" data-a="libres-columna" data-id="${i}" aria-label="Marcar todos los ${d.replace(/o$/, "os")} del mes">${d === "miércoles" ? "X" : d[0].toUpperCase()}</button>` : `<span class="letra" aria-hidden="true">${d === "miércoles" ? "X" : d[0].toUpperCase()}</span>`).join("")}${`<span></span>`.repeat(hueco)}${Array.from({ length: n }, (_, i) => celda(i + 1)).join("")}</div>
+      <div class="leyenda">${g.map(x => `<span><i style="background:${x.c}"></i>${esc(x.n)}</span>`).join("")}${g.length > 1 ? `<span><i style="background:linear-gradient(135deg,${g[0].c} 50%,${g[1].c} 50%)"></i>Los dos</span>` : ""}${delMes.length ? `<span><i class="punto"></i>Plan</span>` : ""}</div></div>
+    ${mesVisto !== h.slice(0, 7) ? `<button class="enlace" data-a="libres-mes" data-id="0">Volver a este mes</button>` : ""}
+    ${marcando ? `<button class="boton ancho" data-a="libres-listo">Listo</button>` : `<button class="boton ancho" data-a="libres-marcar">Marcar días</button>`}
+    ${delMes.length ? `<h2 class="mes">Planes de este mes</h2><ul class="planes-mes">${delMes.flatMap(([f, l]) => l.map(d => `<li style="--c:var(--c-${costeDe(d).id})"><button data-a="libre" data-id="${f}"><span class="dia">${+f.slice(8)}</span><span><strong>${esc(d.titulo)}</strong><span class="suave peq">${cuantosLibran(f)}</span></span></button></li>`)).join("")}</ul>` : ""}
+    ${g.length > 1 && !marcando ? `<button class="enlace" data-a="libres-colores">Intercambiar los colores</button>` : ""}`;
+}
+const inicial = n => [...n][0].toUpperCase();
+const valoresLibres = quien => de(LIBRES).some(d => d.titulo && d.id.endsWith("-" + persona(quien)) && d.id.startsWith("libres-2"));
+const cuantosLibran = f => { if (ratos(f)) return textoRatos(f).slice(0, -1); const l = gente().filter(n => estaLibre(f, n)); return l.length > 1 ? "Libráis los dos" : l.length ? (l[0] === conf.nombre ? "Solo libras tú" : `Solo libra ${esc(l[0])}`) : "Nadie ha marcado libre ese día"; };
+/* Al tocar un día sin estar marcando: qué hace cada uno, a qué hora coinciden y qué planes hay */
+let otrasHoras = ""; // de quién se están escribiendo unas horas sueltas
+function dialogoDia(f) {
+  const l = enCamino().filter(d => cita(d) === f), t = textoRatos(f), noche = gente().filter(n => deNoche(queHace(sumar(f, -1), n)));
+  const op = (x, v, nombre, si) => `<button data-a="dia-pon" data-id="${f}" data-quien="${esc(x.n)}" data-valor="${v}" aria-pressed="${si}" style="--c:${x.c}"><b>${esc(nombre)}</b>${v.length > 1 ? `<span>${enHoras(v)}</span>` : ""}</button>`;
+  abrir(`<h2 class="dia-t">${esc(enLetra(f))}</h2><div class="pila">${t || noche.length ? `<p class="coinciden">${t ? `<b>${t}</b>` : ""}${noche.map(n => `<span>${esc(n)} sale a las ${queHace(sumar(f, -1), n).slice(6)} del turno de noche.</span>`).join("")}</p>` : ""}
+    ${coloresGente().map(x => { const ts = turnos(x.n), h = queHace(f, x.n), suelto = h.length > 1 && !ts.some(y => y.horas === h), otras = suelto || otrasHoras === x.n, [a, b] = suelto ? h.split("-") : ["", ""];
+      return `<section class="dia-de" aria-label="${esc(x.n)}"><div class="dia-quien"><p class="rotulo">${esc(x.n)}</p><button class="enlace" data-a="turnos" data-quien="${esc(x.n)}" data-id="${f}">Editar horarios</button></div><div class="pinceles">${op(x, "L", "Libre", h === "L")}${ts.map(y => op(x, y.horas, y.nombre, y.horas === h)).join("")}<button data-a="dia-otras" data-id="${f}" data-quien="${esc(x.n)}" aria-pressed="${otras}" style="--c:${x.c}"><b>Otras horas</b></button></div>
+        ${otras ? `<div class="desde-hasta"><label><span>Entra</span><input class="campo" type="time" value="${a}" data-hora="${esc(x.n)}" data-dia="${f}"></label><label><span>Sale</span><input class="campo" type="time" value="${b}" data-hora="${esc(x.n)}" data-dia="${f}"></label></div>` : ""}</section>`; }).join("")}
+    ${l.length ? `<div><p class="rotulo">Planes de ese día</p><ul class="planes-dia">${l.map(d => `<li>${esc(d.titulo)}</li>`).join("")}</ul></div>` : ""}<button class="boton" data-a="cerrar">Listo</button></div>`);
+}
+const otraVezDia = f => { const y = dlg.scrollTop; dialogoDia(f); dlg.scrollTop = y; };
+document.addEventListener("change", e => {
+  const q = e.target.dataset?.hora; if (!q) return;
+  const [a, b] = [...e.target.closest(".desde-hasta").querySelectorAll("input")].map(i => i.value), f = e.target.dataset.dia;
+  if (!a || !b) return; if (a === b) return avisar("La entrada y la salida no pueden ser la misma hora");
+  if (queHace(f, q) !== `${a}-${b}`) { ponerDia(f, q, `${a}-${b}`); otrasHoras = q; otraVezDia(f); }
+});
+/* Los horarios que salen para elegir */
+const filaTurno = (t = { id: "", nombre: "", horas: "" }) => `<fieldset class="turno" data-turno="${esc(t.id)}"><label><span>Nombre</span><input class="campo" data-t="nombre" maxlength="20" value="${esc(t.nombre)}" placeholder="Tarde"></label><label><span>Entra</span><input class="campo" type="time" data-t="a" value="${t.horas.slice(0, 5)}"></label><label><span>Sale</span><input class="campo" type="time" data-t="b" value="${t.horas.slice(6)}"></label><button type="button" class="icono" data-a="turno-fuera" aria-label="Quitar ${esc(t.nombre || "este horario")}">${svg(I.papelera)}</button></fieldset>`;
+let editando = { quien: "", dia: "" }; // de quién son y, si se venía de un día, a cuál se vuelve
+function dialogoTurnos(quien, dia = "") {
+  editando = { quien, dia };
+  abrir(`<h2>${persona(quien) === persona(conf.nombre) ? "Tus horarios" : `Horarios de ${esc(quien)}`}</h2><p class="suave">Cambia el nombre y las horas, quita los que no uses o añade otros. Solo cambian los ${persona(quien) === persona(conf.nombre) ? "tuyos" : `de ${esc(quien)}`}, y los días ya marcados se quedan como están.</p><form class="pila" data-form="turnos"><div id="turnos">${turnos(quien).map(filaTurno).join("")}</div><button type="button" class="boton flojo" data-a="turno-mas">Añadir otro horario</button><button class="boton">Guardar</button><button type="button" class="enlace" data-a="${dia ? "turnos-atras" : "cerrar"}">Cancelar</button></form>`);
+}
+function guardarTurnos() {
+  const l = [...dlg.querySelectorAll("[data-turno]")].map(f => ({ id: f.dataset.turno, nombre: $("[data-t=nombre]", f).value.trim(), a: $("[data-t=a]", f).value, b: $("[data-t=b]", f).value, f })).filter(t => t.id || t.nombre || t.a || t.b);
+  const mal = l.find(t => !t.nombre || !t.a || !t.b || t.a === t.b);
+  if (mal) { avisar(mal.a && mal.a === mal.b ? "La entrada y la salida no pueden ser la misma hora" : "A un horario le falta el nombre o alguna hora"); $(!mal.nombre ? "[data-t=nombre]" : !mal.a ? "[data-t=a]" : "[data-t=b]", mal.f).focus(); return; }
+  const { quien, dia } = editando, antes = turnos(quien), fila = id => datos[id] || { id, apartado: "turnos", autor: quien, creado: new Date().toISOString() };
+  lote(() => {
+    for (const t of antes) if (!l.some(x => x.id === t.id)) cambiar(fila(t.id), { titulo: t.nombre, nota: t.horas, borrado: "1" });
+    for (const t of l) { const v = antes.find(x => x.id === t.id), horas = `${t.a}-${t.b}`; if (!v || v.nombre !== t.nombre || v.horas !== horas) cambiar(fila(t.id || `turno-x${uid()}-${persona(quien)}`), { titulo: t.nombre, nota: horas, borrado: "" }); }
+    pincelBueno();
+  });
+  sonar("guardar"); pintar(); if (dia) dialogoDia(dia); else dlg.close();
+}
+/* Si el horario elegido ya no existe o es del otro, se vuelve a «Libre» */
+function pincelBueno() { if (pincel !== "L" && !turnos(marcando).some(t => t.horas === pincel)) pincel = "L"; }
+/* Deslizar el calendario cambia de mes */
+{ let x = null, y = 0;
+  document.addEventListener("touchstart", e => { x = e.touches.length === 1 && e.target.closest?.(".cal") ? e.touches[0].clientX : null; y = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener("touchend", e => { if (x === null) return; const t = e.changedTouches[0], dx = t.clientX - x, dy = t.clientY - y; x = null; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) { mesVisto = otroMes(mesVisto, dx < 0 ? 1 : -1); pintar(); } }, { passive: true });
 }
 /* Ya fue el día */
 function pintarFue() {
@@ -1475,7 +1643,7 @@ function dialogoTitulo(d, nuevo) {
 /* Si alguien se cambia el nombre en Ajustes, sus notas se van con él */
 function mudarVotos(viejo, nuevo) {
   if (persona(viejo) === persona(nuevo)) return;
-  const suyos = Object.values(datos).filter(v => v.apartado.startsWith("votos:") && !v.borrado && v.id.endsWith("-" + persona(viejo)) && persona(v.autor) === persona(viejo));
+  const suyos = Object.values(datos).filter(v => (v.apartado.startsWith("votos:") || v.apartado === LIBRES || v.apartado === "turnos") && !v.borrado && v.id.endsWith("-" + persona(viejo)) && persona(v.autor) === persona(viejo));
   if (suyos.length) lote(() => { for (const v of suyos) { const id = v.id.slice(0, -persona(viejo).length) + persona(nuevo); cambiar(v, { borrado: "1" }); if (!datos[id] || datos[id].borrado) cambiar({ ...v, id, autor: nuevo, actualizado: datos[id]?.actualizado }, {}); } });
 }
 /* Historial */
@@ -1737,6 +1905,28 @@ document.addEventListener("click", async e => {
     case "azar": elegirMezcla(); break;
     case "volver": volver(); break;
     case "cine-azar": preguntarGanas(); break;
+    case "libre": if (!marcando) { otrasHoras = ""; dialogoDia(b.dataset.id); break; } ponerDia(b.dataset.id, marcando, pincel); sonar("tic"); break;
+    case "dia-pon": otrasHoras = ""; ponerDia(b.dataset.id, b.dataset.quien, b.dataset.valor); sonar("tic"); otraVezDia(b.dataset.id); break;
+    case "dia-otras": {
+      const f = b.dataset.id, q = b.dataset.quien, si = b.getAttribute("aria-pressed") === "true", h = queHace(f, q);
+      otrasHoras = si ? "" : q; if (si && h.length > 1 && !turnos(q).some(t => t.horas === h)) ponerDia(f, q, h);
+      otraVezDia(f); if (!si) $(`[data-hora="${CSS.escape(q)}"]`, dlg)?.focus(); break;
+    }
+    case "libres-pincel": pincel = b.dataset.id; pintar(); break;
+    case "turnos": dialogoTurnos(b.dataset.quien, b.dataset.id); break;
+    case "turnos-atras": dialogoDia(editando.dia); break;
+    case "turno-mas": $("#turnos").insertAdjacentHTML("beforeend", filaTurno()); $("#turnos").lastElementChild.querySelector("input").focus(); break;
+    case "turno-fuera": b.closest(".turno").remove(); break;
+    case "libres-mes": mesVisto = +b.dataset.id ? otroMes(mesVisto, +b.dataset.id) : hoy().slice(0, 7); pintar(); break;
+    case "libres-marcar": marcando = gente().find(n => persona(n) === persona(conf.nombre)); pintar(); $(".marcador").scrollIntoView({ block: "nearest", behavior: "smooth" }); break;
+    case "libres-quien": marcando = b.dataset.id; pincelBueno(); pintar(); break;
+    case "libres-listo": marcando = ""; sonar("guardar"); pintar(); scrollTo({ top: 0, behavior: "smooth" }); break;
+    case "libres-colores": ponerValor("libres-colores", "ajustes-libres", valor("libres-colores") ? "" : "al-reves"); break;
+    case "libres-columna": {
+      const [a, m] = mesVisto.split("-").map(Number), suyos = Array.from({ length: new Date(a, m, 0).getDate() }, (_, i) => i + 1).filter(i => (new Date(a, m - 1, i).getDay() + 6) % 7 === +b.dataset.id), m2 = diasDe(mesVisto, marcando), ya = suyos.every(i => m2.get(i) === pincel);
+      for (const i of suyos) m2.set(i, ya ? "" : pincel);
+      ponerDias(mesVisto, marcando, m2); sonar("tic"); break;
+    }
     case "visor": abrirVisor(b.dataset.id); break;
     case "visor-pon": visor[b.dataset.id] = b.dataset.valor; cuantas = 30; dlg.close(); pintar(); break;
     case "cine-saca": elegirCine(); break;
@@ -1886,6 +2076,7 @@ document.addEventListener("submit", async e => {
       if (!quien || persona(quien) === persona(conf.nombre)) { f.quien?.focus(); break; }
       e.fase === "frases" ? dialogoFrase(d, quien) : dialogoVoto(d, quien); break;
     }
+    case "turnos": guardarTurnos(); break;
     case "momento": { const d = datos[f.dataset.id]; if (d) { apuntarVoto(d, conf.nombre, { hecho: v.momento }); sonar("guardar"); dialogoFicha(d); } break; }
     case "resena": { const d = datos[f.dataset.id]; if (d) { const bien = guardarResena(d, v.resena, f.dataset.base); sonar("guardar"); bien ? dialogoFicha(d) : dialogoChoque(d); } break; }
     case "lista": if (v.titulo) { dlg.close(); ir(crear(LISTAS, v.titulo).id); pantalla(); } break;
