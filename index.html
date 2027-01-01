@@ -10,17 +10,24 @@
    desde / hasta: "mes-día", los dos incluidos. Se repite cada año y puede cruzar de diciembre a enero.
    imagenes: las que ya existen en la carpeta de esa temporada (navidad/inicio.webp → "inicio").
              Mismo nombre y mismo tamaño que la normal. Las que no estén en la lista salen normales.
-   nieve: copitos al dar el beso, y trineo que se desliza en vez de coche con humo. */
+   nieve: copitos al dar el beso, y trineo que se desliza en vez de coche con humo.
+   murcielagos: revolotean al dar el beso, y carroza que se balancea en vez de coche con humo. */
 const TEMPORADAS = {
   "navidad": { nombre: "Navidad", desde: "12-01", hasta: "01-06", nieve: true, imagenes: [
     "inicio", "banco", "coche-rosa", "coche-crema", "polaroid", "historial", "ajustes", "taller", "ruleta",
     "mochi-feliz", "mochi-beso", "rul-mochis", "rul-sorpresa", "bolsa-cerrada", "bolsa-abierta", "bolsa-boca",
-    "mochi-sorpresa", "inicio-sorpresa", "inicio-deslumbre", "mochi-porfis", "pelis"] },
+    "mochi-sorpresa", "inicio-sorpresa", "inicio-deslumbre", "mochi-porfis", "pelis",
+    "calendario-asomados", "calendario-contentos"] },
   "san-valentin": { nombre: "San Valentín", desde: "02-10", hasta: "02-14", imagenes: [
     "inicio", "banco", "coche-rosa", "coche-crema", "polaroid", "historial", "ajustes", "taller", "ruleta",
     "mochi-feliz", "mochi-beso", "rul-mochis", "rul-sorpresa", "bolsa-cerrada", "bolsa-abierta", "bolsa-boca",
-    "mochi-sorpresa", "inicio-sorpresa", "inicio-deslumbre", "mochi-porfis", "pelis"] },
-  "halloween": { nombre: "Halloween", desde: "10-25", hasta: "10-31", imagenes: [] }
+    "mochi-sorpresa", "inicio-sorpresa", "inicio-deslumbre", "mochi-porfis", "pelis",
+    "calendario-asomados", "calendario-contentos"] },
+  "halloween": { nombre: "Halloween", desde: "10-25", hasta: "10-31", murcielagos: true, imagenes: [
+    "inicio", "banco", "coche-rosa", "coche-crema", "polaroid", "historial", "ajustes", "taller", "ruleta",
+    "mochi-feliz", "mochi-beso", "rul-mochis", "rul-sorpresa", "bolsa-cerrada", "bolsa-abierta", "bolsa-boca",
+    "mochi-sorpresa", "inicio-sorpresa", "inicio-deslumbre", "mochi-porfis", "pelis",
+    "calendario-asomados", "calendario-contentos"] }
 };
 /* ============================================================================ */
 let temporadaPrueba = ""; // la que se elige en Ajustes; se olvida al cerrar la app
@@ -33,10 +40,12 @@ const temporada = () => temporadaPrueba || temporadaPorFecha();
 /* Dirección de un dibujo: el de la temporada si existe y, si no, el normal */
 const foto = n => { const t = temporada(), f = `${t}/${n}.webp`; return FICHERO(t && TEMPORADAS[t].imagenes.includes(n) && !fallidas.has(f) ? f : n + ".webp"); };
 const hayNieve = () => !!TEMPORADAS[temporada()]?.nieve;
-/* Con nieve y su dibujo, el coche es un trineo: ni humo ni traqueteo */
-const esTrineo = n => hayNieve() && foto(n) !== FICHERO(n + ".webp");
+const hayMurcielagos = () => !!TEMPORADAS[temporada()]?.murcielagos;
+/* Con su dibujo puesto, el coche es un trineo (nieve) o una carroza (murciélagos): ni humo ni traqueteo */
+const tipoCoche = n => foto(n) === FICHERO(n + ".webp") ? "" : hayNieve() ? "trineo" : hayMurcielagos() ? "carroza" : "";
 function vestirFotos() {
-  for (const c of document.querySelectorAll(".coche")) c.classList.toggle("trineo", esTrineo(c.querySelector("img").dataset.foto));
+  document.documentElement.dataset.temporada = temporada();
+  for (const c of document.querySelectorAll(".coche")) { const t = tipoCoche(c.querySelector("img").dataset.foto); for (const k of ["trineo", "carroza"]) c.classList.toggle(k, k === t); }
   for (const i of document.querySelectorAll("img[data-foto]")) { const u = foto(i.dataset.foto); if (i.getAttribute("src") !== u) i.src = u; }
 }
 /* Si un dibujo de temporada está en la lista pero no se puede cargar, sale el normal */
@@ -59,21 +68,24 @@ addEventListener("error", e => {
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mochi">
+<link rel="preload" href="numeros.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icono-192.png">
 <link rel="icon" href="icono-192.png">
 <style>
 @font-face{font-family:Brico;src:url(letra.woff2) format("woff2");font-weight:200 800;font-display:swap}
+/* Solo las cifras, con Fredoka (SIL OFL 1.1), ajustada a la altura, la línea y el grosor de la otra letra */
+@font-face{font-family:Cifras;src:url(numeros.woff2) format("woff2");font-weight:200 866;font-display:block;unicode-range:U+0030-0039;size-adjust:96%;ascent-override:96.9%;descent-override:28.1%;line-gap-override:0%}
 :root{color-scheme:light;--fondo:#FFF6F3;--hoja:#fff;--tinta:#57282F;--suave:#875760;--raya:#F2D9D9;--borde:#B98A90;--boton:#B0405A;--sobre:#fff;--mal:#A8233A;
---c-gratis:#CBE8CD;--c-poquito:#FBE29A;--c-capricho:#FBB9AE;--c-ahorrar:#D3C6F2;--c-ver:#EFDFDD;--l-0:#F8AFC4;--l-1:#F6CF78;--l-2:#B5A6EA;--l-3:#9AD3A6;--sobrecolor:#57282F;--copo:#6FA9DB}
-:root[data-tema=oscuro]{color-scheme:dark;--fondo:#25161A;--hoja:#362127;--tinta:#FDE9E8;--suave:#D3A9AE;--raya:#53343B;--borde:#94686F;--boton:#F5A3AE;--sobre:#3A1720;--mal:#FF9AA9;--copo:#E8F4FF}
+--c-gratis:#CBE8CD;--c-poquito:#FBE29A;--c-capricho:#FBB9AE;--c-ahorrar:#D3C6F2;--c-ver:#EFDFDD;--l-0:#F8AFC4;--b-0:#C76E8B;--l-1:#F6CF78;--b-1:#BE8C35;--l-2:#B5A6EA;--b-2:#7D69C2;--l-3:#9AD3A6;--b-3:#5A9A69;--sobrecolor:#57282F;--copo:#6FA9DB;--murci:#6B4A96}
+:root[data-tema=oscuro]{color-scheme:dark;--fondo:#25161A;--hoja:#362127;--tinta:#FDE9E8;--suave:#D3A9AE;--raya:#53343B;--borde:#94686F;--boton:#F5A3AE;--sobre:#3A1720;--mal:#FF9AA9;--copo:#E8F4FF;--murci:#B795EC}
 /* Telón del cambio de tema: el oscuro es siempre la capa de delante; baja al llegar y sube al irse */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 .sube::view-transition-old(root){z-index:1}
 .fundido,.fundido *,.fundido *::before,.fundido *::after{transition:background-color .45s,color .45s,border-color .45s,fill .45s,stroke .45s!important}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--fondo);color:var(--tinta);font:400 17px/1.45 Brico,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:400 17px/1.45 Cifras,Brico,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 main{max-width:560px;margin:0 auto;padding:0 20px calc(110px + env(safe-area-inset-bottom))}
 h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
 h1{font-size:32px;font-weight:750;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
@@ -146,8 +158,8 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 @media(min-width:900px){#lado{transform:none;visibility:visible;padding-top:24px;width:270px}#velo,.menu{display:none}body:not(.fuera-app){padding-left:270px}.fuera-app #lado{display:none}}
 @media(prefers-reduced-motion:reduce){#lado,#velo{transition:none}}
 .bolsas{display:grid;grid-template-columns:1fr 1fr;gap:26px 14px;margin:30px 0 28px}
-.bolsa{position:relative;text-align:left;background:var(--c);color:var(--sobrecolor);border-radius:10px 10px 22px 22px;padding:14px 16px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between}
-.bolsa::before{content:"";position:absolute;left:50%;bottom:100%;width:46px;height:18px;margin-left:-23px;border:5px solid var(--c);border-bottom:0;border-radius:23px 23px 0 0}
+.bolsa{position:relative;text-align:left;color:var(--sobrecolor);border-radius:10px 10px 22px 22px;padding:14px 16px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between}
+.bolsa::before{content:"";position:absolute;z-index:-2;left:50%;bottom:calc(100% - 3px);width:48px;height:21px;margin-left:-24px;border:5px solid var(--c);border-bottom:0;border-radius:24px 24px 0 0;box-shadow:0 0 0 1.5px var(--contorno),inset 0 0 0 1.5px var(--contorno)}.papel{background:var(--c)}
 .bolsa .n{font-size:34px;font-weight:750;line-height:1;font-variant-numeric:tabular-nums}
 .bolsa .t{font-weight:700;line-height:1.15;display:block}
 .bolsa .r{font-size:14px;display:block}
@@ -163,10 +175,31 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .cuerpo{flex:1;min-width:0;text-align:left;padding:13px 0;overflow-wrap:anywhere}
 .cuerpo strong{display:block;font-weight:600;line-height:1.3}
 .cuerpo span{display:block;font-size:15px;color:var(--suave)}
-.azar{display:flex;align-items:center;gap:14px;width:100%;padding:14px 18px 14px 12px;margin:0 0 14px;border-radius:22px;background:var(--c-poquito);color:var(--sobrecolor);text-align:left}
+.azar{display:flex;align-items:center;gap:14px;width:100%;padding:14px 18px 14px 12px;margin:0 0 14px;background:var(--c);color:var(--sobrecolor);text-align:left}
+/* Papel de regalo. --c es el color y --p el estampado (los hace ESTAMPAS, más abajo). De --c salen dos tonos más oscuros: el del dibujo y el del borde.
+   Es todo quieto: se pinta una vez. Donde hay texto, el estampado casi se borra */
+.azar,.tipo,.genero,.plan,.tarjeta-plan,.suerte,.mezcla label>span,.papel,.azar,.cuadro,.plan-t,.tp-alto,.suerte,.mezcla label>span,.papel,.pastilla.puesta,.fichas b,.costes b,.opcion .cuadro,.pastilla .cuadro,.de-quien [aria-pressed=true],.dia-de .pinceles [aria-pressed=true],.planes-mes .dia,.recuerdos .dia,.horas i,.dibujo,.bolsa{--tono:color-mix(in oklch,var(--c),#7A3A10 22%);--contorno:color-mix(in oklch,var(--c),#6B2F12 46%)}
+@supports(color:oklch(from red l c h)){.azar,.tipo,.genero,.plan,.tarjeta-plan,.suerte,.mezcla label>span,.papel,.azar,.cuadro,.plan-t,.tp-alto,.suerte,.mezcla label>span,.papel,.pastilla.puesta,.fichas b,.costes b,.opcion .cuadro,.pastilla .cuadro,.de-quien [aria-pressed=true],.dia-de .pinceles [aria-pressed=true],.planes-mes .dia,.recuerdos .dia,.horas i,.dibujo,.bolsa{--tono:oklch(from var(--c) calc(l - .1) calc(c*1.35 + .012) h);--contorno:oklch(from var(--c) calc(l - .25) calc(c*1.15 + .025) h)}}
+.azar,.tipo,.genero,.plan,.tarjeta-plan,.suerte,.mezcla label>span,.papel,.azar,.cuadro,.plan-t,.tp-alto,.suerte,.mezcla label>span,.papel{position:relative;isolation:isolate}
+.azar::before,.cuadro::before,.plan-t::before,.tp-alto::before,.suerte::before,.mezcla label>span::before,.papel::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:var(--tono);opacity:var(--fuerza,.7);--velo:linear-gradient(#000,#000);-webkit-mask:var(--velo),var(--p,linear-gradient(#0000,#0000)) 6px 4px/132px 108px;-webkit-mask-composite:source-in;mask:var(--velo),var(--p,linear-gradient(#0000,#0000)) 6px 4px/132px 108px;mask-composite:intersect}
+.azar::after,.tipo::after,.genero::after,.plan::after,.tarjeta-plan::after,.suerte::after,.mezcla label>span::after,.papel::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--contorno);-webkit-mask-box-image:var(--linea,var(--linea-g)) 30 stretch}
+@supports not (-webkit-mask-box-image:none){.azar::after,.tipo::after,.genero::after,.plan::after,.tarjeta-plan::after,.suerte::after,.mezcla label>span::after,.papel::after{background:none;border:1.7px solid var(--contorno);border-radius:inherit}}
+:root{--linea-g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='130'%3E%3Cpath fill-rule='evenodd' d='M21.0 0.3L24.7 0.3L28.4 0.3L32.1 0.3L35.8 0.3L39.5 0.3L43.2 0.3L46.9 0.3L50.6 0.3L54.3 0.3L58.0 0.4L61.8 0.4L65.5 0.4L69.2 0.4L72.9 0.4L76.6 0.4L80.3 0.4L84.0 0.4L87.7 0.4L91.4 0.4L95.1 0.4L98.8 0.4L102.5 0.4L106.2 0.4L109.9 0.4L113.6 0.4L117.3 0.4L121.0 0.4L124.7 0.4L128.4 0.4L132.1 0.4L135.9 0.4L139.6 0.4L143.3 0.4L147.0 0.4L150.7 0.4L154.4 0.4L158.1 0.4L161.8 0.4L165.5 0.4L169.2 0.4L172.9 0.3L176.6 0.3L180.3 0.3L184.0 0.3L187.7 0.3L191.4 0.3L195.1 0.3L198.8 0.3L202.5 0.3L206.2 0.3L210.0 0.3L213.7 0.3L217.4 0.3L221.0 0.5L224.6 1.1L228.0 2.4L231.1 4.3L233.9 6.7L236.2 9.5L237.9 12.7L239.0 16.2L239.6 19.7L239.6 23.4L239.6 27.1L239.5 30.8L239.5 34.5L239.5 38.2L239.5 42.0L239.5 45.7L239.6 49.4L239.6 53.1L239.6 56.8L239.6 60.5L239.6 64.2L239.6 67.9L239.7 71.6L239.7 75.3L239.7 79.0L239.7 82.7L239.7 86.4L239.7 90.1L239.7 93.8L239.7 97.5L239.7 101.2L239.7 104.9L239.7 108.6L239.4 112.3L238.5 115.8L237.0 119.1L234.9 122.1L232.4 124.7L229.4 126.8L226.1 128.3L222.6 129.2L219.0 129.6L215.3 129.6L211.6 129.6L207.9 129.6L204.2 129.6L200.5 129.6L196.8 129.6L193.1 129.6L189.4 129.6L185.7 129.6L182.0 129.7L178.2 129.7L174.5 129.7L170.8 129.7L167.1 129.7L163.4 129.7L159.7 129.7L156.0 129.7L152.3 129.7L148.6 129.7L144.9 129.7L141.2 129.7L137.5 129.7L133.8 129.7L130.1 129.7L126.4 129.7L122.7 129.7L119.0 129.7L115.3 129.7L111.6 129.7L107.9 129.7L104.1 129.7L100.4 129.7L96.7 129.7L93.0 129.7L89.3 129.7L85.6 129.7L81.9 129.7L78.2 129.7L74.5 129.7L70.8 129.7L67.1 129.6L63.4 129.6L59.7 129.6L56.0 129.6L52.3 129.6L48.6 129.5L44.9 129.5L41.2 129.5L37.5 129.5L33.8 129.5L30.0 129.5L26.3 129.5L22.6 129.5L19.0 129.4L15.4 128.8L12.0 127.5L8.9 125.7L6.2 123.3L3.9 120.5L2.1 117.3L0.9 113.9L0.4 110.3L0.3 106.6L0.3 102.9L0.3 99.2L0.3 95.5L0.3 91.8L0.3 88.0L0.3 84.3L0.3 80.6L0.3 76.9L0.3 73.2L0.3 69.5L0.3 65.8L0.3 62.1L0.4 58.4L0.4 54.7L0.4 51.0L0.4 47.3L0.4 43.6L0.4 39.9L0.4 36.2L0.4 32.5L0.4 28.8L0.4 25.1L0.4 21.4L0.6 17.7L1.5 14.2L3.0 10.9L5.1 7.9L7.6 5.3L10.6 3.2L13.9 1.6L17.4 0.7zM17.8 2.8L14.6 3.6L11.6 5.0L9.0 6.9L6.7 9.2L4.8 11.9L3.4 14.9L2.6 18.0L2.3 21.4L2.3 25.1L2.2 28.8L2.2 32.5L2.2 36.2L2.1 39.9L2.1 43.6L2.1 47.3L2.1 51.0L2.1 54.7L2.2 58.4L2.2 62.1L2.3 65.8L2.3 69.5L2.4 73.2L2.4 76.9L2.5 80.6L2.5 84.3L2.5 88.0L2.5 91.8L2.5 95.5L2.4 99.2L2.4 102.9L2.4 106.6L2.3 110.1L2.8 113.4L3.8 116.5L5.4 119.5L7.5 122.0L10.0 124.2L12.8 125.9L15.9 127.0L19.2 127.6L22.6 127.6L26.3 127.5L30.0 127.4L33.8 127.4L37.5 127.3L41.2 127.3L44.9 127.3L48.6 127.3L52.3 127.3L56.0 127.4L59.7 127.5L63.4 127.6L67.1 127.7L70.8 127.8L74.5 127.9L78.2 128.0L81.9 128.1L85.6 128.2L89.3 128.2L93.0 128.2L96.7 128.2L100.4 128.1L104.1 128.0L107.9 127.9L111.6 127.8L115.3 127.7L119.0 127.5L122.7 127.4L126.4 127.3L130.1 127.3L133.8 127.2L137.5 127.2L141.2 127.2L144.9 127.2L148.6 127.2L152.3 127.3L156.0 127.4L159.7 127.4L163.4 127.5L167.1 127.6L170.8 127.7L174.5 127.7L178.2 127.8L182.0 127.8L185.7 127.8L189.4 127.8L193.1 127.8L196.8 127.8L200.5 127.8L204.2 127.8L207.9 127.8L211.6 127.8L215.3 127.8L219.0 127.8L222.3 127.5L225.5 126.6L228.5 125.2L231.2 123.3L233.5 120.9L235.3 118.2L236.7 115.2L237.4 112.0L237.6 108.6L237.6 104.9L237.5 101.2L237.5 97.5L237.5 93.8L237.4 90.1L237.4 86.4L237.4 82.7L237.4 79.0L237.4 75.3L237.5 71.6L237.5 67.9L237.6 64.2L237.6 60.5L237.7 56.8L237.7 53.1L237.8 49.4L237.8 45.7L237.8 42.0L237.8 38.2L237.8 34.5L237.7 30.8L237.7 27.1L237.7 23.4L237.6 19.9L237.0 16.6L236.0 13.6L234.4 10.7L232.3 8.2L229.9 6.0L227.1 4.3L224.0 3.1L220.8 2.4L217.4 2.3L213.7 2.2L210.0 2.1L206.2 2.1L202.5 2.0L198.8 2.0L195.1 2.0L191.4 2.0L187.7 2.0L184.0 2.1L180.3 2.2L176.6 2.3L172.9 2.4L169.2 2.5L165.5 2.6L161.8 2.7L158.1 2.8L154.4 2.9L150.7 2.9L147.0 2.9L143.3 2.9L139.6 2.8L135.9 2.7L132.1 2.6L128.4 2.5L124.7 2.4L121.0 2.2L117.3 2.1L113.6 2.0L109.9 2.0L106.2 1.9L102.5 1.9L98.8 1.9L95.1 1.9L91.4 1.9L87.7 2.0L84.0 2.1L80.3 2.1L76.6 2.2L72.9 2.3L69.2 2.4L65.5 2.4L61.8 2.5L58.0 2.5L54.3 2.5L50.6 2.5L46.9 2.5L43.2 2.5L39.5 2.5L35.8 2.5L32.1 2.5L28.4 2.5L24.7 2.5L21.0 2.5z'/%3E%3C/svg%3E");--linea-m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='130'%3E%3Cpath fill-rule='evenodd' d='M15.0 0.4L18.8 0.4L22.5 0.4L26.3 0.4L30.0 0.4L33.8 0.3L37.6 0.3L41.3 0.3L45.1 0.3L48.8 0.3L52.6 0.3L56.4 0.3L60.1 0.3L63.9 0.3L67.6 0.3L71.4 0.3L75.1 0.3L78.9 0.3L82.7 0.3L86.4 0.3L90.2 0.3L93.9 0.3L97.7 0.3L101.5 0.3L105.2 0.3L109.0 0.4L112.7 0.4L116.5 0.4L120.3 0.4L124.0 0.4L127.8 0.4L131.5 0.4L135.3 0.4L139.1 0.4L142.8 0.3L146.6 0.3L150.3 0.3L154.1 0.3L157.8 0.3L161.6 0.3L165.4 0.3L169.1 0.3L172.9 0.3L176.6 0.4L180.4 0.4L184.2 0.4L187.9 0.4L191.7 0.4L195.4 0.4L199.2 0.4L203.0 0.5L206.7 0.5L210.5 0.5L214.2 0.5L218.0 0.5L221.8 0.5L225.5 0.5L229.1 1.0L232.4 2.5L235.3 4.7L237.6 7.6L239.0 10.9L239.6 14.5L239.7 18.3L239.7 22.0L239.7 25.8L239.7 29.5L239.7 33.3L239.7 37.1L239.7 40.8L239.7 44.6L239.7 48.3L239.7 52.1L239.7 55.9L239.7 59.6L239.7 63.4L239.7 67.1L239.7 70.9L239.7 74.7L239.7 78.4L239.7 82.2L239.7 85.9L239.7 89.7L239.7 93.5L239.7 97.2L239.7 101.0L239.7 104.7L239.7 108.5L239.7 112.2L239.6 116.0L238.9 119.6L237.3 122.9L235.0 125.7L232.0 127.8L228.6 129.2L225.0 129.6L221.2 129.7L217.5 129.7L213.7 129.7L210.0 129.7L206.2 129.6L202.4 129.6L198.7 129.6L194.9 129.6L191.2 129.6L187.4 129.6L183.6 129.5L179.9 129.5L176.1 129.5L172.4 129.5L168.6 129.5L164.9 129.5L161.1 129.5L157.3 129.6L153.6 129.6L149.8 129.6L146.1 129.6L142.3 129.6L138.5 129.6L134.8 129.6L131.0 129.7L127.3 129.7L123.5 129.7L119.7 129.7L116.0 129.7L112.2 129.7L108.5 129.7L104.7 129.7L100.9 129.7L97.2 129.6L93.4 129.6L89.7 129.6L85.9 129.6L82.2 129.6L78.4 129.6L74.6 129.6L70.9 129.6L67.1 129.6L63.4 129.7L59.6 129.7L55.8 129.7L52.1 129.7L48.3 129.7L44.6 129.7L40.8 129.7L37.0 129.7L33.3 129.7L29.5 129.7L25.8 129.7L22.0 129.7L18.2 129.7L14.5 129.6L10.9 129.1L7.5 127.6L4.6 125.4L2.4 122.5L0.9 119.1L0.4 115.5L0.4 111.7L0.4 108.0L0.4 104.2L0.4 100.5L0.4 96.7L0.4 92.9L0.4 89.2L0.4 85.4L0.4 81.7L0.4 77.9L0.4 74.1L0.4 70.4L0.4 66.6L0.4 62.9L0.4 59.1L0.4 55.3L0.4 51.6L0.4 47.8L0.4 44.1L0.4 40.3L0.4 36.5L0.4 32.8L0.4 29.0L0.4 25.3L0.4 21.5L0.4 17.8L0.4 14.0L1.2 10.4L2.7 7.2L5.0 4.4L8.0 2.2L11.4 0.9zM11.8 2.6L8.9 3.9L6.4 5.8L4.5 8.3L3.3 11.1L2.8 14.2L2.8 17.8L2.8 21.5L2.8 25.3L2.8 29.0L2.8 32.8L2.8 36.5L2.7 40.3L2.7 44.1L2.6 47.8L2.6 51.6L2.5 55.3L2.5 59.1L2.4 62.9L2.4 66.6L2.4 70.4L2.4 74.1L2.4 77.9L2.3 81.7L2.3 85.4L2.3 89.2L2.2 92.9L2.2 96.7L2.1 100.5L2.0 104.2L2.0 108.0L1.9 111.7L1.9 115.4L2.4 118.7L3.7 121.7L5.7 124.3L8.3 126.3L11.3 127.5L14.6 128.0L18.2 127.9L22.0 127.8L25.8 127.6L29.5 127.5L33.3 127.4L37.0 127.3L40.8 127.2L44.6 127.1L48.3 127.1L52.1 127.0L55.8 127.0L59.6 127.1L63.4 127.1L67.1 127.2L70.9 127.3L74.6 127.4L78.4 127.5L82.2 127.6L85.9 127.7L89.7 127.7L93.4 127.8L97.2 127.9L100.9 127.9L104.7 127.9L108.5 127.9L112.2 127.9L116.0 127.9L119.7 127.9L123.5 127.9L127.3 127.9L131.0 127.9L134.8 127.9L138.5 127.9L142.3 127.9L146.1 128.0L149.8 128.0L153.6 127.9L157.3 127.9L161.1 127.9L164.9 127.8L168.6 127.8L172.4 127.7L176.1 127.6L179.9 127.5L183.6 127.4L187.4 127.3L191.2 127.2L194.9 127.1L198.7 127.1L202.4 127.0L206.2 127.0L210.0 127.1L213.7 127.1L217.5 127.2L221.2 127.3L225.0 127.4L228.1 127.1L231.1 126.1L233.7 124.3L235.8 121.9L237.3 119.0L238.0 115.9L238.1 112.2L238.1 108.5L238.1 104.7L238.1 101.0L238.1 97.2L238.1 93.5L238.0 89.7L238.0 85.9L237.9 82.2L237.9 78.4L237.8 74.7L237.8 70.9L237.7 67.1L237.7 63.4L237.7 59.6L237.7 55.9L237.7 52.1L237.6 48.3L237.6 44.6L237.6 40.8L237.5 37.1L237.5 33.3L237.4 29.5L237.3 25.8L237.3 22.0L237.2 18.3L237.2 14.6L236.7 11.6L235.4 8.8L233.6 6.4L231.2 4.5L228.4 3.3L225.4 2.7L221.8 2.6L218.0 2.5L214.2 2.3L210.5 2.2L206.7 2.1L203.0 2.0L199.2 1.9L195.4 1.8L191.7 1.8L187.9 1.7L184.2 1.7L180.4 1.8L176.6 1.8L172.9 1.9L169.1 2.0L165.4 2.1L161.6 2.2L157.8 2.3L154.1 2.4L150.3 2.4L146.6 2.5L142.8 2.6L139.1 2.6L135.3 2.6L131.5 2.6L127.8 2.6L124.0 2.6L120.3 2.6L116.5 2.6L112.7 2.6L109.0 2.6L105.2 2.6L101.5 2.6L97.7 2.6L93.9 2.7L90.2 2.7L86.4 2.6L82.7 2.6L78.9 2.6L75.1 2.5L71.4 2.5L67.6 2.4L63.9 2.3L60.1 2.2L56.4 2.1L52.6 2.0L48.8 1.9L45.1 1.8L41.3 1.8L37.6 1.7L33.8 1.7L30.0 1.8L26.3 1.8L22.5 1.9L18.8 2.0L15.0 2.1z'/%3E%3C/svg%3E");--linea-b:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='130'%3E%3Cpath fill-rule='evenodd' d='M10.0 0.4L13.8 0.4L17.5 0.4L21.3 0.4L25.0 0.4L28.8 0.4L32.5 0.4L36.3 0.3L40.0 0.3L43.8 0.3L47.5 0.3L51.3 0.3L55.1 0.3L58.8 0.3L62.6 0.3L66.3 0.4L70.1 0.4L73.8 0.4L77.6 0.4L81.3 0.4L85.1 0.4L88.8 0.4L92.6 0.4L96.4 0.4L100.1 0.4L103.9 0.4L107.6 0.4L111.4 0.4L115.1 0.4L118.9 0.4L122.6 0.4L126.4 0.4L130.1 0.3L133.9 0.3L137.7 0.3L141.4 0.3L145.2 0.3L148.9 0.3L152.7 0.3L156.4 0.3L160.2 0.3L163.9 0.3L167.7 0.3L171.5 0.3L175.2 0.3L179.0 0.3L182.7 0.3L186.5 0.3L190.2 0.3L194.0 0.4L197.7 0.4L201.5 0.4L205.2 0.4L209.0 0.4L212.8 0.5L216.5 0.5L220.3 0.5L224.0 0.5L227.8 0.5L231.5 0.6L234.8 1.7L237.5 4.1L239.2 7.2L239.6 10.8L239.6 14.6L239.7 18.3L239.7 22.1L239.7 25.9L239.7 29.6L239.7 33.4L239.7 37.1L239.7 40.9L239.7 44.6L239.7 48.4L239.7 52.1L239.7 55.9L239.7 59.6L239.6 63.4L239.6 67.2L239.6 70.9L239.6 74.7L239.6 78.4L239.6 82.2L239.6 85.9L239.6 89.7L239.6 93.4L239.6 97.2L239.6 100.9L239.6 104.7L239.6 108.5L239.4 112.1L238.5 115.7L237.0 119.1L234.9 122.1L232.3 124.8L229.3 126.9L226.0 128.4L222.4 129.4L218.7 129.7L215.0 129.7L211.2 129.7L207.5 129.7L203.7 129.6L200.0 129.6L196.2 129.6L192.5 129.6L188.7 129.6L184.9 129.6L181.2 129.6L177.4 129.6L173.7 129.7L169.9 129.7L166.2 129.7L162.4 129.7L158.7 129.7L154.9 129.7L151.2 129.7L147.4 129.7L143.6 129.7L139.9 129.7L136.1 129.7L132.4 129.7L128.6 129.7L124.9 129.7L121.1 129.7L117.4 129.7L113.6 129.7L109.9 129.6L106.1 129.6L102.3 129.6L98.6 129.6L94.8 129.5L91.1 129.5L87.3 129.5L83.6 129.5L79.8 129.5L76.1 129.5L72.3 129.5L68.5 129.5L64.8 129.5L61.0 129.6L57.3 129.6L53.5 129.6L49.8 129.6L46.0 129.7L42.3 129.7L38.5 129.7L34.8 129.7L31.0 129.7L27.2 129.7L23.5 129.7L19.8 129.6L16.1 129.1L12.6 127.9L9.4 126.1L6.5 123.7L4.2 120.9L2.3 117.8L1.0 114.3L0.4 110.7L0.4 106.9L0.4 103.2L0.4 99.4L0.4 95.7L0.4 91.9L0.4 88.2L0.4 84.4L0.4 80.7L0.4 76.9L0.4 73.1L0.4 69.4L0.4 65.6L0.3 61.9L0.3 58.1L0.3 54.4L0.3 50.6L0.3 46.9L0.3 43.1L0.3 39.3L0.3 35.6L0.3 31.8L0.3 28.1L0.3 24.3L0.3 20.6L0.3 16.8L0.3 13.1L0.4 9.3L1.3 5.9L3.4 3.0L6.5 1.0zM7.4 3.3L5.1 4.8L3.6 6.9L2.9 9.5L2.8 13.1L2.8 16.8L2.7 20.6L2.6 24.3L2.4 28.1L2.3 31.8L2.1 35.6L2.0 39.3L1.9 43.1L1.8 46.9L1.7 50.6L1.6 54.4L1.6 58.1L1.6 61.9L1.7 65.6L1.8 69.4L1.9 73.1L2.0 76.9L2.2 80.7L2.3 84.4L2.4 88.2L2.6 91.9L2.7 95.7L2.7 99.4L2.8 103.2L2.8 106.9L2.9 110.5L3.4 113.7L4.5 116.7L6.1 119.5L8.2 122.1L10.7 124.2L13.5 125.8L16.6 126.9L19.9 127.4L23.5 127.5L27.2 127.5L31.0 127.6L34.8 127.6L38.5 127.6L42.3 127.7L46.0 127.7L49.8 127.8L53.5 127.8L57.3 127.9L61.0 127.9L64.8 128.0L68.5 128.0L72.3 128.1L76.1 128.1L79.8 128.1L83.6 128.1L87.3 128.1L91.1 128.0L94.8 128.0L98.6 127.9L102.3 127.8L106.1 127.7L109.9 127.6L113.6 127.5L117.4 127.4L121.1 127.3L124.9 127.3L128.6 127.2L132.4 127.2L136.1 127.2L139.9 127.3L143.6 127.3L147.4 127.4L151.2 127.4L154.9 127.5L158.7 127.6L162.4 127.6L166.2 127.7L169.9 127.7L173.7 127.7L177.4 127.7L181.2 127.7L184.9 127.7L188.7 127.6L192.5 127.6L196.2 127.6L200.0 127.6L203.7 127.6L207.5 127.6L211.2 127.7L215.0 127.7L218.7 127.8L222.1 127.6L225.4 126.8L228.5 125.5L231.3 123.6L233.8 121.2L235.7 118.4L237.1 115.2L237.9 111.9L238.1 108.5L238.0 104.7L237.9 100.9L237.7 97.2L237.6 93.4L237.4 89.7L237.3 85.9L237.2 82.2L237.1 78.4L237.0 74.7L236.9 70.9L236.9 67.2L236.9 63.4L237.0 59.6L237.1 55.9L237.2 52.1L237.3 48.4L237.5 44.6L237.6 40.9L237.7 37.1L237.9 33.4L238.0 29.6L238.0 25.9L238.1 22.1L238.1 18.3L238.2 14.6L238.1 10.8L237.8 7.7L236.3 5.0L234.0 3.1L231.2 2.1L227.8 2.1L224.0 2.1L220.3 2.2L216.5 2.2L212.8 2.2L209.0 2.3L205.2 2.3L201.5 2.3L197.7 2.4L194.0 2.4L190.2 2.5L186.5 2.5L182.7 2.6L179.0 2.6L175.2 2.7L171.5 2.7L167.7 2.8L163.9 2.8L160.2 2.8L156.4 2.8L152.7 2.8L148.9 2.7L145.2 2.7L141.4 2.6L137.7 2.5L133.9 2.4L130.1 2.3L126.4 2.2L122.6 2.1L118.9 2.0L115.1 2.0L111.4 1.9L107.6 1.9L103.9 1.9L100.1 2.0L96.4 2.0L92.6 2.1L88.8 2.1L85.1 2.2L81.3 2.3L77.6 2.3L73.8 2.4L70.1 2.4L66.3 2.4L62.6 2.4L58.8 2.4L55.1 2.4L51.3 2.3L47.5 2.3L43.8 2.3L40.0 2.3L36.3 2.3L32.5 2.3L28.8 2.4L25.0 2.4L21.3 2.5L17.5 2.6L13.8 2.7L10.0 2.7z'/%3E%3C/svg%3E")}
+.azar{--c:var(--c-poquito);--p:var(--p-confeti);border-radius:21px}.azar::before{--velo:linear-gradient(90deg,#000 40%,#0002 56%)}.azar.cine{--c:var(--c-poquito);--p:var(--p-pelicula)}.azar.cine-elegid{--c:var(--c-ahorrar);--p:var(--p-palomitas)}
+[data-temporada=navidad] .azar:not(.cine){--p:var(--p-copos)}[data-temporada=san-valentin] .azar:not(.cine){--p:var(--p-romance)}[data-temporada=halloween] .azar:not(.cine){--p:var(--p-murcis)}
+/* Juntas: una más suave que la de al lado, en damero, para que el conjunto esté tranquilo */
+.tipos .cuadro{--fuerza:.55}.catalogo .cuadro{--fuerza:.55}.catalogo .genero:nth-child(4n+2) .cuadro,.catalogo .genero:nth-child(4n+3) .cuadro{--fuerza:.3}.tipos .tipo:nth-child(2) .cuadro{--fuerza:.38}
+.plan-t::before,.tp-alto::before{--velo:linear-gradient(90deg,#0001 45%,#000 92%)}.plan{border-radius:21px}.plan~.plan .plan-t{--fuerza:.5}
+.suerte,.mezcla label>span,.tarjeta-plan,.bolsas .suelta{border-radius:15px;--linea:var(--linea-m)}.suerte::before,.mezcla label>span::before{--velo:linear-gradient(125deg,#0001 45%,#000 95%)}.mezcla label>span{--fuerza:.5}
+.bolsa{isolation:isolate}.papel{position:absolute;inset:0;z-index:-1;border-radius:10px 10px 21px 21px;--linea:var(--linea-b)}.papel::before{--velo:linear-gradient(100deg,#0001 42%,#000 88%)}.suelta .papel{border-radius:15px;--linea:var(--linea-m)}.bolsa:nth-child(4n+2) .papel,.bolsa:nth-child(4n+3) .papel{--fuerza:.42}
+.cuadro:has(img)>svg{display:none}.cuadro img{z-index:0}
+/* En pequeño, solo la forma y el borde */
+.pastilla .cuadro::before,.opcion .cuadro::before{display:none}.opcion .cuadro{border-radius:15px;box-shadow:inset 0 0 0 1.5px var(--contorno)}.pastilla .cuadro{box-shadow:inset 0 0 0 1.5px var(--contorno)}.pastilla.puesta .cuadro{box-shadow:none}
+.fichas b,.costes b,.de-quien [aria-pressed=true],.dia-de .pinceles [aria-pressed=true]{border:1.5px solid var(--contorno)}.pastilla.puesta{border-color:var(--contorno)}.horas i{box-shadow:inset 0 0 0 1px var(--contorno)}
+.planes-mes .dia,.recuerdos .dia{border:1.6px solid var(--contorno);border-radius:50% 50% 46% 47%/58% 57% 42% 43%}.dibujo:not(.foto){border:1.5px solid var(--contorno)}
 .azar img{width:46%;max-width:190px;height:auto;flex:none}
 .azar>span{min-width:0;flex:1}.azar b{display:block;font-size:22px;font-weight:730;line-height:1.12;margin-bottom:4px}.azar span span{display:block;font-size:15px;line-height:1.3}
-.azar+.bolsas{margin-top:34px}.azar.cine{margin-bottom:20px}.azar.cine:disabled{opacity:.55}.cine-elegid{background:var(--c-ahorrar)}
+.azar+.bolsas{margin-top:34px}.azar.cine{margin-bottom:20px}.azar.cine:disabled{opacity:.55}
 .mezcla{display:grid;grid-template-columns:1fr 1fr;gap:12px;border:0;margin:0;padding:4px;min-width:0}
 .mezcla label{position:relative;display:block}
 .mezcla input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
@@ -182,25 +215,39 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .plan-t{display:block;width:calc(100% + 36px);margin:0 -18px;padding:16px 18px;text-align:left;background:var(--c);color:var(--sobrecolor);overflow-wrap:anywhere}
 .plan-t strong{display:block;font-size:22px;font-weight:720;line-height:1.2}.plan-t span{display:block;font-size:15px}
 .juntos{margin:0 0 18px}.juntos .hola{margin:0 0 4px}
-.cal{background:var(--hoja);border-radius:22px;padding:8px 10px 14px;margin:0 0 16px;touch-action:pan-y}
+.cal{--ancho:236px;position:relative;background:var(--hoja);border-radius:22px;padding:20px 10px 14px;margin:calc(var(--ancho)*.415) 0 16px;touch-action:pan-y}.cal.sola{margin-top:0}
+.asomados{position:absolute;z-index:1;top:0;left:50%;width:var(--ancho);aspect-ratio:640/336;transform:translate(-51.2%,-77.38%);pointer-events:none;user-select:none}
+.a-cuerpo,.a-manos{position:absolute;inset:0}.a-cuerpo{clip-path:inset(-40px -40px 22.2% -40px)}.a-manos{clip-path:inset(77.1% -40px -40px -40px)}
+.asomados span{position:absolute;inset:0;transform-origin:50% 77.38%}.asomados img{position:absolute;inset:0;width:100%;height:100%}.asomados .c-contentos,.felices .c-asomados{opacity:0}.asomados.felices .c-contentos{opacity:1}
+.sale-corazon{position:fixed;z-index:22;width:30px;height:30px;pointer-events:none}.sale-corazon svg{width:100%;height:100%;fill:#E5536F;stroke:#fff;stroke-width:1.5}
+.estampa.grande-cal{width:250px;max-width:80%;margin-bottom:12px}
 .cal-mes{display:flex;align-items:center}.cal-mes h2{flex:1;text-align:center}.cal-mes h2::first-letter{text-transform:uppercase}
 .cal-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .letra{display:grid;place-items:center;min-height:30px;font-size:14px;font-weight:650;color:var(--suave)}button.letra{min-height:40px;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--raya);color:var(--tinta)}
-.dia-c{position:relative;aspect-ratio:1/1.08;min-width:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
-.dia-c b{font-size:17px;font-weight:600}.dia-c small{font-size:12px;font-weight:700}.dia-c.libre{color:var(--sobrecolor)}.dia-c.libre b{font-weight:720}.dia-c.ido{opacity:.45}
-.dia-c.hoy{box-shadow:inset 0 0 0 2.5px var(--tinta)}.dia-c.hoy.libre{box-shadow:inset 0 0 0 2.5px var(--sobrecolor)}
-.con-turnos .dia-c{aspect-ratio:auto;min-height:66px;justify-content:flex-start;padding:5px 1px 4px}.dia-c .horas{font-size:11px;font-weight:550;line-height:1.15;letter-spacing:-.03em;text-align:center}.con-turnos .horas:not(:has(wbr)){white-space:nowrap}.horas i{font-style:normal;font-weight:800}
-.dia-c:not(.libre) .horas{color:var(--tinta)}.dia-c:not(.libre) .horas i{display:inline-block;min-width:13px;border-radius:4px;background:var(--c);color:var(--sobrecolor)}
+.dia-c{position:relative;aspect-ratio:1/1.08;min-width:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.siluetas{position:absolute}.cara{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;padding-top:5px}.libre .cara,.hoy .cara,.blanco .cara{height:39px}.cara b,.cara small,.cara .late{position:relative}
+.forma{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:var(--a);stroke:var(--t);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}.forma use{fill:var(--a);stroke:var(--t)}.brillo{fill:#fff;stroke:none;opacity:.75}
+.forma .molde{fill:#FBEBD6;stroke:#A9785A}.pliegues{fill:none;stroke-width:1;opacity:.5}.hoy .cara small{color:#57282F}
+.dia-c b{font-size:17px;font-weight:600}.dia-c small{font-size:12px;font-weight:700}.libre .cara,.blanco .cara{color:var(--sobrecolor)}.dia-c.libre b{font-weight:720}.dia-c.ido{opacity:.45}
+.con-turnos .dia-c{aspect-ratio:auto;min-height:66px;justify-content:flex-start;padding:2px 0 4px}.dia-c .horas{font-size:11px;font-weight:550;line-height:1.15;letter-spacing:-.03em;text-align:center}.horas{white-space:nowrap}.horas.larga{display:inline-grid;grid-template-columns:auto auto;align-items:center;justify-content:center;column-gap:3px;line-height:1.05}.horas i{font-style:normal;font-weight:800}
+.dia-c .horas{margin-top:2px}.horas i{display:inline-block;min-width:13px;border-radius:4px;background:var(--c);color:var(--sobrecolor)}
 .pinceles{display:flex;flex-wrap:wrap;gap:8px}.pinceles button{min-height:48px;padding:6px 13px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--borde);text-align:left;line-height:1.2}.pinceles b{display:block;font-size:15px;font-weight:650}.pinceles span{font-size:13.5px;color:var(--suave)}.pinceles [aria-pressed=true]{background:var(--tinta);color:var(--fondo);box-shadow:none}.pinceles [aria-pressed=true] span{color:inherit}.dia-de .pinceles [aria-pressed=true]{background:var(--c);color:var(--sobrecolor)}
 .pinceles .editar-t{display:flex;align-items:center;gap:7px;box-shadow:none;border:1.5px dashed var(--borde)}.editar-t svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.dia-quien{display:flex;justify-content:space-between;align-items:center}.dia-quien .rotulo{margin:0}.dia-quien .enlace{min-height:44px;font-size:15px}
 .desde-hasta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}.desde-hasta .campo,.turno .campo{min-width:0;padding-inline:10px}.coinciden b,.coinciden span{display:block}
 .turno{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:8px;align-items:end;border:0;margin:0 0 14px;padding:0 0 14px;min-width:0;border-bottom:1.5px solid var(--raya)}.turno label:first-child{grid-column:1/-1}.turno .icono{width:40px;height:52px}#turnos{min-width:0;margin-top:14px}
-@media(max-width:359px){.desde-hasta .campo,.turno .campo{padding-inline:6px;font-size:15px}.cal{padding-inline:6px}.cal-dias{gap:3px}.dia-c .horas{font-size:10.5px}.dia-c:not(.libre) .horas i{min-width:11px}}
+@media(max-width:359px){.desde-hasta .campo,.turno .campo{padding-inline:6px;font-size:15px}.cal{padding-inline:6px;--ancho:204px}.dia-c .colorete{display:none}.mini-plan{width:74px}.cal-dias{gap:3px}.dia-c .horas{font-size:10.5px}.horas i{min-width:11px}}
 .de-hoy{margin-top:12px;padding:12px 16px;border-radius:16px;background:var(--hoja)}.de-hoy li{display:flex;align-items:center;gap:8px}.de-hoy i{width:12px;height:12px;border-radius:4px;flex:none}.de-hoy p{margin-top:4px;font-weight:650}
-.late{width:14px;height:14px;fill:#B0405A;stroke:none}.con-plan{position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--boton)}.libre .con-plan{background:#B0405A}
-.leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin-top:12px;font-size:15px}.leyenda span{display:flex;align-items:center;gap:7px}.leyenda i{width:16px;height:16px;border-radius:5px}.leyenda .punto{width:9px;height:9px;border-radius:50%;background:var(--boton)}
+.late{width:12px;height:12px;margin-top:-2px;fill:#B0405A;stroke:none}.dia-c.con-plan{aspect-ratio:auto;justify-content:flex-start;padding:2px 0}.dia-c.ido.con-plan{opacity:.7}
+.mas-planes{position:absolute;z-index:1;top:-5px;right:-3px;min-width:15px;padding:0 2px;border-radius:7px;background:#B0405A;color:#fff;font-style:normal;font-weight:700;font-size:10px;line-height:14px;text-align:center}
+.carita{fill:none;stroke:var(--t);stroke:color-mix(in srgb,var(--t) 50%,#57282F)}.boca{fill:color-mix(in srgb,var(--t) 40%,#6B1F30);stroke-width:1}.colorete{fill:#F2708C;stroke:none;opacity:.62}.amor{fill:#DD4562;stroke:#fff;stroke-width:1;--a:#DD4562;--t:#fff}.forma .amor{fill:#DD4562;stroke:#FFF}.apagada{opacity:.5}.apagada .amor{display:none}
+.mini-plan{width:92px;height:auto;flex:none;margin-left:auto}.mini-foto{height:auto;display:block}
+.tarjeta-plan{display:grid;gap:10px;border-radius:18px;background:var(--fondo);overflow:hidden;padding:0 14px 6px}.tp-alto{display:flex;align-items:center;gap:12px;margin:0 -14px;padding:13px 16px;background:var(--c);color:var(--sobrecolor);overflow-wrap:anywhere}.tp-alto>div{min-width:0}.tp-alto .mini-foto{width:54px;flex:none}
+.tp-alto strong{display:block;font-size:20px;font-weight:720;line-height:1.2}.tp-alto span{display:block;font-size:15px}.tp-alto b{display:block;margin-top:4px;font-size:17px;font-weight:700}
+.tp-mas{display:flex;justify-content:space-around;gap:8px}.tp-mas .enlace{min-height:44px;font-size:15px}.tarjeta-plan>.boton:last-child{margin-bottom:8px}.mover-dia{display:flex;gap:8px}.mover-dia .campo{flex:1;min-width:0}.mover-dia .boton{padding-inline:14px}
+.plan{scroll-margin-top:calc(84px + env(safe-area-inset-top))}.volver.fija{position:sticky;top:calc(76px + env(safe-area-inset-top));z-index:2;display:flex;width:calc(100% + 40px);margin:-10px -20px 8px;padding:0 14px 0 12px;border-radius:0;background:var(--fondo)}.fija~#zona .plan{scroll-margin-top:calc(132px + env(safe-area-inset-top))}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin-top:12px;font-size:15px}.leyenda span{display:flex;align-items:center;gap:7px}.leyenda .forma{position:static;flex:none;width:25px;height:22px}
 .marcador{margin:0 0 14px}.marcador p{margin-top:12px}.de-quien{display:flex;gap:8px;margin-bottom:12px}.de-quien button{flex:1;min-width:0;min-height:48px;padding:6px 10px;border-radius:14px;font-weight:650;overflow-wrap:anywhere;box-shadow:inset 0 0 0 1.5px var(--borde)}.de-quien [aria-pressed=true]{background:var(--c);color:var(--sobrecolor);box-shadow:none}
-.planes-mes button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:8px 0}.planes-mes .dia{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--c);color:var(--sobrecolor);font-size:20px;font-weight:720}.planes-mes strong,.planes-mes .peq{display:block}.planes-dia li{padding:4px 0;font-weight:650}.dia-t::first-letter{text-transform:uppercase}
+.planes-mes button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:8px 0}.planes-mes .dia{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--c);color:var(--sobrecolor);font-size:20px;font-weight:720}.planes-mes strong,.planes-mes .peq{display:block}.dia-t::first-letter{text-transform:uppercase}
 .cuando{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:16px 0}
 .cuando b{font-size:20px;line-height:1.2;flex:1;min-width:130px;align-self:center}.cuando label>span{font-size:15px;font-weight:500;color:var(--suave);margin-bottom:2px}
 .cuando input{width:auto;min-width:150px;min-height:48px;padding:8px 12px}
@@ -216,6 +263,12 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 /* Copitos de nieve: los del beso y los que deja el trineo */
 .copo,.trineo .humo::before,.trineo .humo::after,.trineo .humo b{background:var(--copo);--forma:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3.2 11l3.6-1.6L6.4 5.6M20.8 13l-3.6 1.6.4 3.8M3.2 13l3.6 1.6-.4 3.8M20.8 11l-3.6-1.6.4-3.8'/%3E%3C/svg%3E") center/contain no-repeat;-webkit-mask:var(--forma);mask:var(--forma)}
 #nieve{position:fixed;inset:0;z-index:21;overflow:hidden;pointer-events:none}.copo{position:absolute;opacity:0}
+.murci{position:absolute;opacity:0}.murci b{display:block;width:100%;height:100%;background:var(--murci);--forma:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 28'%3E%3Cpath d='M25 9c-.9 0-1.700.1-2.400.4L20.800 4.500 18.700 10C16 6.500 9.500 2.500 1 3c3.200 2.800 4.200 7 4 11.500 3-1.900 6-1.700 8.300.7 2.300-1 4.700-.4 6.200 1.800 1.700 1.200 3.500 4 5.500 8.500 2-4.500 3.800-7.300 5.500-8.500 1.500-2.200 3.900-2.800 6.200-1.800 2.300-2.400 5.300-2.600 8.300-.7-.2-4.500.8-8.700 4-11.500-8.500-.5-15 3.500-17.700 7l-2.100-5.500-1.800 4.900C26.700 9.100 25.900 9 25 9z'/%3E%3C/svg%3E") center/100% 100% no-repeat;-webkit-mask:var(--forma);mask:var(--forma)}
+.carroza .humo{display:none}.carroza img{animation:none;transform-origin:50% 96%}
+@media(prefers-reduced-motion:no-preference){.coche.carroza img{animation:balanceo 2.6s ease-in-out infinite alternate}}
+@keyframes balanceo{0%{transform:rotate(-1.3deg)}50%{transform:translateY(-1.5px)}to{transform:rotate(1.3deg)}}
+[data-temporada=halloween] .secciones .foto [data-foto=historial]{margin-top:-15px}[data-temporada=halloween] #lado .foto [data-foto=historial]{margin-top:-11px}
+[data-temporada=halloween] .secciones .foto [data-foto^=coche]{margin-top:-5px}[data-temporada=halloween] #lado .foto [data-foto^=coche]{margin-top:-4px}
 .trineo .humo{width:0;height:0;left:0;bottom:16px;background:none;animation:none}
 .trineo .humo::before,.trineo .humo::after,.trineo .humo b{content:"";position:absolute;inset:auto;left:0;border-radius:0;width:15px;height:15px;opacity:0;animation:none}
 .trineo img{animation:none}
@@ -263,7 +316,7 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .tipo>span:last-child,.genero>span:last-child{display:block;padding:2px 14px 0;font-size:15px;color:var(--suave)}
 .cuadro{position:relative;display:grid;place-items:center;aspect-ratio:4/3;background:var(--c);color:var(--sobrecolor);overflow:hidden}
 .cuadro svg{width:46%;height:auto;fill:#ffffff8c;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
-.cuadro img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--c)}.cuadro .grande{padding:3%}.tipo .cuadro{aspect-ratio:8/5}
+.cuadro img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.cuadro .grande{padding:3%}.tipo .cuadro{aspect-ratio:8/5}
 .genero.vacia .cuadro{opacity:.5;filter:saturate(.55)}.genero.vacia b{font-weight:600}
 .vacio .cuadro{width:170px;margin:12px auto 14px;border-radius:22px}
 @media(min-width:520px){.catalogo{grid-template-columns:repeat(3,1fr)}}
@@ -330,6 +383,17 @@ label>span,.rotulo{display:block;font-weight:650;margin-bottom:6px}
 .recuerdos .dia{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--c);color:var(--sobrecolor);font-size:24px;font-weight:750}
 .recuerdos strong{display:block;font-size:18px;font-weight:650;line-height:1.3}.recuerdos .dia+span{min-width:0;flex:1}.texto{display:block;white-space:pre-line;margin-top:2px}
 input[type=date]{appearance:none;-webkit-appearance:none}input[type=date]::-webkit-date-and-time-value{text-align:left}
+.recuerdos .suya{display:block;margin-top:10px}.firma{display:inline-block;background:var(--c);color:var(--sobrecolor);border:1.3px solid var(--b);border-radius:9px;padding:1px 9px 2px;font-size:14px;font-weight:650;line-height:1.35}
+.momento{display:block;font-weight:600;line-height:1.35;margin-top:4px;overflow-wrap:anywhere}.recuerdos .suya .texto{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}.recuerdos .falta{display:block;margin-top:10px}
+.favorito{margin:16px 0 0;padding:16px 18px;border-radius:20px;background:color-mix(in srgb,var(--c) 26%,var(--hoja));border:1.5px solid var(--b)}.favorito blockquote{margin:0;font-size:20px;font-weight:620;line-height:1.35;overflow-wrap:anywhere}.favorito figcaption{display:flex;flex-wrap:wrap;gap:6px 9px;align-items:center;margin-top:10px;font-size:15px}.favorito figcaption span{min-width:0;overflow-wrap:anywhere}
+.parte{display:grid;gap:12px;justify-items:start;padding:14px;border-radius:18px;border:1.5px solid var(--b);background:color-mix(in srgb,var(--c) 14%,var(--hoja))}.parte>label,.parte>div{width:100%;min-width:0}.parte h3{font-size:15px;font-weight:550;margin:0}.parte p{margin:3px 0 0;overflow-wrap:anywhere}.cuando-fue{margin-top:-8px}
+.mas-recuerdo summary{cursor:pointer;padding:12px 0;text-align:center;font-weight:550;text-decoration:underline;text-underline-offset:3px;list-style:none}.mas-recuerdo summary::-webkit-details-marker{display:none}.mas-recuerdo .pila{padding-top:8px}
+.a-bordo{display:flex;align-items:center;gap:8px;margin:14px 0 0}.a-bordo svg{width:22px;height:22px;flex:none;fill:#DD4562;stroke:none}.a-bordo span{min-width:0;overflow-wrap:anywhere}
+.abordaje{text-align:center}.abordaje .mar{margin:-22px -22px 0;padding:18px 22px 0;overflow:hidden}.abordaje .mar img{display:block;width:min(340px,94%);height:auto;margin:0 auto;transform-origin:50% 92%;animation:abordar 1.15s .12s backwards}
+@keyframes abordar{0%{transform:translateX(-135%) rotate(-3deg);animation-timing-function:cubic-bezier(.2,.5,.45,1)}60%{transform:translateX(5.5%) rotate(2.4deg);animation-timing-function:ease-in-out}80%{transform:translateX(-2%) rotate(-1deg);animation-timing-function:ease-in-out}100%{transform:none}}
+.abordaje h2{margin:12px 0 4px;font-size:27px}.abordaje p{font-size:18px;line-height:1.35;overflow-wrap:anywhere}.abordaje .pregunta{font-weight:650;margin:14px 0 16px}.abordaje .boton+.boton{margin-top:10px}
+.abordaje ul{display:grid;gap:10px;margin:14px 0 0;text-align:left}.abordaje li{display:flex;gap:11px;align-items:flex-start}.abordaje li i{width:20px;height:20px;flex:none;margin-top:2px;border-radius:50%;background:var(--c);border:1.5px solid var(--sobrecolor)}.abordaje li span{min-width:0;overflow-wrap:anywhere}.abordaje li b{font-weight:620}.abordaje li small{display:block;font-size:15px;color:var(--suave)}
+body:has(dialog[open] .abordaje) #nueva{display:none}@media(prefers-reduced-motion:reduce){.abordaje .mar img{animation:none}}
 .novedades{text-align:center}.novedades h2{margin:4px 0 4px;font-size:27px}
 .novedades .heroe{position:relative;width:min(250px,76%);aspect-ratio:840/590;margin:10px auto 6px;transform-origin:52% 92%;animation:mecerse 1.5s ease-in-out infinite alternate}
 .heroe img{position:absolute;inset:0;width:100%;height:100%}
@@ -405,9 +469,10 @@ dialog .pila{display:grid;gap:16px}
 <script>
 "use strict";
 /* Se sube en cada cambio: así los móviles saben que hay algo nuevo */
-const VERSION = 2027010101;
+const VERSION = 2027010102;
 /* Lo que se cuenta la primera vez que se abre cada versión. Si alguien se salta varias, las ve todas juntas */
 const NOVEDADES = [
+  { v: 2027010102, cosas: ["Hemos envuelto las tarjetas en papel de regalo y estrenamos números.", "Ahora nos asomamos al «Calendario». Marcad un día que libréis los dos y mirad qué cara ponemos.", "Los días del calendario ahora son mochis, y los que tienen plan sonríen. Tocadlos y vais derechos a sus pasos.", "En «Ya fue el día», ahora cada uno cuenta lo suyo: vuestro momento favorito y qué tal fue.", "Cuando uno saque un plan del banco, el otro se va a enterar. Y a lo grande.", "Hemos guardado una cosita en el armario para finales de octubre. Todavía no se puede mirar."] },
   { v: 2027010101, cosas: ["Estrenamos «Calendario»: marcad cada uno vuestros días libres y vuestros turnos, y os decimos cuándo coincidís.", "Cada uno tiene sus propios horarios y los puede cambiar cuando quiera. Los planes con fecha de «En camino» también salen ahí."] },
   { v: 2026123110, cosas: ["En «Reseñas», los filtros ahora se eligen con nuestros dibujos, y os digo cuántas hay de cada."] },
   { v: 2026123109, cosas: ["«¿Qué vemos hoy?» estrena dibujos: salimos en el cine, en el sofá, con lupa y haciendo de jurado.", "Cada género tiene ya su dibujo: nos hemos disfrazado para los 13.", "En «Elegid por nosotros» ya podéis decirnos si peli o serie y de qué géneros, y sacamos una de esas."] },
@@ -442,6 +507,45 @@ const NOVEDADES = [
   { v: 2026122903, cosas: ["Cuando tenga algo nuevo, os aviso con carita de pena.", "Al tocar un plan ya no salta el teclado."] }
 ];
 /* ---------- Apartados y costes: aquí se añaden cosas nuevas ---------- */
+/* Estampados de papel de regalo, hechos con código: una figura repetida en el mismo reparto. Empieza por ~ la que va en línea y no rellena.
+   Para cambiar el de un género basta con tocar su figura; la clave es su id */
+const ESTAMPAS = {
+  "romance": "M0 5.5C-5 2.3-6.5-.3-6-2.8-5.5-5.4-2-6 0-3.2 2-6 5.5-5.4 6-2.8 6.5-.3 5 2.3 0 5.5z",
+  "murcis": "M0-2.5 1-4.2 1.8-2.400C3.5-4.5 6.5-5.5 10-5 8.6-3.8 8.2-2 8.3-.2 6.9-.9 5.7-.7 4.8.2 3.6-.1 2.6.2 2 1.1 1.2 1.7.6 2.8 0 4.5-.6 2.8-1.2 1.7-2 1.1-2.6.2-3.6-.1-4.8.2-5.7-.7-6.9-.9-8.3-.2-8.2-2-8.6-3.8-10-5-6.5-5.5-3.5-4.5-1.8-2.400L-1-4.200z",
+  "copos": "~M0-6V6M-5.2-3 5.2 3M5.2-3-5.2 3M-1.8-5.3 0-3.7 1.8-5.300M-1.8 5.3 0 3.7 1.8 5.3",
+  "accion": "M1.5-7.5-4.8 1h3.600L-2.6 7.5 4.8-1.600H1z",
+  "aventura": "M0-7 1.7-1.7 7 0 1.7 1.7 0 7-1.7 1.7-7 0-1.7-1.700z",
+  "comedia": "~M-5-.5C-3.5 5 3.5 5 5-.5zM-3.2-4.500h.01M3.2-4.500h.01",
+  "drama": "M0-6.500C2.5-2.5 4.3-.2 4.3 2.300A4.3 4.3 0 0 1-4.3 2.300C-4.3-.2-2.5-2.5 0-6.500z",
+  "terror": "M-5 6.500V-1.500a5 5 0 0 1 10 0V6.500L2.5 4.7 0 6.5-2.5 4.700zM-3-1.500a1 1.3 0 1 0 2 0 1 1.3 0 1 0-2 0zM1-1.500a1 1.3 0 1 0 2 0 1 1.3 0 1 0-2 0z",
+  "suspense": "~M-1.5-6a4.3 4.3 0 1 0 0 8.6 4.3 4.3 0 0 0 0-8.600zM1.7 1.5 6 6",
+  "ciencia-ficcion": "~M0-3.600a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.200zM-3.3 1.800C-8 5.5-7 1.5 0-.5S8-4 3.3-1.8",
+  "fantasia": "M0-7.500C.9-2.2 2.2-.9 7.5 0 2.2.9.9 2.2 0 7.5-.9 2.2-2.2.9-7.5 0-2.2-.9-.9-2.2 0-7.500z",
+  "animacion": "M-6.5 6.5-5 2 3.3-6.3 6.3-3.3-2 5z",
+  "anime": "M-2.3 -3.5a2.3 2.3 0 1 0 4.6 0 2.3 2.3 0 1 0-4.6 0zM1.0 -1.1a2.3 2.3 0 1 0 4.6 0 2.3 2.3 0 1 0-4.6 0zM-0.2 2.8a2.3 2.3 0 1 0 4.6 0 2.3 2.3 0 1 0-4.6 0zM-4.4 2.8a2.3 2.3 0 1 0 4.6 0 2.3 2.3 0 1 0-4.6 0zM-5.6 -1.1a2.3 2.3 0 1 0 4.6 0 2.3 2.3 0 1 0-4.6 0z",
+  "documental": "M-7.5-3.500H1.500V3.500H-7.500zM2.8-.9 7.3-3.300V3.300L2.8.9z",
+  "otros": "M-3-4.200a3.1 3.1 0 0 1 6 0 3.1 3.1 0 0 1 2.2 5.400A3.1 3.1 0 0 1 1 5.300a3 3 0 0 1-3.6-.5A3.1 3.1 0 0 1-5.6.3 3.1 3.1 0 0 1-3-4.200z",
+  "palomitas": "M-3-4.200a3.1 3.1 0 0 1 6 0 3.1 3.1 0 0 1 2.2 5.400A3.1 3.1 0 0 1 1 5.300a3 3 0 0 1-3.6-.5A3.1 3.1 0 0 1-5.6.3 3.1 3.1 0 0 1-3-4.200z",
+  "pelicula": "M-9-4.500H9V4.500H-9zM-7.6-3.500v1.500h1.800v-1.500zM-7.6 2v1.500h1.800V2zM-3.5-3.500v1.500h1.800v-1.500zM-3.5 2v1.500h1.800V2zM0.7-3.500v1.500h1.800v-1.500zM0.7 2v1.500h1.800V2zM5-3.500v1.500h1.800v-1.500zM5 2v1.500h1.800V2z",
+  "resenas": "M0-6.5 1.9-2.2 6.5-1.7 3 1.4 4 6 0 3.6-4 6-3 1.4-6.5-1.7-1.9-2.200z",
+  "cine-pelis": "M-4.5-5a1.7 1.7 0 0 1 1.7-1.700h5.600A1.7 1.7 0 0 1 4.5-5V-.5H6.500V5.500H4V4H-4V5.500H-6.500V-.5H-4.500z",
+  "cine-series": "M2.3-6.300A6.4 6.4 0 1 0 6 3.3 5.4 5.4 0 0 1 2.3-6.300z",
+  "gratis": "M-5.5 5.500C-6.5-2-1-6.5 6-6 6.5 1 2 6.5-4 5.500z",
+  "poquito": "M0-5.600a5.6 5.6 0 1 0 0 11.200A5.6 5.6 0 0 0 0-5.600zM0-3.900a3.9 3.9 0 1 1 0 7.800A3.9 3.9 0 0 1 0-3.900zM0-1.700a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.400z",
+  "capricho": "M0-.8C-2.5-4-6.5-4.5-7-3.500V3.500C-6.5 4.5-2.5 4 0 .8 2.5 4 6.5 4.5 7 3.500V-3.500C6.5-4.5 2.5-4 0-.8z",
+  "ahorrar": "M0-6.5 1.9-2.2 6.5-1.7 3 1.4 4 6 0 3.6-4 6-3 1.4-6.5-1.7-1.9-2.200z",
+  "ver": "~M-5 1.500C-3.5-3.5-1-2 0 0S3.5 3.5 5-1.5"
+};
+{
+  const sitios = [[16, 17, -12, 1.05], [62, 13, 18, .8], [108, 24, -25, 1], [38, 46, 20, .75], [84, 52, -8, 1.1], [18, 80, 30, .9], [58, 88, -20, 1], [112, 86, 12, .8]];
+  const pon = (d, x, y, g, e) => `<path ${d[0] === "~" ? "fill='none' stroke='#000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'" : "fill-rule='evenodd'"} d='${d.replace("~", "")}' transform='translate(${x} ${y}) rotate(${g}) scale(${e})'/>`;
+  const puntos = [[40, 24], [86, 30], [62, 62], [118, 56], [36, 98], [88, 98], [8, 50]].map(([x, y]) => `<circle cx='${x}' cy='${y}' r='1.5'/>`).join("");
+  const baldosa = c => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='132' height='108'>${c + puntos}</svg>`)}")`;
+  const l = Object.entries(ESTAMPAS).map(([k, d]) => `--p-${k}:${baldosa(sitios.map(s => pon(d, ...s)).join(""))}`);
+  const tiras = [[48, 14, 35], [74, 22, -40], [112, 18, 70], [36, 50, -20], [60, 60, 65], [112, 58, -55], [16, 78, 40], [86, 84, -15], [32, 98, 80]].map(([x, y, g]) => `<rect x='-3.8' y='-1.7' width='7.6' height='3.4' rx='1.5' transform='translate(${x} ${y}) rotate(${g})'/>`).join("");
+  l.push(`--p-confeti:${baldosa([[18, 18, -10, 1.1], [84, 50, 14, 1.2], [58, 92, -18, .95], [112, 92, 10, .75]].map(s => pon(ESTAMPAS.resenas, ...s)).join("") + tiras + [[94, 12, 20], [12, 52, -30], [80, 104, 10]].map(([x, y, g]) => pon(ESTAMPAS.ver, x, y, g, 1)).join(""))}`);
+  const e = document.createElement("style"); e.textContent = `:root{${l.join(";")}}`; document.head.append(e);
+}
 const COSTES = [
   { id: "gratis", nombre: "Gratis", rango: "0 €" },
   { id: "poquito", nombre: "Poquito", rango: "Hasta 30 €" },
@@ -501,17 +605,34 @@ function nevar() {
   }
   document.body.append(n); setTimeout(() => n.remove(), 2000);
 }
+/* Seis murciélagos que aparecen junto al mochi, dan una vuelta a su alrededor aleteando y se van */
+function revolotear() {
+  document.querySelector("#nieve")?.remove();
+  const n = document.createElement("div"), c = document.querySelector("#beso .mochi").getBoundingClientRect(), N = 6, az = Math.random, cx = c.left + c.width / 2, cy = c.top + c.height * .52; n.id = "nieve"; n.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < N; i++) {
+    const m = document.createElement("i"), t = 30 + az() * 13, a0 = (i + az() * .5) / N * 2 * Math.PI, gira = i % 2 ? 1 : -1, arco = 1.5 + az() * .5, pasos = 12, k = [];
+    m.className = "murci"; m.style.cssText = `width:${t}px;height:${t * .56}px;left:${cx - t / 2}px;top:${cy - t * .28}px`; m.append(document.createElement("b")); n.append(m);
+    for (let p = 0; p <= pasos; p++) {
+      // Radio: nace en el borde, rodea el mochi y al final se aleja
+      const u = p / pasos, lejos = u < .25 ? .86 + .56 * u : u < .7 ? 1 : 1 + (u - .7) * 2.6, a = a0 + gira * arco * u, x = Math.cos(a) * c.width * .6 * lejos, y = Math.sin(a) * c.height * .56 * lejos - Math.max(0, u - .7) * c.height * .7;
+      k.push({ transform: `translate(${x.toFixed(1)}px,${(y + Math.sin(u * 15 + i) * 6).toFixed(1)}px) rotate(${(Math.sin(u * 9 + i * 2) * 13).toFixed(1)}deg)`, opacity: u < .08 ? 0 : u > .82 ? Math.max(0, (1 - u) / .18) : 1 });
+    }
+    m.animate(k, { duration: 1700, delay: i * 35, fill: "both" });
+    m.firstChild.animate([{ transform: "scaleX(1)" }, { transform: "scale(.5,1.12)" }], { duration: 120 + az() * 40, iterations: Infinity, direction: "alternate", easing: "ease-in-out" });
+  }
+  document.body.append(n); setTimeout(() => n.remove(), 2000);
+}
 function darBeso() {
   const b = document.querySelector("#beso"), m = b.firstElementChild;
   clearTimeout(tBeso); b.hidden = false; b.classList.remove("fuera");
   m.classList.remove("besa"); void m.offsetWidth; m.classList.add("besa");
   const calma = matchMedia("(prefers-reduced-motion:reduce)").matches;
   // El corazón asoma al 32 % de los 2,3 s que dura el beso
-  clearTimeout(tNieve); if (hayNieve() && !calma) tNieve = setTimeout(nevar, 740);
+  clearTimeout(tNieve); if (!calma && (hayNieve() || hayMurcielagos())) tNieve = setTimeout(hayNieve() ? nevar : revolotear, 740);
   // Al abrir se repite el beso, entero, hasta que esté todo cargado
   tBeso = setTimeout(() => { if (arrancando && !todoListo()) return darBeso(); quitarBeso(); }, calma ? 900 : 2200);
 }
-function quitarBeso() { arrancando = false; try { besoSonando?.stop(); } catch { /* aún no sonaba */ } besoSonando = null; clearTimeout(tBeso); clearTimeout(tNieve); const b = document.querySelector("#beso"); b.classList.add("fuera"); tBeso = setTimeout(() => { b.hidden = true; contarNovedades(); }, 320); }
+function quitarBeso() { arrancando = false; try { besoSonando?.stop(); } catch { /* aún no sonaba */ } besoSonando = null; clearTimeout(tBeso); clearTimeout(tNieve); const b = document.querySelector("#beso"); b.classList.add("fuera"); tBeso = setTimeout(() => { b.hidden = true; contarNovedades(); mirarAbordaje(); }, 320); }
 document.querySelector("#beso").onclick = () => { if (!arrancando || todoListo() || hayGuardados()) quitarBeso(); };
 
 /* ---------- Tema claro / oscuro ---------- */
@@ -726,7 +847,7 @@ async function sincronizar(callado = false) {
   // Deja acabar el beso antes de parar, para que no se corte a medias
   if (cargando) { const a = document.querySelector(".avatar .cuerpos")?.getAnimations()[0], falta = a ? 1700 - (a.currentTime % 1700) : 0;
     setTimeout(() => { if (!sincronizando) animar(false); }, falta); }
-  yaCargo = true; pintar();
+  yaCargo = true; pintar(); mirarAbordaje();
 }
 addEventListener("online", () => sincronizar());
 document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizar(); });
@@ -742,6 +863,41 @@ function contarNovedades() {
   if (!cosas.length) return;
   abrir(`<div class="novedades"><div class="heroe" aria-hidden="true"><img decoding="sync" data-foto="mochi-heroe" src="${foto("mochi-heroe")}" alt=""><img decoding="sync" class="capa" data-foto="mochi-capa" src="${foto("mochi-capa")}" alt=""></div><h2>${nuevas[0].titulo || "¡SuperMochi al rescate!"}</h2><p>He estado trabajando por vosotros. Os traigo esto:</p><ul>${cosas.map(c => `<li>${svg(I.ok)}<span>${esc(c)}</span></li>`).join("")}</ul><button class="boton ancho" data-a="cerrar">¡Gracias, SuperMochi!</button></div>`);
   dlg.scrollTop = 0;
+}
+
+/* ---------- ¡Al abordaje! ----------
+   Al sacar un plan se apunta quién ha sido: id = salida-ID, nota = "ruleta" si lo eligió ella y hecho = la misma marca que lleva el plan.
+   Si el plan vuelve al banco, las marcas ya no coinciden y no hay aviso. El otro apunta que lo ha visto en abordo-ID-persona ("visto" o "si") */
+const idAbordo = (d, n = conf.nombre) => `abordo-${d.id}-${persona(n)}`;
+function apuntarSalida(d, azar) {
+  const id = "salida-" + d.id;
+  cambiar(datos[id] || { id, apartado: "salidas", creado: new Date().toISOString() }, { titulo: d.titulo, autor: conf.nombre || "", nota: azar ? "ruleta" : "", hecho: d.hecho, borrado: "" });
+}
+const quienSaco = d => { const s = datos["salida-" + d.id]; return s && !s.borrado ? s : null; };
+const porAbordar = () => enCamino().filter(d => { const s = quienSaco(d); return s?.autor && s.hecho === d.hecho && persona(s.autor) !== persona(conf.nombre) && !valor(idAbordo(d)); }).sort((a, b) => a.hecho.localeCompare(b.hecho));
+/* A quien lo sacó le sale en el plan quién se ha subido */
+const aBordo = d => { const s = quienSaco(d); return s && persona(s.autor) === persona(conf.nombre) ? de("abordo:" + d.id).filter(x => x.titulo === "si" && persona(x.autor) !== persona(conf.nombre)) : []; };
+/* Solo con lo último de la hoja, y sin interrumpir: ni otra ventana, ni el beso, ni algo a medio escribir */
+function buenMomento() {
+  const a = document.activeElement;
+  return conf.lista && !invitacion && yaCargo && !errorSync && !sincronizando && !arrancando && !document.hidden && !dlg.open && $("#beso").hidden && !lado.classList.contains("abierto") && !(a?.matches("input,textarea") && a.value);
+}
+let tripulacion = [], zarpando = false;
+async function mirarAbordaje() {
+  if (zarpando || !buenMomento() || !porAbordar().length) return;
+  zarpando = true;
+  const src = FICHERO("plan-piratas.webp"), i = new Image(); i.src = src;
+  await Promise.race([i.decode().catch(() => {}), new Promise(ok => setTimeout(ok, 4000))]);
+  zarpando = false;
+  const l = porAbordar(); if (!l.length || !buenMomento()) return;
+  const azar = d => quienSaco(d).nota === "ruleta", todosAzar = l.every(azar), quien = d => esc(quienSaco(d).autor), uno = l.length === 1 && l[0];
+  tripulacion = l.map(d => d.id);
+  abrir(`<div class="abordaje"><div class="mar"><img decoding="sync" src="${src}" alt="" width="760" height="538"></div><h2>${todosAzar ? "¡Tierra a la vista!" : "¡Al abordaje!"}</h2>
+    <p>${uno ? (todosAzar ? `La ruleta ha elegido «${esc(uno.titulo)}»` : `${quien(uno)} ha sacado «${esc(uno.titulo)}» del banco`) : todosAzar ? `La ruleta ha elegido ${l.length} planes` : `Han salido ${l.length} planes del banco`}</p>
+    ${uno ? "" : `<ul>${l.map(d => `<li style="--c:var(--c-${costeDe(d).id})"><i></i><span><b>${esc(d.titulo)}</b>${todosAzar ? "" : `<small>${azar(d) ? "Lo ha elegido la ruleta" : `Lo ha sacado ${quien(d)}`}</small>`}</span></li>`).join("")}</ul>`}
+    <p class="pregunta">¿Te subes a bordo?</p><button class="boton ancho" data-a="a-bordo">¡Subo a bordo!</button><button class="boton flojo ancho" data-a="ver-abordaje">${uno ? "Ver el plan" : "Ver los planes"}</button></div>`);
+  dlg.scrollTop = 0;
+  lote(() => { for (const d of l) ponerValor(idAbordo(d), "abordo:" + d.id, "visto"); }); // una sola vez por plan
 }
 
 /* ---------- ¿Hay versión nueva? ---------- */
@@ -805,7 +961,7 @@ const apartados = () => [
 const sitio = d => CINES[d.apartado] && d.hecho ? `${CINE}/${RESENAS.id}` : CINES[d.apartado] ? `${CINE}/${d.apartado}/${generosDe(d)[0].id}` : d.apartado !== BANCO ? d.apartado : estaHecho(d) ? FUE : estaFuera(d) ? CAMINO : BANCO;
 // El dibujo del apartado es siempre el mismo, con el mochi rosa a la izquierda como en los demás
 const cocheInicio = "crema";
-const FOTOS = { casa: "inicio", bolsa: "banco", camino: `coche-${cocheInicio}`, corazon: "polaroid", pregon: "historial", claqueta: "pelis", ajustes: "ajustes", mas: "taller" };
+const FOTOS = { casa: "inicio", bolsa: "banco", camino: `coche-${cocheInicio}`, corazon: "polaroid", pregon: "historial", claqueta: "pelis", calendario: "calendario", ajustes: "ajustes", mas: "taller" };
 const dibujo = (icono, color) => FOTOS[icono] ? `<span class="dibujo foto"><img decoding="sync" data-foto="${FOTOS[icono]}" src="${foto(FOTOS[icono])}" alt=""></span>` : `<span class="dibujo" style="--c:var(--c-${color})">${svg(I[icono])}</span>`;
 function pintarLado() {
   const r = ruta(), en = (id, icono, color, t, c = "") => `<a href="#${id && "/" + encodeURIComponent(id)}" data-id="${esc(id)}" class="${c} ${r === id || (id === CINE && enCine(r)) ? "aqui" : ""}" ${r === id ? 'aria-current="page"' : ""}>${dibujo(icono, color)}<span>${esc(t)}</span></a>`;
@@ -820,7 +976,11 @@ const rutaDe = h => { const m = /^#\/(.+)$/.exec(h || ""); try { return m ? deco
 let actual = rutaDe(location.hash);
 const ruta = () => actual;
 /* Navega sin depender de que el navegador siga los enlaces #: dentro de un panel incrustado los bloquea */
+/* Si se ha abierto un plan desde el calendario: a qué mes y día hay que volver */
+let vueltaCal = null;
+function irDesdeCal(id, d, dia) { dlg.close(); ir(id); vueltaCal = { ruta: id, dia }; pantalla(); return datos[d]; }
 function ir(id, sustituir) {
+  vueltaCal = null;
   const de = sustituir ? history.state?.de : actual;
   actual = id;
   const u = location.pathname + (id ? "#/" + encodeURIComponent(id) : "");
@@ -828,7 +988,7 @@ function ir(id, sustituir) {
 }
 /* Sube un nivel. Si se venía de ahí, es lo mismo que el botón atrás del móvil; si no, cambia de pantalla sin dejar rastro */
 function volver() {
-  const p = padre(), yo = actual, sube = () => { ir(p, true); pantalla(); };
+  const p = padre(), yo = actual, v = vueltaCal, sube = () => { ir(p, true); vueltaCal = v; pantalla(); };
   if (history.state?.de !== p) return sube();
   history.back(); setTimeout(() => { if (actual === yo) sube(); }, 400);
 }
@@ -843,9 +1003,11 @@ function montar() {
   if (r === BANCO) {
     app.innerHTML = cabecera("Banco de los algún día") + `<span class="estado" id="estado"></span>${formIdea()}<div id="zona"></div>`;
   } else if (r === CAMINO || r === FUE || r === HIST) {
-    app.innerHTML = cabecera({ [CAMINO]: "En camino", [FUE]: "Ya fue el día", [HIST]: "Historial" }[r], r === HIST ? `<button class="icono" data-a="limpiar" aria-label="Elegir qué borrar del historial">${svg(I.papelera)}</button>` : "") + `<span class="estado" id="estado"></span><div id="zona"></div>`;
+    if (r === FUE) { visitaFue = leer("momento", 0); guardar("momento", visitaFue + 1); }
+    app.innerHTML = cabecera({ [CAMINO]: "En camino", [FUE]: "Ya fue el día", [HIST]: "Historial" }[r], r === HIST ? `<button class="icono" data-a="limpiar" aria-label="Elegir qué borrar del historial">${svg(I.papelera)}</button>` : "") + `<span class="estado" id="estado"></span>${vueltaCal?.ruta === r ? `<button class="volver fija" data-a="volver">${svg(I.atras)}<span>Calendario</span></button>` : ""}<div id="zona"></div>`;
   } else if (r === LIBRES) {
-    mesVisto = hoy().slice(0, 7); marcando = ""; pincel = "L";
+    const v = vueltaCal?.dia; vueltaCal = null; mesVisto = (v || hoy()).slice(0, 7); marcando = ""; pincel = "L";
+    if (v) setTimeout(() => { if (ruta() !== LIBRES || dlg.open) return; const c = $(`.cal [data-id="${v}"]`); c?.scrollIntoView({ block: "center" }); c?.focus({ preventScroll: true }); abrirDia(v); });
     app.innerHTML = cabecera("Calendario") + `<span class="estado" id="estado"></span><div id="zona"></div>`;
   } else if (enCine(r)) {
     if (r !== rutaCine()) ir(rutaCine(), true);
@@ -908,6 +1070,7 @@ function pintar() {
     // El coche va rodando desde donde estaba
     for (const e of z.querySelectorAll("[data-coche]")) { const a = antes[e.dataset.coche], b = getComputedStyle(e).left; if (a && a !== b && !matchMedia("(prefers-reduced-motion:reduce)").matches) e.animate([{ left: a }, { left: b }], { duration: 1100, easing: "cubic-bezier(.5,0,.3,1)" }); }
     if (enCine(r) && lugar().resenas) vigilar();
+    if (r === LIBRES) colgarAsomados();
     for (const [k, v, f] of escritos) { const e = [...z.querySelectorAll("[data-borrador]")].find(x => x.dataset.borrador === k); if (e) { e.value = v; if (f) e.focus({ preventScroll: true }); } }
   }
   if (marca) [...z.querySelectorAll("[data-a]")].find(e => e.dataset.a === marca[0] && e.dataset.id === marca[1])?.focus({ preventScroll: true });
@@ -925,7 +1088,7 @@ function elegirMezcla() {
   if (!por.length) return avisar("Primero mete algún plan en el banco");
   const op = [...COSTES, ...(n(SIN.id) ? [SIN] : [])];
   abrir(`<h2>¿De qué bolsas?</h2><form class="pila" data-form="azar"><fieldset class="mezcla" aria-label="Bolsas">${op.map(c =>
-    `<label style="--c:var(--c-${c.id})"><input type="checkbox" name="bolsa" value="${c.id}" data-n="${n(c.id)}" ${mezcla.includes(c.id) ? "checked" : ""}><span><i>${svg(I.ok)}</i><b>${c.nombre}</b><small>${c.rango}</small><small>${plural(n(c.id), "plan", "planes")}</small></span></label>`).join("")}</fieldset>
+    `<label style="--c:var(--c-${c.id});--p:var(--p-${c.id})"><input type="checkbox" name="bolsa" value="${c.id}" data-n="${n(c.id)}" ${mezcla.includes(c.id) ? "checked" : ""}><span><i>${svg(I.ok)}</i><b>${c.nombre}</b><small>${c.rango}</small><small>${plural(n(c.id), "plan", "planes")}</small></span></label>`).join("")}</fieldset>
     <button class="boton" id="tirar"></button><button class="boton flojo" type="button" data-a="cerrar">Cancelar</button></form>`);
   contarMezcla(); cargarEscena();
 }
@@ -937,7 +1100,7 @@ function contarMezcla() {
 function pintarBanco() {
   const todo = de(BANCO), por = todo.filter(d => !d.hecho), n = id => por.filter(d => costeDe(d).id === id).length;
   if (filtro === SIN.id && !n(SIN.id)) filtro = "";
-  const bolsa = (c, x = "") => `<button class="bolsa ${x}" style="--c:var(--c-${c.id})" data-a="filtrar" data-id="${c.id}" aria-pressed="${filtro === c.id}"><span class="n">${n(c.id)}</span><span><span class="t">${c.nombre}</span><span class="r">${c.rango}</span></span></button>`;
+  const bolsa = (c, x = "") => `<button class="bolsa ${x}" style="--c:var(--c-${c.id})" data-a="filtrar" data-id="${c.id}" aria-pressed="${filtro === c.id}"><i class="papel" style="--p:var(--p-${c.id})"></i><span class="n">${n(c.id)}</span><span><span class="t">${c.nombre}</span><span class="r">${c.rango}</span></span></button>`;
   const ver = enBolsa(), nombre = [...COSTES, SIN].find(c => c.id === filtro)?.nombre;
   return `<div class="bolsas">${COSTES.map(c => bolsa(c)).join("")}${n(SIN.id) ? bolsa(SIN, "suelta") : ""}</div>
     <h2>${nombre ? "En la bolsa " + nombre : "En las bolsas"}</h2>
@@ -957,11 +1120,12 @@ function pintarCamino() {
   if (!l.length) return `<div class="vacio"><img decoding="sync" class="estampa" data-foto="coche-${cocheInicio}" src="${foto("coche-" + cocheInicio)}" alt="" width="456" height="285"><p>No hay ningún plan en marcha. Sacad uno del banco, o girad la ruleta en Inicio.</p></div>`;
   return `<ul class="planes">${l.map(d => {
     const c = costeDe(d), f = cita(d), ps = pasos(d), ok = ps.filter(p => p.hecho).length;
-    return `<li class="plan" data-plan="${esc(d.id)}" style="--c:var(--c-${c.id})">
+    return `<li class="plan" data-plan="${esc(d.id)}" style="--c:var(--c-${c.id});--p:var(--p-${c.id})">
       <button class="plan-t" data-a="editar" data-id="${esc(d.id)}"><strong>${esc(d.titulo)}</strong><span>${esc([c.nombre, d.autor].filter(Boolean).join(", "))}</span>${d.nota ? `<span>${esc(d.nota)}</span>` : ""}</button>
+      ${aBordo(d).map(x => `<p class="a-bordo">${svg(I.corazon)}<span><b>${esc(x.autor)}</b> ya está a bordo</span></p>`).join("")}
       <div class="cuando"><b>${cuentaAtras(f)}</b><label><span>${f ? "Cambiar día" : "Poner día"}</span><input class="campo" type="date" data-cita="${esc(d.id)}" value="${esc(f)}"></label></div>
       <div class="carretera"><svg class="meta" viewBox="0 0 24 24" aria-hidden="true"><path d="${I.camino}"/></svg>
-        <button class="coche ${esTrineo("coche-" + conductor(d)) ? "trineo" : ""}" data-a="conductor" data-id="${esc(d.id)}" data-coche="${esc(d.id)}" style="--p:${ps.length ? (ok / ps.length).toFixed(3) : 0}" aria-label="Cambiar quién conduce"><i class="humo"><b></b></i><img decoding="sync" data-foto="coche-${conductor(d)}" src="${foto("coche-" + conductor(d))}" alt="" width="456" height="285"></button></div>
+        <button class="coche ${tipoCoche("coche-" + conductor(d))}" data-a="conductor" data-id="${esc(d.id)}" data-coche="${esc(d.id)}" style="--p:${ps.length ? (ok / ps.length).toFixed(3) : 0}" aria-label="Cambiar quién conduce"><i class="humo"><b></b></i><img decoding="sync" data-foto="coche-${conductor(d)}" src="${foto("coche-" + conductor(d))}" alt="" width="456" height="285"></button></div>
       <div class="pasos"><h3>Pasos${ps.length ? ` <span>${ok} de ${ps.length}</span>` : ""}</h3>
         ${ps.length ? `<ul>${ps.map(p => `<li class="${p.hecho ? "hecha" : ""}"><button class="marca" data-a="paso" data-id="${esc(p.id)}" aria-pressed="${!!p.hecho}" aria-label="Hecho: ${esc(p.titulo)}"><i>${svg(I.ok)}</i></button><button class="cuerpo" data-a="editar" data-id="${esc(p.id)}"><strong>${esc(p.titulo)}</strong></button></li>`).join("")}</ul>` : ""}
         <form data-form="paso" data-id="${esc(d.id)}"><input class="campo" name="titulo" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Paso nuevo para ${esc(d.titulo)}" placeholder="${ps.length ? "Otro paso" : "Mirar vuelos, reservar mesa…"}" data-borrador="${esc(d.id)}"><button class="boton flojo">Añadir</button></form></div>
@@ -991,7 +1155,8 @@ const turnos = quien => {
 };
 const LAPIZ = "M5 19l1-4L16 5l3 3L9 18zM14 7l3 3";
 const enHoras = h => h.replace("-", " a "), minutos = h => +h.slice(0, 2) * 60 + +h.slice(3);
-const horaCorta = h => h.split("-").map(x => +x.slice(0, 2) + (x.endsWith(":00") ? "" : x.slice(2))).join(/:(?!00)/.test(h) ? "-<wbr>" : "-");
+/* «8-15» cabe al lado de la inicial; «9:30-14:30» no: va en dos líneas, alineadas */
+const horasDe = (x, h) => { const [a, b] = h.split("-").map(y => +y.slice(0, 2) + (y.endsWith(":00") ? "" : y.slice(2))), larga = /:/.test(a + b); return `<small class="horas${larga ? " larga" : ""}" style="--c:${x.c}"><i>${esc(inicial(x.n))}</i>${larga ? `<span>${a}-<br>${b}</span>` : ` ${a}-${b}`}</small>`; };
 const deNoche = h => h.length > 1 && h.slice(6) <= h.slice(0, 5); // acaba al día siguiente
 /* Ratos del día, de 8 de la mañana a medianoche, en que no trabaja ninguno. null si falta saber qué hace alguno */
 function ratos(f) {
@@ -1021,13 +1186,15 @@ const otroMes = (m, n) => { const d = alMediodia(m + "-01"); d.setMonth(d.getMon
 function coloresGente() {
   const l = [...gente()].sort((a, b) => persona(a).localeCompare(persona(b)));
   if (valor("libres-colores") === "al-reves" && l.length > 1) [l[0], l[1]] = [l[1], l[0]];
-  return l.map((n, i) => ({ n, c: `var(--l-${i % 4})` }));
+  return l.map((n, i) => ({ n, c: `var(--l-${i % 4})`, b: `var(--b-${i % 4})` }));
 }
 /* Los próximos días en que libran los dos, agrupando los seguidos: [[desde, hasta], …] */
+let juntosDe = null, juntosLista;
 function juntos() {
-  const l = [conf.nombre, elOtro()], tramos = []; if (!l[1]) return tramos;
+  const l = [conf.nombre, elOtro()], tramos = [], k = l + hoy(); if (!l[1]) return tramos;
+  if (juntosDe?.[0] === grupos && juntosDe[1] === k) return juntosLista;
   for (let f = hoy(), i = 0; i < 366; i++, f = sumar(f, 1)) if (l.every(n => estaLibre(f, n))) { const u = tramos.at(-1); if (u && sumar(u[1], 1) === f) u[1] = f; else tramos.push([f, f]); }
-  return tramos;
+  juntosDe = [grupos, k]; return juntosLista = tramos;
 }
 const enLetra = (f, o = { weekday: "long", day: "numeric", month: "long" }) => alMediodia(f).toLocaleDateString("es-ES", o).replace(",", "");
 const corto = f => enLetra(f, { weekday: "short", day: "numeric", month: "short" });
@@ -1036,29 +1203,97 @@ function resumenLibres() {
   const j = juntos()[0]; if (!j) return "Mirad cuándo coincidís";
   return j[0] === hoy() ? "¡Hoy libráis los dos!" : j[0] === sumar(hoy(), 1) ? "¡Mañana libráis los dos!" : `Coincidís el ${corto(j[0])}`;
 }
+/* Los mochis asomados al calendario. Van en dos capas que se juntan en el borde de la tarjeta: el cuerpo, por detrás, y lo que cuelga, por delante.
+   Es siempre el mismo elemento y se vuelve a colgar tras repintar, así no se corta lo que estén haciendo */
+let asomo = null, tContentos = 0, fiesta = "";
+const conCalma = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+function colgarAsomados() {
+  const h = $("#hueco-asomados"); if (!h) return;
+  if (!asomo) {
+    asomo = document.createElement("div"); asomo.className = "asomados"; asomo.setAttribute("aria-hidden", "true");
+    const caras = ["asomados", "contentos"].map(c => `<img decoding="sync" data-foto="calendario-${c}" class="c-${c}" alt="" width="640" height="336">`).join("");
+    asomo.innerHTML = `<div class="a-cuerpo"><span>${caras}</span></div><div class="a-manos"><span>${caras}</span></div>`;
+  }
+  for (const i of asomo.querySelectorAll("img")) { const u = foto(i.dataset.foto); if (i.getAttribute("src") !== u) i.src = u; }
+  h.replaceWith(asomo);
+}
+const capasAsomo = () => asomo?.isConnected && !conCalma() ? [$(".a-cuerpo span", asomo), $(".a-manos span", asomo)] : null;
+/* Al cambiar de mes se agachan y se vuelven a asomar */
+function agacharse() {
+  const c = capasAsomo(); if (!c) return;
+  for (const e of c) for (const a of e.getAnimations()) a.cancel();
+  c[0].animate([{ transform: "none", easing: "ease-in" }, { transform: "translateY(79%)", offset: .36 }, { transform: "translateY(79%)", offset: .46, easing: "cubic-bezier(.2,.9,.3,1)" }, { transform: "translateY(-2.5%)", offset: .84 }, { transform: "none" }], 460);
+  c[1].animate([{ transform: "none" }, { transform: "scaleY(0)", offset: .16 }, { transform: "scaleY(0)", offset: .76 }, { transform: "none" }], 460);
+}
+const coincidenEl = f => !!elOtro() && [conf.nombre, elOtro()].every(n => estaLibre(f, n));
+/* Cara contenta y saltito. Con 0 ms se quedan así hasta que alguien diga otra cosa */
+function alegrar(ms) {
+  if (!asomo?.isConnected) return;
+  clearTimeout(tContentos); asomo.classList.add("felices"); if (ms) tContentos = setTimeout(() => asomo.classList.remove("felices"), ms);
+  const c = capasAsomo(); if (!c) return;
+  for (const e of c) for (const a of e.getAnimations()) a.cancel();
+  const bote = [1, .9, 1.1, .96, 1.06, .99, 1].map(y => ({ transform: `scale(${(1 + (1 - y) * .35).toFixed(3)},${y})` }));
+  for (const e of c) e.animate(bote, { duration: 760, easing: "ease-in-out" });
+}
+/* Un día (o una columna) en que ahora coinciden: saltito, cara contenta y un corazón que sale de cada uno */
+function celebrar(fs) {
+  if (!fs.length || !asomo?.isConnected) return;
+  alegrar(2000); if (conCalma()) return;
+  fs.slice(0, 5).forEach((f, i) => {
+    const d = $(`.cal [data-id="${f}"]`)?.getBoundingClientRect(); if (!d) return;
+    const e = document.createElement("i"); e.className = "sale-corazon"; e.setAttribute("aria-hidden", "true"); e.innerHTML = svg(I.corazon);
+    e.style.cssText = `left:${d.left + d.width / 2 - 15}px;top:${d.top + d.height / 2 - 15}px`; document.body.append(e);
+    e.animate([{ transform: "scale(.3)", opacity: 0 }, { transform: "translateY(-12px) scale(1.15)", opacity: 1, offset: .25 }, { transform: "translate(5px,-38px) scale(1)", opacity: 1, offset: .6 }, { transform: "translate(-3px,-74px) scale(.9)", opacity: 0 }], { duration: 1200, delay: i * 90, easing: "ease-out", fill: "both" }).onfinish = () => e.remove();
+  });
+}
+/* Lo mismo que ponerDia, pero avisa si con eso pasan a coincidir */
+function marcarDia(f, quien, que) { const antes = coincidenEl(f); ponerDia(f, quien, que); return !antes && coincidenEl(f); }
+/* Los dibujos de la tarjeta de un plan: las caritas o, si ya se cumplió, una polaroid */
+const diaHecho = d => local(d.hecho), MINI_PLAN = `<img decoding="sync" class="mini-plan" src="${FICHERO("calendario-plan.webp")}" alt="" width="300" height="176">`;
+const MINI_FOTO = () => `<img decoding="sync" class="mini-foto" data-foto="polaroid" src="${foto("polaroid")}" alt="" width="480" height="458">`;
 /* Qué hace hoy cada uno y a qué hora coinciden */
 function deHoy(g) {
   const f = hoy(), l = g.filter(x => queHace(f, x.n)); if (!l.length) return "";
   return `<div class="de-hoy"><b>Hoy</b><ul>${l.map(x => `<li><i style="background:${x.c}"></i>${esc(x.n)}: ${estaLibre(f, x.n) ? "libre" : `de ${enHoras(queHace(f, x.n))}`}</li>`).join("")}</ul>${textoRatos(f) ? `<p>${textoRatos(f)}</p>` : ""}</div>`;
 }
+/* Los días marcados son mochis: cuatro siluetas casi iguales y una de dos pegados. Se dibujan una vez y las casillas las reutilizan con su color */
+const BRILLO = (x, y) => `<ellipse class="brillo" cx="${x}" cy="${y}" rx="3" ry="1.6" transform="rotate(-38 ${x} ${y})"/>`;
+const SILUETAS = `<svg class="siluetas" aria-hidden="true" width="0" height="0"><defs>${[
+  "M22 1.4C32.6 1.2 42.4 9.4 42.7 21.400 43 31.600 35.600 36.700 22.300 36.700 9 36.800 1.200 31.800 1.400 21.200 1.700 9.500 11 1.700 22 1.400z",
+  "M20.800 1.500C31 1.300 41.700 8.200 42.600 20.300 43.400 31.200 36.600 36.800 23 36.600 10.400 36.500 1.100 33 1.300 22.300 1.500 10.500 10.200 1.700 20.800 1.500z",
+  "M23.500 1.400C34.700 1.600 42.600 11 42.700 22 42.800 32.700 34 36.600 21.400 36.700 8.600 36.800 1.100 30.400 1.400 20.100 1.700 8.700 12 1.200 23.500 1.400z",
+  "M22 1.900C31.600 1.500 41.900 8.700 42.700 20.700 43.300 30.600 37.500 36.500 22.600 36.800 7.800 37.100 1 31.400 1.300 21.900 1.700 9.700 11.800 2.300 22 1.900z"
+  ].map((d, i) => `<g id="mochi-${i}"><path d="${d}"/>${BRILLO(8.8 + i % 2, 11.2 - i % 3 * .5)}</g>`).join("")}
+  <g id="mochi-izq"><path d="M22 5.200C20.300 2.900 17.300 1.600 13 1.700 5.700 2 1.200 10 1.300 21.600 1.400 31.600 5 36.600 13 36.700 17.600 36.700 20.400 36 22 33.800"/>${BRILLO(7.4, 11)}</g>
+  <g id="mochi-der"><path d="M22 5.200C23.600 2.700 26.800 1.200 31.200 1.300 38.700 1.500 42.800 9.700 42.700 21.400 42.600 31.800 39 36.800 31 36.700 26.400 36.700 23.600 36 22 33.800"/></g>
+  <g id="molde"><path d="M2.500 23.500 5.200 21.300 8 23.700 10.900 21.500 13.700 24 16.500 21.700 19.300 24.100 22 21.800 24.800 24.100 27.600 21.700 30.400 24 33.200 21.500 36 23.700 38.800 21.300 41.500 23.500 37.800 37.200C32.500 38.700 11.500 38.700 6.200 37.200z"/><path class="pliegues" d="M8.300 25.500 10.600 36.800M14 26 15.300 37.400M19.400 26.200 19.900 37.700M24.700 26.200 24.200 37.700M30.100 26 28.800 37.400M35.700 25.500 33.400 36.800"/></g>
+  <g id="feliz" class="carita"><path d="M12.0 28q2.4-5 4.8 0M27.2 28q2.4-5 4.8 0"/><path class="boca" d="M19.6 28.9h4.8c0 4.6-4.8 4.6-4.8 0z"/><ellipse class="colorete" cx="10.8" cy="30.6" rx="2.5" ry="1.5"/><ellipse class="colorete" cx="33.2" cy="30.6" rx="2.5" ry="1.5"/></g>
+  <g id="feliz-izq" class="carita"><path d="M5.6 28.3q1.8-4.2 3.5 0M15.6 28.3q1.8-4.2 3.5 0"/><path class="boca" d="M10.7 29.2h3.3c0 3.1-3.3 3.1-3.3 0z"/><ellipse class="colorete" cx="5.200000000000001" cy="30.9" rx="1.7" ry="1.5"/><ellipse class="colorete" cx="19.4" cy="30.9" rx="1.7" ry="1.5"/></g>
+  <g id="feliz-der" class="carita"><path d="M24.9 28.3q1.8-4.2 3.5 0M35.0 28.3q1.8-4.2 3.5 0"/><path class="boca" d="M30.1 29.2h3.3c0 3.1-3.3 3.1-3.3 0z"/><ellipse class="colorete" cx="24.6" cy="30.9" rx="1.7" ry="1.5"/><ellipse class="colorete" cx="38.8" cy="30.9" rx="1.7" ry="1.5"/></g>
+  <path id="amor" d="M22 5.200C17.7 2.6 17.3.5 17.6-.9 18.1-2.9 20.8-3.2 22-1.2 23.2-3.2 25.9-2.9 26.4-.9 26.7.5 26.3 2.6 22 5.200z"/></defs></svg>`.replace(/\.(\d)00\b/g, ".$1");
+const BLANCO = { c: "#FFFAF5", b: "#CDA89D" }; // el mochi de un día con plan en que no libra ninguno
+const caritas = (l, apagada) => `<g class="caras${apagada ? " apagada" : ""}">${l.length > 1 ? usar("feliz-izq", l[0]) + usar("feliz-der", l[1]) + `<use class="amor" href="#amor"/>` : usar("feliz", l[0] || BLANCO)}</g>`;
+const usar = (id, x) => `<use href="#${id}" style="--a:${x.c};--t:${x.b}"/>`;
+const mochiDia = (l, i, esHoy, plan) => l.length || esHoy || plan ? `<svg class="forma" viewBox="0 0 44 39" preserveAspectRatio="none" aria-hidden="true">${l.length > 1 ? usar("mochi-izq", l[0]) + usar("mochi-der", l[1]) : l.length || plan ? usar("mochi-" + i * 7 % 4, l[0] || BLANCO) : ""}${esHoy ? `<use class="molde" href="#molde"/>` : ""}${plan ? caritas(l, plan === "hecho") : ""}</svg>` : "";
 function pintarLibres() {
   const g = coloresGente(), j = juntos(), h = hoy(), [a, m] = mesVisto.split("-").map(Number), n = new Date(a, m, 0).getDate(), hueco = (new Date(a, m - 1, 1).getDay() + 6) % 7;
-  const de = new Map(g.map(x => [x.n, diasDe(mesVisto, x.n)])), conTurnos = [...de.values()].some(m => [...m.values()].some(h => h !== "L")), planes = new Map(); for (const d of enCamino()) if (cita(d)) planes.set(cita(d), [...(planes.get(cita(d)) || []), d]);
-  const nadie = !g.some(x => valoresLibres(x.n)), quedan = j[0] ? dias(j[0][0]) : 0;
+  const de = new Map(g.map(x => [x.n, diasDe(mesVisto, x.n)])), conTurnos = [...de.values()].some(m => [...m.values()].some(h => h !== "L")), planes = new Map(), hechos = new Map(), mete = (m, f, d) => m.set(f, [...(m.get(f) || []), d]);
+  for (const d of enCamino()) if (cita(d)) mete(planes, cita(d), d);
+  for (const d of yaFue()) mete(hechos, diaHecho(d), d);
+  const nadie = !g.some(x => valoresLibres(x.n)), vacio = nadie && !marcando, quedan = j[0] ? dias(j[0][0]) : 0;
   const celda = i => {
-    const f = `${mesVisto}-${String(i).padStart(2, "0")}`, l = g.filter(x => de.get(x.n).get(i) === "L"), curran = g.filter(x => (de.get(x.n).get(i) || "L") !== "L"), p = planes.get(f);
-    const fondo = l.length > 1 ? `linear-gradient(135deg,${l[0].c} 50%,${l[1].c} 50%)` : l[0]?.c;
-    return `<button class="dia-c${l.length ? " libre" : ""}${f === h ? " hoy" : ""}${f < h ? " ido" : ""}" data-a="libre" data-id="${f}" ${fondo ? `style="background:${fondo}"` : ""} ${marcando ? `aria-pressed="${de.get(marcando)?.get(i) === pincel}"` : ""} aria-label="${esc(enLetra(f))}${l.length ? `, libre: ${esc(l.map(x => x.n).join(" y "))}` : ""}${curran.map(x => `, ${esc(x.n)} trabaja de ${enHoras(de.get(x.n).get(i))}`).join("")}${p ? `. Plan: ${esc(p.map(d => d.titulo).join(", "))}` : ""}"><b>${i}</b>${l.length > 1 ? `<svg class="late" viewBox="0 0 24 24" aria-hidden="true"><path d="${I.corazon}"/></svg>` : l.length ? `<small>${esc(inicial(l[0].n))}</small>` : ""}${curran.map(x => `<small class="horas" style="--c:${x.c}"><i>${esc(inicial(x.n))}</i> ${horaCorta(de.get(x.n).get(i))}</small>`).join("")}${p ? `<i class="con-plan"></i>` : ""}</button>`;
+    const f = `${mesVisto}-${String(i).padStart(2, "0")}`, l = g.filter(x => de.get(x.n).get(i) === "L"), curran = g.filter(x => (de.get(x.n).get(i) || "L") !== "L"), p = planes.get(f), q = hechos.get(f), cuantos = (p?.length || 0) + (q?.length || 0);
+    return `<button class="dia-c${l.length ? " libre" : ""}${f === h ? " hoy" : ""}${f < h ? " ido" : ""}${cuantos ? " con-plan" : ""}${cuantos && !l.length ? " blanco" : ""}" data-a="libre" data-id="${f}" ${f === h ? `aria-current="date"` : ""} ${marcando ? `aria-pressed="${de.get(marcando)?.get(i) === pincel}"` : ""} aria-label="${esc(enLetra(f))}${l.length ? `, libre: ${esc(l.map(x => x.n).join(" y "))}` : ""}${curran.map(x => `, ${esc(x.n)} trabaja de ${enHoras(de.get(x.n).get(i))}`).join("")}${p ? `. Plan: ${esc(p.map(d => d.titulo).join(", "))}` : ""}${q ? `. Recuerdo: ${esc(q.map(d => d.titulo).join(", "))}` : ""}"><span class="cara">${mochiDia(l, i, f === h, cuantos && (p ? "si" : "hecho"))}<b>${i}</b>${l.length > 1 ? cuantos ? "" : `<svg class="late" viewBox="0 0 24 24" aria-hidden="true"><path d="${I.corazon}"/></svg>` : l.length && !cuantos ? `<small>${esc(inicial(l[0].n))}</small>` : ""}${cuantos > 1 ? `<em class="mas-planes">+${cuantos - 1}</em>` : ""}</span>${cuantos && l.length === 1 ? `<small class="horas" style="--c:${l[0].c}"><i>${esc(inicial(l[0].n))}</i></small>` : ""}${curran.map(x => horasDe(x, de.get(x.n).get(i))).join("")}</button>`;
   };
-  const delMes = [...planes].filter(([f]) => f.startsWith(mesVisto)).sort(([x], [y]) => x.localeCompare(y));
-  return `${marcando ? "" : `<div class="juntos"><p class="hola">${j[0] ? (quedan === 0 ? "¡Hoy libráis los dos!" : quedan === 1 ? "¡Mañana libráis los dos!" : `Coincidís el ${esc(enLetra(j[0][0]))}`) : nadie ? "¿Qué días libráis?" : "De momento no coincidís"}</p>
+  const hayHechos = [...hechos.keys()].some(f => f.startsWith(mesVisto)), delMes = [...planes].filter(([f]) => f.startsWith(mesVisto)).sort(([x], [y]) => x.localeCompare(y));
+  return `${marcando ? "" : `<div class="juntos">${vacio ? `<img decoding="sync" class="estampa grande-cal" data-foto="calendario" src="${foto("calendario")}" alt="" width="600" height="348">` : ""}<p class="hola">${j[0] ? (quedan === 0 ? "¡Hoy libráis los dos!" : quedan === 1 ? "¡Mañana libráis los dos!" : `Coincidís el ${esc(enLetra(j[0][0]))}`) : nadie ? "¿Qué días libráis?" : "De momento no coincidís"}</p>
       <p class="suave">${j[0] ? `${quedan > 1 ? `Faltan ${quedan} días. ` : ""}${j[0][0] !== j[0][1] ? `Son ${plural(dias(j[0][1]) - quedan + 1, "día", "días")} seguidos. ` : ""}${j.length > 1 ? `Después: ${esc(j.slice(1, 4).map(x => tramo(x)).join(" · "))}` : ""}` : nadie ? "Marcad cada uno vuestros días libres y turnos, y os decimos cuándo coincidís." : elOtro() ? `Cuando ${esc(elOtro())} y tú libréis el mismo día, saldrá aquí.` : "Cuando tu pareja marque los suyos, saldrá aquí cuándo coincidís."}</p>${deHoy(g)}</div>`}
     ${marcando ? `<div class="marcador">${g.length > 1 ? `<div class="de-quien">${g.map(x => `<button data-a="libres-quien" data-id="${esc(x.n)}" aria-pressed="${x.n === marcando}" style="--c:${x.c}">${esc(x.n)}</button>`).join("")}</div>` : ""}
       <div class="pinceles" role="group" aria-label="Qué marcar">${[{ nombre: "Libre", horas: "L" }, ...turnos(marcando)].map(t => `<button data-a="libres-pincel" data-id="${t.horas}" aria-pressed="${t.horas === pincel}"><b>${esc(t.nombre)}</b>${t.horas === "L" ? "<span>Todo el día</span>" : `<span>${enHoras(t.horas)}</span>`}</button>`).join("")}<button class="editar-t" data-a="turnos" data-quien="${esc(marcando)}">${svg(LAPIZ)}<b>Editar horarios</b></button></div>
       <p class="suave peq">Elige qué poner y toca los días. Si tocas otra vez, se quita. Con la letra de arriba marcas toda la columna.</p></div>` : ""}
-    <div class="cal${conTurnos ? " con-turnos" : ""}"><div class="cal-mes"><button class="icono" data-a="libres-mes" data-id="-1" aria-label="Mes anterior">${svg(I.atras)}</button><h2 aria-live="polite">${esc(nombreMes(mesVisto).replace(" de ", " "))}</h2><button class="icono" data-a="libres-mes" data-id="1" aria-label="Mes siguiente">${svg(I.ir)}</button></div>
+    <div class="cal${conTurnos ? " con-turnos" : ""}${vacio ? " sola" : ""}">${SILUETAS}${vacio ? "" : `<i id="hueco-asomados"></i>`}<div class="cal-mes"><button class="icono" data-a="libres-mes" data-id="-1" aria-label="Mes anterior">${svg(I.atras)}</button><h2 aria-live="polite">${esc(nombreMes(mesVisto).replace(" de ", " "))}</h2><button class="icono" data-a="libres-mes" data-id="1" aria-label="Mes siguiente">${svg(I.ir)}</button></div>
       <div class="cal-dias">${["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"].map((d, i) => marcando ? `<button class="letra" data-a="libres-columna" data-id="${i}" aria-label="Marcar todos los ${d.replace(/o$/, "os")} del mes">${d === "miércoles" ? "X" : d[0].toUpperCase()}</button>` : `<span class="letra" aria-hidden="true">${d === "miércoles" ? "X" : d[0].toUpperCase()}</span>`).join("")}${`<span></span>`.repeat(hueco)}${Array.from({ length: n }, (_, i) => celda(i + 1)).join("")}</div>
-      <div class="leyenda">${g.map(x => `<span><i style="background:${x.c}"></i>${esc(x.n)}</span>`).join("")}${g.length > 1 ? `<span><i style="background:linear-gradient(135deg,${g[0].c} 50%,${g[1].c} 50%)"></i>Los dos</span>` : ""}${delMes.length ? `<span><i class="punto"></i>Plan</span>` : ""}</div></div>
+      <div class="leyenda">${g.map((x, i) => `<span>${mochiDia([x], i + 1)}${esc(x.n)}</span>`).join("")}${g.length > 1 ? `<span>${mochiDia(g.slice(0, 2), 0)}Los dos</span>` : ""}${delMes.length ? `<span>${mochiDia(g.slice(0, 2), 0, false, "si")}Plan</span>` : ""}${hayHechos ? `<span>${mochiDia(g.slice(0, 2), 0, false, "hecho")}Recuerdo</span>` : ""}</div></div>
     ${mesVisto !== h.slice(0, 7) ? `<button class="enlace" data-a="libres-mes" data-id="0">Volver a este mes</button>` : ""}
     ${marcando ? `<button class="boton ancho" data-a="libres-listo">Listo</button>` : `<button class="boton ancho" data-a="libres-marcar">Marcar días</button>`}
     ${delMes.length ? `<h2 class="mes">Planes de este mes</h2><ul class="planes-mes">${delMes.flatMap(([f, l]) => l.map(d => `<li style="--c:var(--c-${costeDe(d).id})"><button data-a="libre" data-id="${f}"><span class="dia">${+f.slice(8)}</span><span><strong>${esc(d.titulo)}</strong><span class="suave peq">${cuantosLibran(f)}</span></span></button></li>`)).join("")}</ul>` : ""}
@@ -1069,14 +1304,28 @@ const valoresLibres = quien => de(LIBRES).some(d => d.titulo && d.id.endsWith("-
 const cuantosLibran = f => { if (ratos(f)) return textoRatos(f).slice(0, -1); const l = gente().filter(n => estaLibre(f, n)); return l.length > 1 ? "Libráis los dos" : l.length ? (l[0] === conf.nombre ? "Solo libras tú" : `Solo libra ${esc(l[0])}`) : "Nadie ha marcado libre ese día"; };
 /* Al tocar un día sin estar marcando: qué hace cada uno, a qué hora coinciden y qué planes hay */
 let otrasHoras = ""; // de quién se están escribiendo unas horas sueltas
+const faltan = f => { const n = dias(f); return n > 1 ? `En ${n} días` : n === 1 ? "¡Es mañana!" : n === 0 ? "¡Es hoy!" : n === -1 ? "Era ayer" : `Era hace ${-n} días`; };
+let moviendo = ""; // plan al que se le está cambiando el día
+function tarjetaPlan(d, f) {
+  const id = esc(d.id), c = costeDe(d), h = estaHecho(d), ps = pasos(d), ok = ps.filter(p => p.hecho).length;
+  return `<article class="tarjeta-plan" style="--c:var(--c-${c.id});--p:var(--p-${c.id})" aria-label="${esc(d.titulo)}"><div class="tp-alto">${h ? MINI_FOTO() : ""}<div><strong>${esc(d.titulo)}</strong><span>${h ? "Ya lo hicisteis" : `${c.nombre} · ${ps.length ? `${ok} de ${ps.length} ${ps.length === 1 ? "paso" : "pasos"}` : "Sin pasos todavía"}`}</span>${h ? "" : `<b>${faltan(f)}</b>`}</div>${h ? "" : MINI_PLAN}</div>
+    ${h ? `<button class="boton" data-a="plan-recuerdo" data-id="${id}" data-dia="${f}">Ver recuerdo</button>` : `<button class="boton" data-a="plan-ver" data-id="${id}" data-dia="${f}">Ver plan</button>
+    ${moviendo === d.id ? `<form class="mover-dia" data-form="mover-dia" data-id="${id}"><input class="campo" type="date" name="dia" required value="${f}" aria-label="Día nuevo"><button class="boton flojo">Mover</button></form>` : ""}
+    <div class="tp-mas"><button class="enlace" data-a="plan-mover" data-id="${id}" data-dia="${f}" aria-expanded="${moviendo === d.id}">Cambiar día</button><button class="enlace" data-a="plan-quitar" data-id="${id}" data-dia="${f}">Quitar fecha</button></div>`}</article>`;
+}
+/* Abrir un día: si tiene plan, los asomados se alegran mientras se mira */
+function abrirDia(f) {
+  otrasHoras = ""; moviendo = ""; dialogoDia(f);
+  if ($(".tarjeta-plan", dlg)) { alegrar(0); dlg.dataset.alegres = "1"; }
+}
 function dialogoDia(f) {
-  const l = enCamino().filter(d => cita(d) === f), t = textoRatos(f), noche = gente().filter(n => deNoche(queHace(sumar(f, -1), n)));
+  const l = [...enCamino().filter(d => cita(d) === f), ...yaFue().filter(d => diaHecho(d) === f)], t = textoRatos(f), noche = gente().filter(n => deNoche(queHace(sumar(f, -1), n)));
   const op = (x, v, nombre, si) => `<button data-a="dia-pon" data-id="${f}" data-quien="${esc(x.n)}" data-valor="${v}" aria-pressed="${si}" style="--c:${x.c}"><b>${esc(nombre)}</b>${v.length > 1 ? `<span>${enHoras(v)}</span>` : ""}</button>`;
-  abrir(`<h2 class="dia-t">${esc(enLetra(f))}</h2><div class="pila">${t || noche.length ? `<p class="coinciden">${t ? `<b>${t}</b>` : ""}${noche.map(n => `<span>${esc(n)} sale a las ${queHace(sumar(f, -1), n).slice(6)} del turno de noche.</span>`).join("")}</p>` : ""}
+  abrir(`<h2 class="dia-t">${esc(enLetra(f))}</h2><div class="pila">${l.map(d => tarjetaPlan(d, f)).join("")}${t || noche.length ? `<p class="coinciden">${t ? `<b>${t}</b>` : ""}${noche.map(n => `<span>${esc(n)} sale a las ${queHace(sumar(f, -1), n).slice(6)} del turno de noche.</span>`).join("")}</p>` : ""}
     ${coloresGente().map(x => { const ts = turnos(x.n), h = queHace(f, x.n), suelto = h.length > 1 && !ts.some(y => y.horas === h), otras = suelto || otrasHoras === x.n, [a, b] = suelto ? h.split("-") : ["", ""];
       return `<section class="dia-de" aria-label="${esc(x.n)}"><div class="dia-quien"><p class="rotulo">${esc(x.n)}</p><button class="enlace" data-a="turnos" data-quien="${esc(x.n)}" data-id="${f}">Editar horarios</button></div><div class="pinceles">${op(x, "L", "Libre", h === "L")}${ts.map(y => op(x, y.horas, y.nombre, y.horas === h)).join("")}<button data-a="dia-otras" data-id="${f}" data-quien="${esc(x.n)}" aria-pressed="${otras}" style="--c:${x.c}"><b>Otras horas</b></button></div>
         ${otras ? `<div class="desde-hasta"><label><span>Entra</span><input class="campo" type="time" value="${a}" data-hora="${esc(x.n)}" data-dia="${f}"></label><label><span>Sale</span><input class="campo" type="time" value="${b}" data-hora="${esc(x.n)}" data-dia="${f}"></label></div>` : ""}</section>`; }).join("")}
-    ${l.length ? `<div><p class="rotulo">Planes de ese día</p><ul class="planes-dia">${l.map(d => `<li>${esc(d.titulo)}</li>`).join("")}</ul></div>` : ""}<button class="boton" data-a="cerrar">Listo</button></div>`);
+    <button class="boton${l.length ? " flojo" : ""}" data-a="cerrar">Listo</button></div>`);
 }
 const otraVezDia = f => { const y = dlg.scrollTop; dialogoDia(f); dlg.scrollTop = y; };
 document.addEventListener("change", e => {
@@ -1109,18 +1358,49 @@ function pincelBueno() { if (pincel !== "L" && !turnos(marcando).some(t => t.hor
 /* Deslizar el calendario cambia de mes */
 { let x = null, y = 0;
   document.addEventListener("touchstart", e => { x = e.touches.length === 1 && e.target.closest?.(".cal") ? e.touches[0].clientX : null; y = e.touches[0].clientY; }, { passive: true });
-  document.addEventListener("touchend", e => { if (x === null) return; const t = e.changedTouches[0], dx = t.clientX - x, dy = t.clientY - y; x = null; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) { mesVisto = otroMes(mesVisto, dx < 0 ? 1 : -1); pintar(); } }, { passive: true });
+  document.addEventListener("touchend", e => { if (x === null) return; const t = e.changedTouches[0], dx = t.clientX - x, dy = t.clientY - y; x = null; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) { mesVisto = otroMes(mesVisto, dx < 0 ? 1 : -1); pintar(); agacharse(); } }, { passive: true });
 }
-/* Ya fue el día */
+/* Ya fue el día: una fila por persona, que solo cambia ella. id = memoria-ID-persona, apartado = memorias:ID,
+   titulo = su momento favorito y nota = qué tal le fue. Lo escrito antes (recuerdo-ID) se queda como está y sale a nombre de su autor */
+const mismo = (a, b) => persona(a) === persona(b);
+const colorDe = n => { const x = coloresGente().find(x => mismo(x.n, n)); return x ? `--c:${x.c};--b:${x.b}` : "--c:var(--c-ver);--b:var(--suave)"; };
+function versiones(d) {
+  const filas = de("memorias:" + d.id), viejo = recuerdo(d), suyo = viejo ? datos["recuerdo-" + d.id].autor : "", l = [conf.nombre, elOtro()].filter(Boolean);
+  for (const n of [...filas.map(f => f.autor), suyo]) if (n && !l.some(x => mismo(x, n))) l.push(n);
+  const v = l.map(quien => { const f = filas.find(f => mismo(f.autor, quien)); return { quien, momento: f ? f.titulo : "", texto: f ? f.nota : suyo && mismo(suyo, quien) ? viejo : "" }; });
+  if (viejo && !suyo) v.push({ quien: "", momento: "", texto: viejo }); // no se sabe de quién es
+  return v;
+}
+function contarLoMio(d, momento, texto) {
+  const v = versiones(d)[0], id = `memoria-${d.id}-${persona(conf.nombre)}`;
+  if (v.momento === momento && v.texto === texto) return;
+  cambiar(datos[id] || { id, apartado: "memorias:" + d.id, creado: new Date().toISOString() }, { titulo: momento, nota: texto, autor: conf.nombre, borrado: "" });
+}
+const rotulo = v => v.quien ? `<b class="firma">${esc(v.quien)}</b>` : "";
+const version = v => `<span class="suya" style="${colorDe(v.quien)}">${rotulo(v)}${v.momento ? `<span class="momento">«${esc(v.momento)}»</span>` : ""}${v.texto ? `<span class="texto">${esc(v.texto)}</span>` : ""}</span>`;
+/* Debajo de la foto, un momento favorito: en cada visita toca uno del otro, y así van pasando todos */
+let visitaFue = 0;
+function contado(d) {
+  const v = versiones(d), hay = v.filter(x => x.momento || x.texto), sin = v.slice(0, 2).filter(x => x.quien && !x.momento && !x.texto);
+  if (!hay.length) return `<span class="suave peq">Toca para contar cómo fue</span>`;
+  return hay.map(version).join("") + sin.map(x => `<span class="suave peq falta">${x === v[0] ? "Toca para contar tu versión" : `Falta la versión de ${esc(x.quien)}`}</span>`).join("");
+}
+function momentoFavorito(l) {
+  const de = new Map();
+  for (const d of l) for (const v of versiones(d)) if (v.momento) { const k = persona(v.quien); de.set(k, [...(de.get(k) || []), { d, v }]); }
+  const g = [...de.keys()].sort(); if (!g.length) return "";
+  const suyos = de.get(g[visitaFue % g.length]), { d, v } = suyos[Math.floor(visitaFue / g.length) % suyos.length];
+  return `<figure class="favorito" style="${colorDe(v.quien)}"><blockquote>«${esc(v.momento)}»</blockquote><figcaption>${rotulo(v)}<span>${esc(d.titulo)}</span></figcaption></figure>`;
+}
 function pintarFue() {
   const l = yaFue();
   if (!l.length) return `<div class="vacio"><img decoding="sync" class="estampa" data-foto="polaroid" src="${foto("polaroid")}" alt="" width="480" height="458"><p>Aquí se guardarán los planes que vayáis cumpliendo, con lo que queráis recordar de ese día.</p></div>`;
   const mes = d => { const t = new Date(d.hecho).toLocaleDateString("es-ES", { month: "long", year: "numeric" }); return t[0].toUpperCase() + t.slice(1); };
-  let antes = "", html = `<div class="portada"><img decoding="sync" data-foto="polaroid" src="${foto("polaroid")}" alt="" width="480" height="458"><p class="hola">${plural(l.length, "plan cumplido", "planes cumplidos")}</p></div>`;
+  let antes = "", html = `<div class="portada"><img decoding="sync" data-foto="polaroid" src="${foto("polaroid")}" alt="" width="480" height="458"><p class="hola">${plural(l.length, "plan cumplido", "planes cumplidos")}</p></div>${momentoFavorito(l)}`;
   for (const d of l) {
     const m = mes(d);
     if (m !== antes) { html += `${antes ? "</ul>" : ""}<h2 class="mes">${m}</h2><ul class="recuerdos">`; antes = m; }
-    html += `<li style="--c:var(--c-${costeDe(d).id})"><button data-a="cumplir" data-id="${esc(d.id)}"><span class="dia">${new Date(d.hecho).getDate()}</span><span><strong>${esc(d.titulo)}</strong>${recuerdo(d) ? `<span class="texto">${esc(recuerdo(d))}</span>` : `<span class="suave peq">Toca para escribir cómo fue</span>`}</span></button></li>`;
+    html += `<li style="--c:var(--c-${costeDe(d).id})"><button data-a="cumplir" data-id="${esc(d.id)}"><span class="dia">${new Date(d.hecho).getDate()}</span><span><strong>${esc(d.titulo)}</strong>${contado(d)}</span></button></li>`;
   }
   return html + "</ul>";
 }
@@ -1134,8 +1414,8 @@ function lugar(r = ruta()) {
   return { tipo, genero: tipo ? GENEROS.find(x => x.id === g) : undefined, resenas: t === RESENAS.id };
 }
 const rutaCine = () => { const { tipo, genero, resenas } = lugar(); return [CINE, resenas ? RESENAS.id : tipo, genero?.id].filter(Boolean).join("/"); };
-const padre = () => { const { tipo, genero, resenas } = lugar(); return genero ? `${CINE}/${tipo}` : tipo || resenas ? CINE : ""; };
-const nombrePadre = () => { const { tipo, genero, resenas } = lugar(); return genero ? CINES[tipo].nombre : tipo || resenas ? "¿Qué vemos hoy?" : "Inicio"; };
+const padre = () => { if (vueltaCal?.ruta === ruta()) return LIBRES; const { tipo, genero, resenas } = lugar(); return genero ? `${CINE}/${tipo}` : tipo || resenas ? CINE : ""; };
+const nombrePadre = () => { if (vueltaCal?.ruta === ruta()) return "Calendario"; const { tipo, genero, resenas } = lugar(); return genero ? CINES[tipo].nombre : tipo || resenas ? "¿Qué vemos hoy?" : "Inicio"; };
 const tituloCine = () => { const { tipo, genero, resenas } = lugar(); return resenas ? RESENAS.nombre : genero?.nombre || CINES[tipo]?.nombre || "¿Qué vemos hoy?"; };
 const generosDe = d => { const g = String(d.coste).split(","), l = GENEROS.filter(x => g.includes(x.id)); return l.length ? l : [GENEROS.at(-1)]; };
 const titulos = tipo => tipo ? de(tipo) : Object.keys(CINES).flatMap(t => de(t));
@@ -1154,21 +1434,21 @@ function buscarGeneros() {
   }
 }
 /* Debajo queda siempre el icono: es lo que se ve si el dibujo no se puede cargar */
-const cuadro = g => `<span class="cuadro" style="--c:${g.color}">${svg(g.trazo)}${g.dibujo ? `<img class="grande" decoding="sync" src="${FICHERO(g.dibujo + ".webp")}" alt="" onerror="this.remove()">` : imagenGenero[g.id] ? `<img decoding="sync" src="${esc(imagenGenero[g.id])}" alt="">` : ""}</span>`;
+const cuadro = g => `<span class="cuadro" style="--c:${g.color};--p:var(--p-${g.dibujo || g.id})">${svg(g.trazo)}${g.dibujo ? `<img class="grande" decoding="sync" src="${FICHERO(g.dibujo + ".webp")}" alt="" onerror="this.remove()">` : imagenGenero[g.id] ? `<img decoding="sync" src="${esc(imagenGenero[g.id])}" alt="">` : ""}</span>`;
 const tarjetaCine = (accion, dibujo, medidas, titulo, texto, mas = "") => `<button class="azar cine ${dibujo}" data-a="${accion}" ${mas}><img decoding="sync" src="${FICHERO(dibujo + ".webp")}" alt="" ${medidas}><span><b>${titulo}</b><span>${texto}</span></span></button>`;
 const botonCine = l => tarjetaCine("cine-azar", "cine-elegid", 'width="640" height="476"', "Elegid por nosotros", l.length > 1 ? `Sacamos una de las ${l.length} pendientes` : l.length ? "Solo hay una pendiente" : "Aún no hay nada pendiente", l.length ? "" : "disabled");
-const enlaceA = (ir, clase, dentro) => `<a class="${clase}" href="#/${encodeURIComponent(ir)}">${dentro}</a>`;
+const enlaceA = (ir, clase, dentro, color = "") => `<a ${color ? `style="--c:${color}"` : ""} class="${clase}" href="#/${encodeURIComponent(ir)}">${dentro}</a>`;
 function pintarCine() {
   const { tipo, genero, resenas } = lugar(), t = CINES[tipo], faltan = n => n ? plural(n, "pendiente", "pendientes") : "Nada pendiente";
   if (resenas) return pintarResenas();
   const tocan = tipo ? 0 : porOpinar().length, vistas = tipo ? 0 : vistasCine().length;
   if (!tipo) return `<img decoding="sync" class="estampa cine" data-foto="pelis" src="${foto("pelis")}" alt="" width="560" height="598">
     ${tarjetaCine("cine-nueva", "cine-anadir", 'width="640" height="459"', "Añadir algo que ver", "Decidnos cuál y la buscamos")}
-    <div class="tipos">${Object.entries(CINES).map(([k, c]) => enlaceA(`${CINE}/${k}`, "tipo", `${cuadro(c)}<b>${c.nombre}</b><span>${faltan(porVer(k).length)}</span>`)).join("")}
-      ${enlaceA(`${CINE}/${RESENAS.id}`, "tipo larga", `${cuadro(RESENAS)}<div><b>${RESENAS.nombre}</b><span>${vistas ? plural(vistas, "vista", "vistas") : "Ninguna todavía"}${tocan ? `. <strong>Te ${tocan === 1 ? "toca" : "tocan"} ${tocan}</strong>` : ""}</span></div>`)}</div>
+    <div class="tipos">${Object.entries(CINES).map(([k, c]) => enlaceA(`${CINE}/${k}`, "tipo", `${cuadro(c)}<b>${c.nombre}</b><span>${faltan(porVer(k).length)}</span>`, c.color)).join("")}
+      ${enlaceA(`${CINE}/${RESENAS.id}`, "tipo larga", `${cuadro(RESENAS)}<div><b>${RESENAS.nombre}</b><span>${vistas ? plural(vistas, "vista", "vistas") : "Ninguna todavía"}${tocan ? `. <strong>Te ${tocan === 1 ? "toca" : "tocan"} ${tocan}</strong>` : ""}</span></div>`, RESENAS.color)}</div>
     ${botonCine(porVer())}`;
   if (!genero) {
-    return botonCine(porVer(tipo)) + `<div class="catalogo">${GENEROS.map(g => { const n = porVer(tipo, g.id).length; return enlaceA(`${CINE}/${tipo}/${g.id}`, n ? "genero" : "genero vacia", `${cuadro(g)}<b>${esc(g.nombre)}</b><span>${faltan(n)}</span>`); }).join("")}</div>`;
+    return botonCine(porVer(tipo)) + `<div class="catalogo">${GENEROS.map(g => { const n = porVer(tipo, g.id).length; return enlaceA(`${CINE}/${tipo}/${g.id}`, n ? "genero" : "genero vacia", `${cuadro(g)}<b>${esc(g.nombre)}</b><span>${faltan(n)}</span>`, g.color); }).join("")}</div>`;
   }
   const l = porVer(tipo, genero.id);
   return (l.length ? `<ul class="cartelera">${l.map(filaCine).join("")}</ul>${botonCine(l)}`
@@ -1643,8 +1923,9 @@ function dialogoTitulo(d, nuevo) {
 /* Si alguien se cambia el nombre en Ajustes, sus notas se van con él */
 function mudarVotos(viejo, nuevo) {
   if (persona(viejo) === persona(nuevo)) return;
-  const suyos = Object.values(datos).filter(v => (v.apartado.startsWith("votos:") || v.apartado === LIBRES || v.apartado === "turnos") && !v.borrado && v.id.endsWith("-" + persona(viejo)) && persona(v.autor) === persona(viejo));
-  if (suyos.length) lote(() => { for (const v of suyos) { const id = v.id.slice(0, -persona(viejo).length) + persona(nuevo); cambiar(v, { borrado: "1" }); if (!datos[id] || datos[id].borrado) cambiar({ ...v, id, autor: nuevo, actualizado: datos[id]?.actualizado }, {}); } });
+  const suyos = Object.values(datos).filter(v => (/^(votos|memorias|abordo):/.test(v.apartado) || v.apartado === LIBRES || v.apartado === "turnos") && !v.borrado && v.id.endsWith("-" + persona(viejo)) && persona(v.autor) === persona(viejo));
+  const sacados = de("salidas").filter(v => persona(v.autor) === persona(viejo));
+  if (suyos.length || sacados.length) lote(() => { for (const v of sacados) cambiar(v, { autor: nuevo }); for (const v of suyos) { const id = v.id.slice(0, -persona(viejo).length) + persona(nuevo); cambiar(v, { borrado: "1" }); if (!datos[id] || datos[id].borrado) cambiar({ ...v, id, autor: nuevo, actualizado: datos[id]?.actualizado }, {}); } });
 }
 /* Historial */
 const FRASES = {
@@ -1695,12 +1976,16 @@ function pintarHistorial() {
 function dialogoRecuerdo(d) {
   const h = estaHecho(d), f = cita(d), dia = h ? new Date(d.hecho) : null;
   const v = dia ? new Date(dia - dia.getTimezoneOffset() * 60000).toISOString().slice(0, 10) : f && f <= hoy() ? f : hoy();
-  abrir(`${h ? "" : `<img decoding="sync" class="estampa" data-foto="polaroid" src="${foto("polaroid")}" alt="" width="480" height="458" style="width:170px">`}<h2>${h ? "Vuestro recuerdo" : "¡Plan cumplido!"}</h2><form class="pila" data-form="recuerdo" data-id="${esc(d.id)}">
-    ${h ? `<label><span>Plan</span><input class="campo" name="titulo" required maxlength="200" autocomplete="off" value="${esc(d.titulo)}"></label>` : `<p>${esc(d.titulo)}</p>`}
-    <label><span>¿Qué día fue?</span><input class="campo" type="date" name="dia" required max="${hoy()}" value="${v}"></label>
-    <label><span>¿Cómo fue?</span><textarea class="campo" name="texto" rows="4" maxlength="4000" placeholder="Lo que queráis recordar">${esc(recuerdo(d))}</textarea></label>
+  const [yo, ...resto] = versiones(d), otros = resto.filter(x => h || x.momento || x.texto);
+  const cuando = `<label><span>¿Qué día fue?</span><input class="campo" type="date" name="dia" max="${hoy()}" value="${v}"></label>`;
+  abrir(`${h ? "" : `<img decoding="sync" class="estampa" data-foto="polaroid" src="${foto("polaroid")}" alt="" width="480" height="458" style="width:170px">`}<h2>${h ? esc(d.titulo) : "¡Plan cumplido!"}</h2><form class="pila" data-form="recuerdo" data-id="${esc(d.id)}">
+    ${h ? `<p class="suave cuando-fue">${fechaLarga(d.hecho)}</p>` : `<p>${esc(d.titulo)}</p>${cuando}`}
+    <section class="parte" style="${colorDe(yo.quien)}">${rotulo(yo)}
+      <label><span>Mi momento favorito</span><input class="campo" name="momento" maxlength="300" autocomplete="off" placeholder="En una frase" value="${esc(yo.momento)}"></label>
+      <label><span>¿Qué tal fue?</span><textarea class="campo" name="texto" rows="4" maxlength="4000" placeholder="Lo que quieras recordar">${esc(yo.texto)}</textarea></label></section>
+    ${otros.map(x => x.momento || x.texto ? `<section class="parte" style="${colorDe(x.quien)}">${rotulo(x)}${x.momento ? `<div><h3>Su momento favorito</h3><p class="momento">«${esc(x.momento)}»</p></div>` : ""}${x.texto ? `<div>${x.quien ? "<h3>¿Qué tal fue?</h3>" : ""}<p class="texto">${esc(x.texto)}</p></div>` : ""}</section>` : `<p class="suave peq">Falta la versión de ${esc(x.quien)}</p>`).join("")}
     <button class="boton">Guardar recuerdo</button>
-    <div class="fila">${h ? `<button class="boton mal" type="button" data-a="borrar" data-id="${esc(d.id)}">Borrar</button><button class="boton flojo" type="button" data-a="reabrir" data-id="${esc(d.id)}">Volver a En camino</button>` : `<button class="boton flojo" type="button" data-a="cerrar">Todavía no</button>`}</div></form>`);
+    ${h ? `<details class="mas-recuerdo"><summary>Cambiar el plan o el día</summary><div class="pila"><label><span>Plan</span><input class="campo" name="titulo" maxlength="200" autocomplete="off" value="${esc(d.titulo)}"></label>${cuando}<div class="fila"><button class="boton mal" type="button" data-a="borrar" data-id="${esc(d.id)}">Borrar</button><button class="boton flojo" type="button" data-a="reabrir" data-id="${esc(d.id)}">Volver a En camino</button></div></div></details>` : `<button class="boton flojo" type="button" data-a="cerrar">Todavía no</button>`}</form>`);
 }
 document.addEventListener("change", e => { const id = e.target.dataset?.cita; if (id && datos[id]) ponerValor("cita-" + id, "citas", e.target.value); });
 
@@ -1762,7 +2047,7 @@ function dialogoItem(d) {
    <div class="fila"><button class="boton mal" type="button" data-a="borrar" data-id="${esc(d.id)}">Borrar</button><button class="boton flojo" type="button" data-a="cerrar">Cancelar</button><button class="boton">Guardar</button></div></form>`);
 }
 let ultima = "", tSuerte;
-const papel = d => { const c = costeDe(d); return `<div class="suerte" style="--c:var(--c-${c.id})">${esc(d.titulo)}<small>${c.nombre}, ${c.rango.toLowerCase()}${d.nota ? "<br>" + esc(d.nota) : ""}</small></div>`; };
+const papel = d => { const c = costeDe(d); return `<div class="suerte" style="--c:var(--c-${c.id});--p:var(--p-${c.id})">${esc(d.titulo)}<small>${c.nombre}, ${c.rango.toLowerCase()}${d.nota ? "<br>" + esc(d.nota) : ""}</small></div>`; };
 function sacarAlAzar() {
   clearInterval(tSuerte);
   const l = pozo(), otras = l.filter(d => d.id !== ultima), de = otras.length ? otras : l, d = de[Math.floor(Math.random() * de.length)];
@@ -1779,7 +2064,7 @@ function sacarAlAzar() {
 }
 /* Elegid por nosotros: entre todo lo pendiente de la pantalla en la que se está */
 let ultimoTitulo = "";
-const papelCine = d => { const g = generosDe(d), t = CINES[d.apartado]; return `<div class="suerte" style="--c:${g[0].color}">${esc(d.titulo)}<small>${esc([t.nombre.replace(/s$/, ""), ...g.map(x => x.nombre)].join(", "))}${d.apartado === "series" ? "<br>" + porDonde(d) : ""}${d.nota ? "<br>" + esc(d.nota) : ""}</small></div>`; };
+const papelCine = d => { const g = generosDe(d), t = CINES[d.apartado]; return `<div class="suerte" style="--c:${g[0].color};--p:var(--p-${g[0].id})">${esc(d.titulo)}<small>${esc([t.nombre.replace(/s$/, ""), ...g.map(x => x.nombre)].join(", "))}${d.apartado === "series" ? "<br>" + porDonde(d) : ""}${d.nota ? "<br>" + esc(d.nota) : ""}</small></div>`; };
 /* Los géneros que apetecen: se recuerdan mientras la app esté abierta. Sin marcar ninguno, valen todos */
 let ganas = new Set(), ganasTipo = "";
 /* En la portada se puede elegir entre pelis y series, si hay de las dos; dentro de una de ellas ya está elegido */
@@ -1882,6 +2167,10 @@ dlg.addEventListener("change", e => { if (e.target.name === "bolsa") contarMezcl
 let alCerrar = null;
 dlg.addEventListener("close", () => { saltar = null; const f = alCerrar; alCerrar = null; f?.(); if (enCine(ruta())) pintar(); });
 dlg.addEventListener("close", () => clearTimeout(tSuerte));
+dlg.addEventListener("close", () => setTimeout(mirarAbordaje, 500)); // por si esperaba a que se cerrara otra ventana
+/* Si se ha marcado desde la ventana del día, lo celebran al cerrarla */
+dlg.addEventListener("close", () => { if (dlg.dataset.alegres) { delete dlg.dataset.alegres; clearTimeout(tContentos); tContentos = setTimeout(() => asomo?.classList.remove("felices"), 1200); } });
+dlg.addEventListener("close", () => { const f = fiesta; fiesta = ""; if (f && ruta() === LIBRES && coincidenEl(f)) celebrar([f]); });
 
 /* ---------- Acciones ---------- */
 document.addEventListener("click", async e => {
@@ -1905,8 +2194,8 @@ document.addEventListener("click", async e => {
     case "azar": elegirMezcla(); break;
     case "volver": volver(); break;
     case "cine-azar": preguntarGanas(); break;
-    case "libre": if (!marcando) { otrasHoras = ""; dialogoDia(b.dataset.id); break; } ponerDia(b.dataset.id, marcando, pincel); sonar("tic"); break;
-    case "dia-pon": otrasHoras = ""; ponerDia(b.dataset.id, b.dataset.quien, b.dataset.valor); sonar("tic"); otraVezDia(b.dataset.id); break;
+    case "libre": if (!marcando) { abrirDia(b.dataset.id); break; } { const f = b.dataset.id, si = marcarDia(f, marcando, pincel); sonar(si ? "guardar" : "tic"); if (si) celebrar([f]); } break;
+    case "dia-pon": otrasHoras = ""; if (marcarDia(b.dataset.id, b.dataset.quien, b.dataset.valor)) fiesta = b.dataset.id; sonar("tic"); otraVezDia(b.dataset.id); break;
     case "dia-otras": {
       const f = b.dataset.id, q = b.dataset.quien, si = b.getAttribute("aria-pressed") === "true", h = queHace(f, q);
       otrasHoras = si ? "" : q; if (si && h.length > 1 && !turnos(q).some(t => t.horas === h)) ponerDia(f, q, h);
@@ -1917,21 +2206,26 @@ document.addEventListener("click", async e => {
     case "turnos-atras": dialogoDia(editando.dia); break;
     case "turno-mas": $("#turnos").insertAdjacentHTML("beforeend", filaTurno()); $("#turnos").lastElementChild.querySelector("input").focus(); break;
     case "turno-fuera": b.closest(".turno").remove(); break;
-    case "libres-mes": mesVisto = +b.dataset.id ? otroMes(mesVisto, +b.dataset.id) : hoy().slice(0, 7); pintar(); break;
+    case "plan-ver": if (d) { irDesdeCal(CAMINO, d.id, b.dataset.dia); const p = $(`[data-plan="${CSS.escape(d.id)}"]`); p?.scrollIntoView({ block: "start" }); $(".plan-t", p)?.focus({ preventScroll: true }); } break;
+    case "plan-recuerdo": if (d) { irDesdeCal(FUE, d.id, b.dataset.dia); $(`.recuerdos [data-id="${CSS.escape(d.id)}"]`)?.scrollIntoView({ block: "center" }); dialogoRecuerdo(d); } break;
+    case "plan-mover": moviendo = moviendo === d?.id ? "" : d.id; otraVezDia(b.dataset.dia); if (moviendo) { const i = $(".mover-dia input", dlg); i.focus(); try { i.showPicker(); } catch { /* se abre al tocarlo */ } } break;
+    case "plan-quitar": if (d) { const f = b.dataset.dia; dlg.close(); ponerValor("cita-" + d.id, "citas", ""); avisar("Sin fecha. Sigue en «En camino»", () => ponerValor("cita-" + d.id, "citas", f)); } break;
+    case "libres-mes": mesVisto = +b.dataset.id ? otroMes(mesVisto, +b.dataset.id) : hoy().slice(0, 7); pintar(); agacharse(); break;
     case "libres-marcar": marcando = gente().find(n => persona(n) === persona(conf.nombre)); pintar(); $(".marcador").scrollIntoView({ block: "nearest", behavior: "smooth" }); break;
     case "libres-quien": marcando = b.dataset.id; pincelBueno(); pintar(); break;
     case "libres-listo": marcando = ""; sonar("guardar"); pintar(); scrollTo({ top: 0, behavior: "smooth" }); break;
     case "libres-colores": ponerValor("libres-colores", "ajustes-libres", valor("libres-colores") ? "" : "al-reves"); break;
     case "libres-columna": {
       const [a, m] = mesVisto.split("-").map(Number), suyos = Array.from({ length: new Date(a, m, 0).getDate() }, (_, i) => i + 1).filter(i => (new Date(a, m - 1, i).getDay() + 6) % 7 === +b.dataset.id), m2 = diasDe(mesVisto, marcando), ya = suyos.every(i => m2.get(i) === pincel);
+      const fs = suyos.map(i => `${mesVisto}-${String(i).padStart(2, "0")}`), antes = fs.filter(coincidenEl);
       for (const i of suyos) m2.set(i, ya ? "" : pincel);
-      ponerDias(mesVisto, marcando, m2); sonar("tic"); break;
+      ponerDias(mesVisto, marcando, m2); sonar("tic"); celebrar(fs.filter(f => coincidenEl(f) && !antes.includes(f))); break;
     }
     case "visor": abrirVisor(b.dataset.id); break;
     case "visor-pon": visor[b.dataset.id] = b.dataset.valor; cuantas = 30; dlg.close(); pintar(); break;
     case "cine-saca": elegirCine(); break;
     case "cine-si": dlg.close(); sonar("hecho"); avisar("¡A por las palomitas!"); break;
-    case "cine-nueva": abrir(`<h2>¿Qué queréis añadir?</h2><div class="tipos elegir">${Object.entries(CINES).map(([k, c]) => `<button class="tipo" data-a="cine-tipo" data-id="${k}">${cuadro(c)}<b>Añadir ${c.una}</b></button>`).join("")}</div><button class="boton flojo ancho" data-a="cerrar">Cancelar</button>`); break;
+    case "cine-nueva": abrir(`<h2>¿Qué queréis añadir?</h2><div class="tipos elegir">${Object.entries(CINES).map(([k, c]) => `<button class="tipo" style="--c:${c.color}" data-a="cine-tipo" data-id="${k}">${cuadro(c)}<b>Añadir ${c.una}</b></button>`).join("")}</div><button class="boton flojo ancho" data-a="cerrar">Cancelar</button>`); break;
     case "cine-tipo": dialogoTitulo(null, b.dataset.id); break;
     case "cine-amano": aMano(); $("[data-form=titulo] [name=titulo]", dlg).focus(); break;
     case "cine-ficha": if (d) dialogoFicha(d); break;
@@ -1971,9 +2265,11 @@ document.addEventListener("click", async e => {
       ponerValor("capitulo-" + d.id, "capitulos", `${t}x${c + 1}`); sonar("guardar"); dialogoFicha(d); $("[data-a=cine-mas]", dlg).focus(); } break;
     case "cine-pendiente": if (d) { alCerrar = null; dlg.close(); const era = d.hecho; cambiar(d, { hecho: "" }); avisar("Otra vez en pendientes. Vuestra reseña se queda guardada", () => cambiar(datos[d.id] || d, { hecho: era })); } break;
     case "suerte": sacarAlAzar(); break;
-    case "sacar": if (d) { const azar = dlg.open; if (azar) dlg.close(); cambiar(d, { hecho: "fuera:" + new Date().toISOString() }); sonar("hecho");
+    case "sacar": if (d) { const azar = dlg.open; if (azar) dlg.close(); lote(() => apuntarSalida(cambiar(d, { hecho: "fuera:" + new Date().toISOString() }), azar)); sonar("hecho");
       if (azar) { ir(CAMINO); pantalla(); }
       avisar("¡Plan en camino!", () => cambiar(datos[d.id] || d, { hecho: "" })); } break;
+    case "a-bordo": dlg.close(); lote(() => { for (const id of tripulacion) if (datos[id]) ponerValor(idAbordo(datos[id]), "abordo:" + id, "si"); }); sonar("hecho"); break;
+    case "ver-abordaje": dlg.close(); ir(CAMINO); pantalla(); $(tripulacion.map(id => `[data-plan="${CSS.escape(id)}"]`).join())?.scrollIntoView({ block: "start" }); break;
     case "limpiar": if (elegidas) elegidas = null; else if (sucesos().length) { elegidas = new Set(); $("#aviso").hidden = true; } else avisar("El historial ya está vacío"); pintar(); break;
     case "no-elegir": elegidas = null; pintar(); break;
     case "elegir": { const k = b.dataset.id; if (!elegidas) break; elegidas.has(k) ? elegidas.delete(k) : elegidas.add(k); pintar(); break; }
@@ -2032,8 +2328,11 @@ document.addEventListener("submit", async e => {
     case "paso": { const c = f.titulo; if (!v.titulo) { c.focus(); break; } c.value = ""; crear("pasos:" + f.dataset.id, v.titulo); sonar("guardar"); break; }
     case "recuerdo": {
       const d = datos[f.dataset.id], era = d.hecho, nuevo = !estaHecho(d); dlg.close();
-      cambiar(d, { titulo: v.titulo || d.titulo, hecho: new Date(v.dia + "T12:00").toISOString() });
-      ponerValor("recuerdo-" + d.id, "recuerdos", v.texto);
+      const titulo = v.titulo || d.titulo, dia = v.dia || (nuevo ? hoy() : diaHecho(d));
+      lote(() => {
+        if (nuevo || titulo !== d.titulo || dia !== diaHecho(d)) cambiar(d, { titulo, hecho: new Date(dia + "T12:00").toISOString() });
+        contarLoMio(d, v.momento, v.texto);
+      });
       if (nuevo) { sonar("hecho"); ir(FUE); pantalla(); avisar("Guardado en Ya fue el día", () => cambiar(datos[d.id] || d, { hecho: era })); }
       break;
     }
@@ -2077,6 +2376,7 @@ document.addEventListener("submit", async e => {
       e.fase === "frases" ? dialogoFrase(d, quien) : dialogoVoto(d, quien); break;
     }
     case "turnos": guardarTurnos(); break;
+    case "mover-dia": { const d = datos[f.dataset.id]; if (!d || !v.dia) break; moviendo = ""; ponerValor("cita-" + d.id, "citas", v.dia); mesVisto = v.dia.slice(0, 7); pintar(); dialogoDia(v.dia); sonar("guardar"); break; }
     case "momento": { const d = datos[f.dataset.id]; if (d) { apuntarVoto(d, conf.nombre, { hecho: v.momento }); sonar("guardar"); dialogoFicha(d); } break; }
     case "resena": { const d = datos[f.dataset.id]; if (d) { const bien = guardarResena(d, v.resena, f.dataset.base); sonar("guardar"); bien ? dialogoFicha(d) : dialogoChoque(d); } break; }
     case "lista": if (v.titulo) { dlg.close(); ir(crear(LISTAS, v.titulo).id); pantalla(); } break;
